@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+/* Trip Atlas look: ocean blue, sand land, coral pins.
+   Young Serif for names, Instrument Sans for everything else. */
+:root {
+  --bg: #ffffff;
+  --ink: #14222a;
+  --soft: #5b6b73;
+  --line: #e3e8ea;
+  --card: #ffffff;
+  --sea: #0d4a63;
+  --land: #f1d9a8;
+  --pin: #ff5a4e;
+  --tint: #fff1ef;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b161c;
+    --ink: #eaf1f3;
+    --soft: #9fb2ba;
+    --line: #22343d;
+    --card: #122129;
+    --sea: #082b3a;
+    --land: #2f5263;
+    --tint: #2a1a1a;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-card: var(--card);
+  --color-sea: var(--sea);
+  --color-land: var(--land);
+  --color-pin: var(--pin);
+  --color-tint: var(--tint);
+  --font-sans: var(--font-text), system-ui, sans-serif;
+  --font-display: var(--font-display), Georgia, serif;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  overflow-x: clip;
+}
+h1, h2, h3 { text-wrap: balance; letter-spacing: -0.02em; }
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border-[1.5px] border-ink px-5 font-semibold text-ink transition hover:brightness-110 disabled:cursor-wait disabled:opacity-60;
+  }
+  .btn-primary { @apply border-pin bg-pin text-white; }
+  .btn-sm { @apply min-h-9 px-3.5 text-sm; }
+  .field { @apply grid gap-1 text-sm font-semibold; }
+  .field input, .field textarea, .field select {
+    @apply min-h-11 rounded-[10px] border-[1.5px] border-line bg-bg px-3 py-2 text-base font-normal text-ink;
+  }
+  .panel { @apply rounded-2xl border border-line bg-card p-5; }
+  :where(.btn, .field input, .field textarea, a, button):focus-visible {
+    outline: 3px solid var(--pin);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; transition: none !important; }
+}

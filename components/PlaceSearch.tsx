@@ -1,0 +1,98 @@
+"use client";
+
+import { useEffect, useId, useRef, useState } from "react";
+import type { Place } from "@/lib/types";
+
+/** Type a place, pick one from the list. Keyboard: arrows, Enter, Escape. */
+export function PlaceSearch({ onPick, autoFocus }: { onPick: (p: Place) => void; autoFocus?: boolean }) {
+  const [q, setQ] = useState("");
+  const [results, setResults] = useState<Place[]>([]);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const [status, setStatus] = useState("");
+  const listId = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const term = q.trim();
+    if (term.length < 2) {
+      setResults([]);
+      setStatus("");
+      return;
+    }
+    const ctrl = new AbortController();
+    const timer = setTimeout(async () => {
+      setStatus("Searching…");
+      try {
+        const res = await fetch(`/api/geocode?q=${encodeURIComponent(term)}`, { signal: ctrl.signal });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error ?? "Search failed");
+        setResults(json.places);
+        setActive(0);
+        setOpen(true);
+        setStatus(json.places.length ? "" : "No places found. Try adding the country.");
+      } catch (e) {
+        if ((e as Error).name !== "AbortError") setStatus((e as Error).message || "Search failed");
+      }
+    }, 300);
+    return () => {
+      clearTimeout(timer);
+      ctrl.abort();
+    };
+  }, [q]);
+
+  function pick(p: Place) {
+    onPick(p);
+    setQ("");
+    setResults([]);
+    setOpen(false);
+    inputRef.current?.focus();
+  }
+
+  return (
+    <div className="relative">
+      <label className="field">
+        Add a place
+        <input
+          ref={inputRef}
+          id="place-search"
+          role="combobox"
+          aria-expanded={open && results.length > 0}
+          aria-controls={listId}
+          aria-autocomplete="list"
+          autoComplete="off"
+          autoFocus={autoFocus}
+          placeholder="City, town, park, island…"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          onFocus={() => setOpen(true)}
+          onBlur={() => setTimeout(() => setOpen(false), 150)}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowDown") { e.preventDefault(); setActive((a) => Math.min(a + 1, results.length - 1)); }
+            else if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => Math.max(a - 1, 0)); }
+            else if (e.key === "Enter" && results[active]) { e.preventDefault(); pick(results[active]); }
+            else if (e.key === "Escape") setOpen(false);
+          }}
+        />
+      </label>
+      {open && results.length > 0 && (
+        <ul id={listId} role="listbox" className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-xl border border-line bg-card py-1 shadow-lg">
+          {results.map((p, i) => (
+            <li
+              key={p.label + i}
+              role="option"
+              aria-selected={i === active}
+              className={`cursor-pointer px-3 py-2 ${i === active ? "bg-tint" : ""}`}
+              onMouseDown={(e) => { e.preventDefault(); pick(p); }}
+              onMouseEnter={() => setActive(i)}
+            >
+              <span className="font-semibold">{p.name}</span>
+              <span className="text-soft">{[p.region, p.country].filter(Boolean).map((x) => `, ${x}`).join("")}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="mt-1 min-h-5 text-sm text-soft" aria-live="polite">{status}</p>
+    </div>
+  );
+}
