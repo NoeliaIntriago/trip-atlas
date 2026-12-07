@@ -96,6 +96,8 @@ photos    id, trip_id, stop_id, user_id, storage_key, thumb_key, taken_at, lat, 
 - [ ] **Phase 2:** photo upload to R2 (resized in the browser, uploaded with signed URLs), photo strip and viewer
 - [ ] **Phase 3:** read GPS and dates from photo EXIF to suggest stops and dates
 - [ ] **Phase 4:** public pages at `/u/<username>/<trip-slug>` with link previews, a "want to go" list, more stats
+  - Favourite trips: a star on each trip, a "Favoritos" filter on the atlas, favourites first on the public profile.
+  - Collages: pick 3 to 9 photos of a trip, choose a ready layout (grid, one big photo, postcard with the route), download a JPG. Made in the browser, nothing stored.
 
 ## Notes
 

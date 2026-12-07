@@ -6,6 +6,14 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('11111111-1111-1111-1111-111111111111', 'ana@example.com', '{"full_name":"Ana"}'),
   ('22222222-2222-2222-2222-222222222222', 'bo@example.com', '{}');
 
+-- email sign-ups get no guessed name; Google sign-ups keep theirs
+do $$
+begin
+  assert (select display_name from public.profiles where id = '11111111-1111-1111-1111-111111111111') = 'Ana', 'google name kept';
+  assert (select display_name from public.profiles where id = '22222222-2222-2222-2222-222222222222') is null, 'no name guessed from email';
+  raise notice 'profile name checks passed';
+end $$;
+
 do $$
 declare v_id uuid; v_lima uuid; v_cusco uuid; n int; r text;
 begin
