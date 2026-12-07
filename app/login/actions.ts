@@ -2,11 +2,12 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { isNotInvited } from "@/lib/auth-errors";
 import { env } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 
 /** error is a key under "login.errors" in messages/*.json. */
-export type LoginState = { error?: "invalidEmail" | "sendFailed"; sent?: string };
+export type LoginState = { error?: "invalidEmail" | "sendFailed" | "notInvited"; sent?: string; resent?: boolean };
 
 /** Only allow redirects back into this site. */
 function safeNext(value: FormDataEntryValue | null) {
@@ -27,8 +28,12 @@ export async function sendMagicLink(_: LoginState, form: FormData): Promise<Logi
     email: email.data,
     options: { emailRedirectTo: callbackUrl(safeNext(form.get("next"))) },
   });
-  if (error) return { error: "sendFailed" };
-  return { sent: email.data };
+  if (error) {
+    if (isNotInvited(error.message)) return { error: "notInvited" };
+    console.error(`magic link failed: ${error.code ?? error.status} ${error.message}`);
+    return { error: "sendFailed", sent: form.get("resend") ? email.data : undefined };
+  }
+  return { sent: email.data, resent: Boolean(form.get("resend")) };
 }
 
 export async function signInWithGoogle(form: FormData) {

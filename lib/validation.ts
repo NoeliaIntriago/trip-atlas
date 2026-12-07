@@ -13,7 +13,11 @@ export const stopSchema = z.object({
   lat: z.number().min(-90).max(90),
   lng: z.number().min(-180).max(180),
   arrived_on: day.nullish(),
+  departed_on: day.nullish(),
   notes: z.string().trim().max(2000).nullish(),
+}).refine((s) => !s.arrived_on || !s.departed_on || s.departed_on >= s.arrived_on, {
+  message: "departBeforeArrive",
+  path: ["departed_on"],
 });
 
 export const tripSchema = z
@@ -32,3 +36,11 @@ export const tripSchema = z
   });
 
 export type TripInput = z.infer<typeof tripSchema>;
+
+export const usernameSchema = z.string().trim().toLowerCase().regex(/^[a-z0-9_]{3,30}$/, "usernameFormat");
+
+export const profileSchema = z.object({
+  display_name: z.string().trim().max(80, "nameTooLong").optional().default(""),
+  username: z.union([z.literal(""), usernameSchema]).optional().default(""),
+  units: z.enum(["km", "mi"]).optional().default("km"),
+});

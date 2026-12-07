@@ -1,11 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Sans, Young_Serif } from "next/font/google";
+import { Archivo } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import "./globals.css";
 
-const text = Instrument_Sans({ subsets: ["latin"], variable: "--font-text" });
-const display = Young_Serif({ subsets: ["latin"], weight: "400", variable: "--font-display" });
+const archivo = Archivo({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-archivo" });
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("meta");
@@ -21,7 +20,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const locale = await getLocale();
   return (
     <html lang={locale}>
-      <body className={`${text.variable} ${display.variable} font-sans antialiased`}>
+      <body className={`${archivo.variable} font-sans antialiased`}>
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>
     </html>

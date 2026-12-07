@@ -6,8 +6,11 @@ import { useActionState, useState } from "react";
 import { deleteTrip, saveTrip, type SaveState } from "@/app/trips/actions";
 import { AtlasMap } from "@/components/AtlasMap";
 import { PlaceSearch } from "@/components/PlaceSearch";
-import { pathKm } from "@/lib/geo";
-import type { Place, Trip } from "@/lib/types";
+import { Icon } from "@/components/ui/Icon";
+import { Spinner } from "@/components/ui/Spinner";
+import { SubmitButton } from "@/components/ui/SubmitButton";
+import { departures, distance, pathKm } from "@/lib/geo";
+import type { Place, Trip, Units } from "@/lib/types";
 
 type DraftStop = {
   key: string;
@@ -19,19 +22,21 @@ type DraftStop = {
   lat: number;
   lng: number;
   arrived_on: string;
+  /** Only what was typed in. Empty means "use the next arrival" (or the return date). */
+  departed_on: string;
   notes: string;
 };
 
 let seq = 0;
 const newKey = () => `s${Date.now().toString(36)}${seq++}`;
 
-export function TripForm({ trip }: { trip?: Trip }) {
+export function TripForm({ trip, title, units }: { trip?: Trip; title: string; units: Units }) {
   const t = useTranslations("editor");
   const te = useTranslations("errors");
   const tc = useTranslations("common");
   const locale = useLocale();
   const [state, action, pending] = useActionState<SaveState, FormData>(saveTrip, {});
-  const [title, setTitle] = useState(trip?.title ?? "");
+  const [name, setName] = useState(trip?.title ?? "");
   const [description, setDescription] = useState(trip?.description ?? "");
   const [start, setStart] = useState(trip?.start_date ?? "");
   const [end, setEnd] = useState(trip?.end_date ?? "");
@@ -47,6 +52,7 @@ export function TripForm({ trip }: { trip?: Trip }) {
       lat: s.lat,
       lng: s.lng,
       arrived_on: s.arrived_on ?? "",
+      departed_on: s.departed_on ?? "",
       notes: s.notes ?? "",
     })),
   );
@@ -57,7 +63,7 @@ export function TripForm({ trip }: { trip?: Trip }) {
   const addPlace = (p: Place) =>
     setStops((list) => [
       ...list,
-      { key: newKey(), id: "", place_name: p.name, region: p.region, country: p.country, country_code: p.country_code, lat: p.lat, lng: p.lng, arrived_on: "", notes: "" },
+      { key: newKey(), id: "", place_name: p.name, region: p.region, country: p.country, country_code: p.country_code, lat: p.lat, lng: p.lng, arrived_on: "", departed_on: "", notes: "" },
     ]);
   const update = (key: string, patch: Partial<DraftStop>) =>
     setStops((list) => list.map((s) => (s.key === key ? { ...s, ...patch } : s)));
@@ -71,122 +77,171 @@ export function TripForm({ trip }: { trip?: Trip }) {
     });
   const remove = (key: string) => setStops((list) => list.filter((s) => s.key !== key));
 
+  // What each departure shows: the typed date, else the next arrival, else the return date.
+  const shownDepartures = departures(
+    stops.map((s) => ({ arrived_on: s.arrived_on || null, departed_on: s.departed_on || null })),
+    end || null,
+  );
+
   const payload = JSON.stringify({
     id: trip?.id ?? "",
-    title,
+    title: name,
     description,
     start_date: start,
     end_date: end,
     is_public: isPublic,
     stops: stops.map(({ key: _key, ...s }) => s), // eslint-disable-line @typescript-eslint/no-unused-vars
   });
-  const km = Math.round(pathKm(stops));
+  const dist = distance(pathKm(stops), units);
   const preview = [
     {
       id: "draft",
-      title: title || t("previewTitle"),
-      stops: stops.map((s) => ({ tripId: "draft", title: title || t("previewTitle"), place: s.place_name, lat: s.lat, lng: s.lng })),
+      title: name || t("previewTitle"),
+      stops: stops.map((s) => ({ tripId: "draft", title: name || t("previewTitle"), place: s.place_name, lat: s.lat, lng: s.lng })),
     },
   ];
+  const stopError = (i: number) => fe[`stops.${i}.departed_on`] ?? fe[`stops.${i}.arrived_on`] ?? fe[`stops.${i}.place_name`];
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-      <form action={action} className="grid content-start gap-4">
-        <input type="hidden" name="payload" value={payload} />
-        <label className="field">
-          {t("name")}
-          <input id="title" required maxLength={120} placeholder={t("namePlaceholder")} value={title} onChange={(e) => setTitle(e.target.value)} />
-          {fe.title && <span className="text-pin font-normal">{err(fe.title)}</span>}
-        </label>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <form action={action}>
+      <input type="hidden" name="payload" value={payload} />
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-[clamp(34px,4.5vw,44px)] leading-none font-extrabold tracking-[-0.03em]">{title}</h1>
+        <div className="flex flex-wrap gap-2.5">
+          <Link href={trip ? `/trips/${trip.id}` : "/atlas"} className="btn">
+            <Icon name="x" />
+            {tc("cancel")}
+          </Link>
+          <button type="submit" className="btn btn-primary" disabled={pending} aria-busy={pending || undefined}>
+            {pending ? <Spinner /> : <Icon name="save" />}
+            {pending ? t("saving") : t("save")}
+          </button>
+        </div>
+      </div>
+      <p role="alert" className="mb-3 min-h-5 text-sm text-danger">{err(state.error)}</p>
+
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)]">
+        <div className="grid content-start gap-[18px]">
           <label className="field">
-            {t("from")}
-            <input id="start" type="date" value={start} onChange={(e) => setStart(e.target.value)} />
+            {t("name")}
+            <input id="title" required maxLength={120} placeholder={t("namePlaceholder")} value={name} onChange={(e) => setName(e.target.value)} />
+            {fe.title && <span className="text-[13px] font-normal text-danger">{err(fe.title)}</span>}
           </label>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <label className="field">
+              {t("from")}
+              <input id="start" type="date" value={start} onChange={(e) => setStart(e.target.value)} />
+            </label>
+            <label className="field">
+              {t("to")}
+              <input id="end" type="date" min={start || undefined} value={end} onChange={(e) => setEnd(e.target.value)} />
+              {fe.end_date && <span className="text-[13px] font-normal text-danger">{err(fe.end_date)}</span>}
+            </label>
+          </div>
           <label className="field">
-            {t("to")}
-            <input id="end" type="date" min={start || undefined} value={end} onChange={(e) => setEnd(e.target.value)} />
-            {fe.end_date && <span className="text-pin font-normal">{err(fe.end_date)}</span>}
+            {t("description")}
+            <textarea id="description" rows={3} maxLength={2000} value={description} onChange={(e) => setDescription(e.target.value)} />
           </label>
-        </div>
-        <label className="field">
-          {t("description")}
-          <textarea id="description" rows={3} maxLength={2000} value={description} onChange={(e) => setDescription(e.target.value)} />
-        </label>
 
-        <fieldset className="panel grid gap-3">
-          <legend className="px-1 font-display text-xl">{t("route")}</legend>
-          <PlaceSearch onPick={addPlace} autoFocus={!trip} />
-          {stops.length === 0 ? (
-            <p className="text-soft">{t("noPlaces")}</p>
-          ) : (
-            <ol className="grid gap-2">
-              {stops.map((s, i) => (
-                <li key={s.key} className="grid gap-2 rounded-xl border border-line p-3">
-                  <div className="flex items-start gap-2">
-                    <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-pin text-xs font-bold text-white">{i + 1}</span>
-                    <div className="min-w-0 flex-1">
-                      <div className="font-semibold">{s.place_name}</div>
-                      <div className="text-sm text-soft">{[s.region, s.country].filter(Boolean).join(", ")}</div>
-                    </div>
-                    <div className="flex gap-1">
-                      <button type="button" className="btn btn-sm px-2.5" onClick={() => move(i, -1)} disabled={i === 0} aria-label={t("moveEarlier", { place: s.place_name })}>↑</button>
-                      <button type="button" className="btn btn-sm px-2.5" onClick={() => move(i, 1)} disabled={i === stops.length - 1} aria-label={t("moveLater", { place: s.place_name })}>↓</button>
-                      <button type="button" className="btn btn-sm px-2.5" onClick={() => remove(s.key)} aria-label={t("remove", { place: s.place_name })}>✕</button>
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-[auto_minmax(0,1fr)]">
-                    <label className="field">
-                      {t("arrived")}
-                      <input type="date" id={`arrived-${s.key}`} value={s.arrived_on} onChange={(e) => update(s.key, { arrived_on: e.target.value })} />
-                    </label>
-                    <label className="field">
-                      {t("note")}
-                      <input id={`note-${s.key}`} maxLength={2000} placeholder={t("optional")} value={s.notes} onChange={(e) => update(s.key, { notes: e.target.value })} />
-                    </label>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          )}
-          {fe.stops && <p className="text-sm text-pin">{err(fe.stops)}</p>}
-        </fieldset>
-
-        <label className="flex min-h-11 items-center gap-3">
-          <input id="public" type="checkbox" className="size-5 accent-pin" checked={isPublic} onChange={(e) => setIsPublic(e.target.checked)} />
-          <span>{t("public")}</span>
-        </label>
-
-        <p role="alert" className="min-h-5 text-sm text-pin">{err(state.error)}</p>
-        <div className="flex flex-wrap items-center gap-2">
-          <button type="submit" className="btn btn-primary" disabled={pending}>{pending ? t("saving") : t("save")}</button>
-          <Link href="/atlas" className="btn">{tc("cancel")}</Link>
-        </div>
-      </form>
-
-      <aside className="grid content-start gap-3 lg:sticky lg:top-5 lg:self-start">
-        <div className="overflow-hidden rounded-2xl">
-          <AtlasMap trips={preview} className="h-[clamp(260px,40vw,440px)]" />
-        </div>
-        <p className="text-sm text-soft">
-          {t("summary", { count: stops.length })}
-          {km > 0 ? ` · ${t("summaryKm", { km: km.toLocaleString(locale) })}` : ""}
-        </p>
-        {trip && (
-          <form action={deleteTrip} className="mt-4">
-            <input type="hidden" name="id" value={trip.id} />
-            {confirmDelete ? (
-              <div className="flex flex-wrap items-center gap-2">
-                <span>{t("deleteConfirm")}</span>
-                <button type="submit" className="btn btn-sm border-pin text-pin">{t("deleteYes")}</button>
-                <button type="button" className="btn btn-sm" onClick={() => setConfirmDelete(false)}>{t("deleteNo")}</button>
-              </div>
+          <fieldset className="grid gap-3 rounded-[10px] border border-line bg-[#fafbfd] p-4">
+            <legend className="px-1.5 text-lg font-extrabold">{t("route")}</legend>
+            <PlaceSearch onPick={addPlace} autoFocus={!trip} />
+            {stops.length === 0 ? (
+              <p className="text-soft">{t("noPlaces")}</p>
             ) : (
-              <button type="button" className="btn btn-sm" onClick={() => setConfirmDelete(true)}>{t("delete")}</button>
+              <ol className="grid gap-2">
+                {stops.map((s, i) => (
+                  <li key={s.key} className="grid gap-3 rounded-lg border border-line bg-white p-3">
+                    <div className="flex items-start gap-3">
+                      <span className="mt-0.5 grid size-[26px] shrink-0 place-items-center rounded-full bg-pin text-[13px] font-extrabold text-white">{i + 1}</span>
+                      <div className="min-w-0 flex-1">
+                        <div className="font-bold">{s.place_name}</div>
+                        <div className="text-[13px] text-soft">{[s.region, s.country].filter(Boolean).join(", ")}</div>
+                      </div>
+                      <div className="flex gap-1.5">
+                        <button type="button" className="icon-btn" onClick={() => move(i, -1)} disabled={i === 0} aria-label={t("moveEarlier", { place: s.place_name })}>
+                          <Icon name="up" size={16} />
+                        </button>
+                        <button type="button" className="icon-btn" onClick={() => move(i, 1)} disabled={i === stops.length - 1} aria-label={t("moveLater", { place: s.place_name })}>
+                          <Icon name="down" size={16} />
+                        </button>
+                        <button type="button" className="icon-btn" onClick={() => remove(s.key)} aria-label={t("remove", { place: s.place_name })}>
+                          <Icon name="x" size={16} />
+                        </button>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-[auto_auto_minmax(0,1fr)]">
+                      <label className="field text-xs text-soft">
+                        {t("arrived")}
+                        <input
+                          type="date"
+                          aria-label={t("arrivedAt", { place: s.place_name })}
+                          value={s.arrived_on}
+                          onChange={(e) => update(s.key, { arrived_on: e.target.value })}
+                        />
+                      </label>
+                      <label className="field text-xs text-soft">
+                        {t("departed")}
+                        <input
+                          type="date"
+                          aria-label={t("departedFrom", { place: s.place_name })}
+                          min={s.arrived_on || undefined}
+                          value={s.departed_on || shownDepartures[i] || ""}
+                          onChange={(e) => update(s.key, { departed_on: e.target.value })}
+                          className={s.departed_on ? "" : "text-soft!"}
+                        />
+                      </label>
+                      <label className="field col-span-2 text-xs text-soft sm:col-span-1">
+                        {t("note")}
+                        <input id={`note-${s.key}`} maxLength={2000} placeholder={t("optional")} value={s.notes} onChange={(e) => update(s.key, { notes: e.target.value })} />
+                      </label>
+                    </div>
+                    {stopError(i) && <p className="text-[13px] text-danger">{err(stopError(i))}</p>}
+                  </li>
+                ))}
+              </ol>
             )}
-          </form>
-        )}
-      </aside>
-    </div>
+            <p className="text-[13px] text-soft">{t("routeHint")}</p>
+            {fe.stops && <p className="text-sm text-danger">{err(fe.stops)}</p>}
+          </fieldset>
+
+          <label className="flex min-h-11 items-center gap-3">
+            <input id="public" type="checkbox" className="size-5 accent-accent" checked={isPublic} onChange={(e) => setIsPublic(e.target.checked)} />
+            <span>{t("public")}</span>
+          </label>
+        </div>
+
+        <aside className="grid content-start gap-3 lg:sticky lg:top-5 lg:self-start">
+          <div className="overflow-hidden rounded-[10px] border border-line">
+            <AtlasMap trips={preview} className="h-[clamp(260px,36vw,420px)]" />
+          </div>
+          <p className="text-sm text-soft">
+            {t("summary", { count: stops.length })}
+            {dist > 0 ? ` · ${t("summaryDist", { n: dist.toLocaleString(locale), units })}` : ""}
+          </p>
+          {trip && (
+            <div className="mt-4">
+              {confirmDelete ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <span>{t("deleteConfirm")}</span>
+                  <SubmitButton icon="trash" formAction={deleteTrip} name="id" value={trip.id} className="btn btn-sm btn-danger">
+                    {t("deleteYes")}
+                  </SubmitButton>
+                  <button type="button" className="btn btn-sm" onClick={() => setConfirmDelete(false)}>
+                    <Icon name="x" />
+                    {t("deleteNo")}
+                  </button>
+                </div>
+              ) : (
+                <button type="button" className="btn btn-sm btn-danger" onClick={() => setConfirmDelete(true)}>
+                  <Icon name="trash" />
+                  {t("delete")}
+                </button>
+              )}
+            </div>
+          )}
+        </aside>
+      </div>
+    </form>
   );
 }

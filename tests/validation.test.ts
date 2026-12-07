@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { tripSchema } from "@/lib/validation";
+import { profileSchema, tripSchema } from "@/lib/validation";
 
 const stop = { place_name: "Cusco", lat: -13.5, lng: -71.9 };
 
@@ -19,5 +19,23 @@ describe("tripSchema", () => {
     expect(r.error?.issues[0].path).toEqual(["end_date"]);
     expect(r.error?.issues[0].message).toBe("endBeforeStart");
     expect(tripSchema.safeParse({ title: "x", stops: [{ ...stop, lat: 91 }] }).success).toBe(false);
+  });
+});
+
+describe("stop dates", () => {
+  it("rejects a departure before the arrival", () => {
+    const r = tripSchema.safeParse({ title: "x", stops: [{ ...stop, arrived_on: "2026-03-20", departed_on: "2026-03-18" }] });
+    expect(r.success).toBe(false);
+    expect(r.error?.issues[0].message).toBe("departBeforeArrive");
+    expect(r.error?.issues[0].path).toEqual(["stops", 0, "departed_on"]);
+  });
+});
+
+describe("profileSchema", () => {
+  it("lower-cases usernames and checks their format", () => {
+    expect(profileSchema.parse({ username: "Noe_Viaja" }).username).toBe("noe_viaja");
+    expect(profileSchema.safeParse({ username: "no way" }).success).toBe(false);
+    expect(profileSchema.safeParse({ username: "ab" }).success).toBe(false);
+    expect(profileSchema.parse({}).units).toBe("km");
   });
 });

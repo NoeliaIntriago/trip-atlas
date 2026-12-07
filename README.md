@@ -92,12 +92,14 @@ photos    id, trip_id, stop_id, user_id, storage_key, thumb_key, taken_at, lat, 
 
 ## Roadmap
 
-- [x] **Phase 1:** sign-in, trips with routed stops, place search, map, timeline
-- [ ] **Phase 2:** photo upload to R2 (resized in the browser, uploaded with signed URLs), photo strip and viewer
-- [ ] **Phase 3:** read GPS and dates from photo EXIF to suggest stops and dates
-- [ ] **Phase 4:** public pages at `/u/<username>/<trip-slug>` with link previews, a "want to go" list, more stats
-  - Favourite trips: a star on each trip, a "Favoritos" filter on the atlas, favourites first on the public profile.
-  - Collages: pick 3 to 9 photos of a trip, choose a ready layout (grid, one big photo, postcard with the route), download a JPG. Made in the browser, nothing stored.
+The full plan, with screens and database changes for each phase, is in [docs/PLAN.md](docs/PLAN.md).
+
+- [x] **Phase 1:** sign-in, trips with stops, place search, map, timeline, Spanish and English
+- [ ] **Phase 2:** the new look from the design canvas, profile setup, date filter, departure date per stop
+- [ ] **Phase 3:** photo uploads to Cloudflare R2, matched to stops by GPS or date, photo viewer
+- [ ] **Phase 4:** stops suggested from photo GPS and dates
+- [ ] **Phase 5:** public pages, favourites, "want to go" list, collages
+- [ ] **Phase 6:** launch on Vercel, Google sign-in screen name
 
 ## Notes
 

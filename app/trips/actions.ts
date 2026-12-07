@@ -31,7 +31,7 @@ export async function saveTrip(_: SaveState, form: FormData): Promise<SaveState>
   const supabase = await createClient();
   const { data: id, error } = await supabase.rpc("save_trip", { p_trip: trip, p_stops: stops });
   if (error || !id) {
-    console.error("save_trip failed", error);
+    console.error(`save_trip failed: ${error?.code} ${error?.message}`);
     return {
       error:
         error?.code === "P0002"
@@ -42,7 +42,24 @@ export async function saveTrip(_: SaveState, form: FormData): Promise<SaveState>
     };
   }
   revalidatePath("/atlas");
-  redirect(`/atlas#trip-${id}`);
+  revalidatePath(`/trips/${id}`);
+  redirect(`/trips/${id}`);
+}
+
+/** "Hacer público" / "Hacer privado" from the trip page. */
+export async function setTripPublic(form: FormData) {
+  const id = z.uuid().safeParse(form.get("id"));
+  if (!id.success) return;
+  const makePublic = form.get("public") === "1";
+  const supabase = await createClient();
+  const { error } = await supabase.from("trips").update({ is_public: makePublic }).eq("id", id.data);
+  if (error) {
+    console.error(`set public failed: ${error.code} ${error.message}`);
+    redirect(`/trips/${id.data}?error=public`);
+  }
+  revalidatePath(`/trips/${id.data}`);
+  revalidatePath("/atlas");
+  redirect(`/trips/${id.data}`);
 }
 
 export async function deleteTrip(form: FormData) {
@@ -51,7 +68,7 @@ export async function deleteTrip(form: FormData) {
   const supabase = await createClient();
   const { error } = await supabase.from("trips").delete().eq("id", id.data);
   if (error) {
-    console.error("delete trip failed", error);
+    console.error(`delete trip failed: ${error.code} ${error.message}`);
     redirect(`/trips/${id.data}/edit?error=delete`);
   }
   revalidatePath("/atlas");

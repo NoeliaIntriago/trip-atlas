@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { env, siteUrl } from "@/lib/env";
 
-const PROTECTED = ["/atlas", "/trips"];
+const PROTECTED = ["/atlas", "/trips", "/welcome", "/settings"];
 
 /** Refreshes the auth session on every request and guards private pages. */
 export async function updateSession(request: NextRequest) {

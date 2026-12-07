@@ -58,3 +58,71 @@ export function formatRange(t: Pick<Trip, "start_date" | "end_date">, locale = "
   const start = a.toLocaleDateString(locale, sameYear ? { day: "numeric", month: "short" } : full);
   return `${start} – ${b.toLocaleDateString(locale, full)}`;
 }
+
+const KM_PER_MI = 1.609344;
+
+/** A distance in the person's units, rounded. */
+export function distance(km: number, units: "km" | "mi"): number {
+  return Math.round(units === "mi" ? km / KM_PER_MI : km);
+}
+
+/**
+ * Departure date for each stop: the one typed in, else the next stop's arrival,
+ * else (for the last stop) the trip's end date.
+ */
+export function departures(
+  stops: { arrived_on: string | null; departed_on: string | null }[],
+  endDate: string | null,
+): (string | null)[] {
+  return stops.map((s, i) => {
+    if (s.departed_on) return s.departed_on;
+    const next = stops[i + 1];
+    return (next ? next.arrived_on : endDate) || null;
+  });
+}
+
+/** "2026-03" style month range, both ends optional and inclusive. */
+export type MonthRange = { from?: string; to?: string };
+
+/** Trips that overlap the range. With no range, every trip, dated or not. */
+export function filterTrips<T extends Pick<Trip, "start_date" | "end_date">>(trips: T[], range: MonthRange): T[] {
+  if (!range.from && !range.to) return trips;
+  return trips.filter((t) => {
+    if (!t.start_date) return false;
+    const start = t.start_date.slice(0, 7);
+    const end = (t.end_date ?? t.start_date).slice(0, 7);
+    return (!range.to || start <= range.to) && (!range.from || end >= range.from);
+  });
+}
+
+/** Years that have at least one trip, newest first. */
+export function tripYears(trips: Pick<Trip, "start_date">[]): number[] {
+  const ys = new Set(trips.map((t) => parseDay(t.start_date)?.getFullYear()).filter((y): y is number => !!y));
+  return [...ys].sort((a, b) => b - a);
+}
+
+const pad = (n: number) => String(n).padStart(2, "0");
+export const monthOf = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+
+/** Ranges for the quick filter buttons. */
+export function presetRange(preset: "all" | "thisYear" | "last12" | number, today = new Date()): MonthRange {
+  if (preset === "all") return {};
+  if (preset === "thisYear") return { from: `${today.getFullYear()}-01`, to: `${today.getFullYear()}-12` };
+  if (preset === "last12") {
+    const from = new Date(today.getFullYear(), today.getMonth() - 11, 1);
+    return { from: monthOf(from), to: monthOf(today) };
+  }
+  return { from: `${preset}-01`, to: `${preset}-12` };
+}
+
+/** "18 mar" / "Mar 18" for a single day. */
+export function formatDay(s: string | null | undefined, locale = "en", withYear = false): string {
+  const d = parseDay(s);
+  if (!d) return "";
+  return d.toLocaleDateString(locale, withYear ? { day: "numeric", month: "short", year: "numeric" } : { day: "numeric", month: "short" });
+}
+
+/** Distinct country names along the route, in order. */
+export function countriesOf(stops: { country: string | null }[]): string[] {
+  return [...new Set(stops.map((s) => s.country).filter((c): c is string => !!c))];
+}

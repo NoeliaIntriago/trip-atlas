@@ -1,0 +1,50 @@
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+import { AppHeader } from "@/components/AppHeader";
+import { LanguageSwitch } from "@/components/LanguageSwitch";
+import { Avatar } from "@/components/ui/Avatar";
+import { SubmitButton } from "@/components/ui/SubmitButton";
+import { requireProfile } from "@/lib/profile";
+import { SettingsForm } from "./SettingsForm";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("meta");
+  return { title: t("settings") };
+}
+
+export default async function SettingsPage() {
+  const { profile, email } = await requireProfile("/settings");
+  const [t, tc] = await Promise.all([getTranslations("settings"), getTranslations("common")]);
+  return (
+    <>
+      <AppHeader profile={profile} email={email} active="settings" />
+      <main className="mx-auto grid max-w-[720px] gap-8 px-4 pt-7 pb-16 sm:px-8">
+        <h1 className="text-[44px] leading-none font-extrabold tracking-[-0.03em]">{t("title")}</h1>
+
+        <section aria-labelledby="profile-h" className="grid gap-5">
+          <h2 id="profile-h" className="text-xl font-extrabold">{t("profile")}</h2>
+          <div className="flex items-center gap-4">
+            <Avatar profile={profile} email={email} size={72} />
+          </div>
+          <SettingsForm profile={profile} />
+        </section>
+
+        <section aria-labelledby="prefs-h" className="grid gap-3 border-t border-line pt-6">
+          <h2 id="prefs-h" className="text-xl font-extrabold">{t("preferences")}</h2>
+          <div className="flex items-center gap-3">
+            <span className="text-sm font-semibold">{tc("language")}</span>
+            <LanguageSwitch />
+          </div>
+        </section>
+
+        <section aria-labelledby="account-h" className="grid gap-3 border-t border-line pt-6">
+          <h2 id="account-h" className="text-xl font-extrabold">{t("account")}</h2>
+          <p className="text-body">{t("signedInAs", { email })}</p>
+          <form action="/auth/signout" method="post">
+            <SubmitButton icon="logout">{tc("signOut")}</SubmitButton>
+          </form>
+        </section>
+      </main>
+    </>
+  );
+}

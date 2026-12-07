@@ -2,9 +2,22 @@
 \set ON_ERROR_STOP on
 set search_path = "$user", public, extensions;
 
+-- sign-up is invite-only
+insert into public.invites (email) values ('ana@example.com'), ('bo@example.com');
+do $$
+begin
+  begin
+    insert into auth.users (id, email) values ('33333333-3333-3333-3333-333333333333', 'Stranger@Example.com');
+    assert false, 'uninvited sign-up must fail';
+  exception when insufficient_privilege then null;
+  end;
+  assert not exists (select 1 from public.profiles where id = '33333333-3333-3333-3333-333333333333'), 'no profile for stranger';
+  raise notice 'invite checks passed';
+end $$;
+
 insert into auth.users (id, email, raw_user_meta_data) values
   ('11111111-1111-1111-1111-111111111111', 'ana@example.com', '{"full_name":"Ana"}'),
-  ('22222222-2222-2222-2222-222222222222', 'bo@example.com', '{}');
+  ('22222222-2222-2222-2222-222222222222', 'Bo@Example.com', '{}');
 
 -- email sign-ups get no guessed name; Google sign-ups keep theirs
 do $$
@@ -37,11 +50,36 @@ begin
   assert r = 'Cusco>Machu Picchu>Lima', 'reorder: ' || r;
   assert exists (select 1 from public.stops where id = v_lima and position = 2), 'stop ids kept';
 
+  -- departure dates are saved, and can't be before the arrival
+  perform public.save_trip(jsonb_build_object('id', v_id, 'title', 'Perú: Andes & Amazon', 'is_public', true),
+    jsonb_build_array(jsonb_build_object('id', v_lima, 'place_name', 'Lima', 'lat', -12.05, 'lng', -77.04,
+      'arrived_on', '2026-03-18', 'departed_on', '2026-03-20')));
+  assert (select departed_on from public.stops where id = v_lima) = '2026-03-20', 'departure saved';
+  begin
+    perform public.save_trip(jsonb_build_object('id', v_id, 'title', 'Perú: Andes & Amazon', 'is_public', true),
+      jsonb_build_array(jsonb_build_object('id', v_lima, 'place_name', 'Lima', 'lat', -12.05, 'lng', -77.04,
+        'arrived_on', '2026-03-18', 'departed_on', '2026-03-10')));
+    assert false, 'departure before arrival must fail';
+  exception when check_violation then null;
+  end;
+
+  -- profile setup and usernames
+  update public.profiles set username = 'ana', units = 'mi', onboarded_at = now()
+  where id = '11111111-1111-1111-1111-111111111111';
+  assert public.username_available('ana'), 'own username counts as available';
+  assert not public.username_available('No Way'), 'bad format is not available';
+
   perform public.save_trip('{"title":"Perú: Andes & Amazon"}', '[{"place_name":"Lima","lat":-12,"lng":-77}]');
   assert (select count(distinct slug) from public.trips) = 2, 'unique slugs';
 
   -- another user: reads the public trip only, changes nothing
   perform set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', true);
+  assert not public.username_available('ana'), 'someone else''s username is taken';
+  begin
+    perform count(*) from public.invites;
+    assert false, 'invites must not be readable through the API';
+  exception when insufficient_privilege then null;
+  end;
   assert (select count(*) from public.trips) = 1, 'bo sees only the public trip';
   update public.trips set title = 'hacked';
   get diagnostics n = row_count;

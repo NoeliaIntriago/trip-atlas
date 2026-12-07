@@ -79,13 +79,13 @@ export function PlaceSearch({ onPick, autoFocus }: { onPick: (p: Place) => void;
         />
       </label>
       {open && results.length > 0 && (
-        <ul id={listId} role="listbox" className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-xl border border-line bg-card py-1 shadow-lg">
+        <ul id={listId} role="listbox" className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-xl border border-line bg-white py-1 shadow-lg">
           {results.map((p, i) => (
             <li
               key={p.label + i}
               role="option"
               aria-selected={i === active}
-              className={`cursor-pointer px-3 py-2 ${i === active ? "bg-tint" : ""}`}
+              className={`cursor-pointer px-3 py-2 ${i === active ? "bg-mist" : ""}`}
               onMouseDown={(e) => { e.preventDefault(); pick(p); }}
               onMouseEnter={() => setActive(i)}
             >
@@ -95,7 +95,7 @@ export function PlaceSearch({ onPick, autoFocus }: { onPick: (p: Place) => void;
           ))}
         </ul>
       )}
-      <p className="mt-1 min-h-5 text-sm text-soft" aria-live="polite">{status}</p>
+      <p className="mt-1 text-sm text-soft empty:mt-0" aria-live="polite">{status}</p>
     </div>
   );
 }

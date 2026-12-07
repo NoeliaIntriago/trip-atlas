@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { atlasStats, formatRange, haversineKm, pathKm, sortTrips, tripDays } from "@/lib/geo";
+import { atlasStats, departures, distance, filterTrips, formatRange, haversineKm, pathKm, presetRange, sortTrips, tripDays, tripYears } from "@/lib/geo";
 import type { Trip } from "@/lib/types";
 
 const lima = { lat: -12.05, lng: -77.04 };
@@ -9,7 +9,7 @@ function trip(p: Partial<Trip>): Trip {
   return { id: "t", user_id: "u", title: "T", slug: "t", description: null, start_date: null, end_date: null, is_public: false, stops: [], ...p };
 }
 function stop(i: number, pt: { lat: number; lng: number }, country = "Peru") {
-  return { id: `s${i}`, trip_id: "t", position: i, place_name: `P${i}`, region: null, country, country_code: null, ...pt, arrived_on: null, notes: null };
+  return { id: `s${i}`, trip_id: "t", position: i, place_name: `P${i}`, region: null, country, country_code: null, ...pt, arrived_on: null, departed_on: null, notes: null };
 }
 
 describe("distances", () => {
@@ -55,5 +55,48 @@ describe("sorting and stats", () => {
     const s = atlasStats([trip({ start_date: "2026-03-18", end_date: "2026-03-20", stops: [stop(0, lima), stop(1, cusco)] })]);
     expect(s).toMatchObject({ trips: 1, places: 2, countries: 1, days: 3 });
     expect(s.km).toBeGreaterThan(560);
+  });
+});
+
+
+describe("departures", () => {
+  const stop = (arrived_on: string | null, departed_on: string | null = null) => ({ arrived_on, departed_on });
+  it("fills from the next arrival, and the last from the trip end", () => {
+    expect(departures([stop("2026-03-18"), stop("2026-03-20"), stop("2026-03-23")], "2026-03-27"))
+      .toEqual(["2026-03-20", "2026-03-23", "2026-03-27"]);
+  });
+  it("keeps a departure that was typed in", () => {
+    expect(departures([stop("2026-03-18", "2026-03-19"), stop("2026-03-20")], null)).toEqual(["2026-03-19", null]);
+  });
+});
+
+describe("date filter", () => {
+  const trips = [
+    { id: "pe", start_date: "2026-03-18", end_date: "2026-03-27" },
+    { id: "jp", start_date: "2025-11-02", end_date: "2025-11-11" },
+    { id: "nye", start_date: "2024-12-30", end_date: "2025-01-02" },
+    { id: "undated", start_date: null, end_date: null },
+  ];
+  const ids = (r: Parameters<typeof filterTrips>[1]) => filterTrips(trips, r).map((t) => t.id);
+
+  it("shows everything with no range", () => expect(ids({})).toHaveLength(4));
+  it("keeps trips that overlap the range", () => {
+    expect(ids(presetRange(2025))).toEqual(["jp", "nye"]);
+    expect(ids({ from: "2026-01" })).toEqual(["pe"]);
+    expect(ids({ to: "2024-12" })).toEqual(["nye"]);
+  });
+  it("builds the quick ranges", () => {
+    const today = new Date(2026, 11, 6);
+    expect(presetRange("thisYear", today)).toEqual({ from: "2026-01", to: "2026-12" });
+    expect(presetRange("last12", today)).toEqual({ from: "2026-01", to: "2026-12" });
+    expect(presetRange("last12", new Date(2026, 2, 1))).toEqual({ from: "2025-04", to: "2026-03" });
+  });
+  it("lists trip years newest first", () => expect(tripYears(trips)).toEqual([2026, 2025, 2024]));
+});
+
+describe("distance", () => {
+  it("converts to miles", () => {
+    expect(distance(650, "km")).toBe(650);
+    expect(distance(650, "mi")).toBe(404);
   });
 });

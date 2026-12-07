@@ -9,6 +9,7 @@ export type Stop = {
   lat: number;
   lng: number;
   arrived_on: string | null;
+  departed_on: string | null;
   notes: string | null;
 };
 
@@ -37,4 +38,17 @@ export type Place = {
 
 export const TRIP_SELECT =
   "id,user_id,title,slug,description,start_date,end_date,is_public," +
-  "stops(id,trip_id,position,place_name,region,country,country_code,lat,lng,arrived_on,notes)";
+  "stops(id,trip_id,position,place_name,region,country,country_code,lat,lng,arrived_on,departed_on,notes)";
+
+export type Units = "km" | "mi";
+
+export type Profile = {
+  id: string;
+  username: string | null;
+  display_name: string | null;
+  avatar_url: string | null;
+  units: Units;
+  onboarded_at: string | null;
+};
+
+export const PROFILE_SELECT = "id,username,display_name,avatar_url,units,onboarded_at";

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { Logo } from "@/components/AppHeader";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
+import { WorldMap } from "@/components/ui/WorldMap";
 import { LoginForm } from "./LoginForm";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -17,15 +19,22 @@ export default async function LoginPage({
   const t = await getTranslations("login");
   const safe = next?.startsWith("/") && !next.startsWith("//") ? next : "/atlas";
   return (
-    <main className="mx-auto grid min-h-dvh max-w-md content-center gap-6 px-4 py-12">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h1 className="font-display text-5xl leading-none">Trip Atlas</h1>
-          <p className="mt-3 text-soft">{t("subtitle")}</p>
+    <div className="flex min-h-dvh flex-wrap">
+      <section className="flex flex-[1_1_460px] flex-col justify-between gap-6 bg-mist p-6 sm:p-8 max-md:min-h-0">
+        <Logo />
+        <WorldMap className="max-md:hidden" />
+        <p className="text-[15px] text-soft max-md:hidden">{t("tagline")}</p>
+      </section>
+      <main className="flex flex-[1_1_520px] flex-col px-6 py-8 sm:px-8">
+        <div className="flex justify-end">
+          <LanguageSwitch />
         </div>
-        <LanguageSwitch />
-      </div>
-      <LoginForm next={safe} error={error} />
-    </main>
+        <div className="flex flex-1 items-center justify-center py-8">
+          <div className="grid w-full max-w-[400px] gap-5">
+            <LoginForm next={safe} error={error} />
+          </div>
+        </div>
+      </main>
+    </div>
   );
 }

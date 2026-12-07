@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { AtlasMap, type MapTrip } from "@/components/AtlasMap";
-import { LanguageSwitch } from "@/components/LanguageSwitch";
-import { Timeline } from "@/components/Timeline";
-import { atlasStats, sortTrips } from "@/lib/geo";
-import { createClient } from "@/lib/supabase/server";
+import { AppHeader } from "@/components/AppHeader";
+import { AtlasView } from "@/components/AtlasView";
+import { Icon } from "@/components/ui/Icon";
+import { Stamp } from "@/components/ui/Stamp";
+import { atlasStats, distance, sortTrips } from "@/lib/geo";
+import { requireProfile } from "@/lib/profile";
 import { TRIP_SELECT, type Trip } from "@/lib/types";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -15,70 +15,90 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AtlasPage() {
-  const supabase = await createClient();
-  const { data: claims } = await supabase.auth.getClaims();
-  const userId = claims?.claims?.sub;
-  if (!userId) redirect("/login");
-
-  const [t, tc, locale] = await Promise.all([getTranslations("atlas"), getTranslations("common"), getLocale()]);
+  const { supabase, userId, email, profile } = await requireProfile("/atlas");
+  const [t, tn, locale] = await Promise.all([getTranslations("atlas"), getTranslations("nav"), getLocale()]);
   const { data, error } = await supabase.from("trips").select(TRIP_SELECT).eq("user_id", userId);
   if (error) console.error(`load trips failed: ${error.code} ${error.message}`);
   const trips = sortTrips((data ?? []) as unknown as Trip[]);
   const stats = atlasStats(trips);
-  const mapTrips: MapTrip[] = trips.map((trip) => ({
-    id: trip.id,
-    title: trip.title,
-    stops: trip.stops.map((s) => ({ tripId: trip.id, title: trip.title, place: s.place_name, lat: s.lat, lng: s.lng })),
-  }));
-
   const figures: [number, string][] = [
     [stats.trips, t("stats.trips", { count: stats.trips })],
     [stats.countries, t("stats.countries", { count: stats.countries })],
+    [distance(stats.km, profile.units), t(profile.units === "mi" ? "stats.mi" : "stats.km")],
     [stats.places, t("stats.places", { count: stats.places })],
-    [stats.km, t("stats.km")],
   ];
 
   return (
     <>
-      <header className="mx-auto flex max-w-[1240px] flex-wrap items-end justify-between gap-x-8 gap-y-4 px-4 pt-7 pb-5 sm:px-[4vw]">
+      <AppHeader profile={profile} email={email} />
+      <section className="mx-auto flex max-w-[1240px] flex-wrap items-end justify-between gap-x-8 gap-y-5 px-4 pt-7 pb-6 sm:px-8">
         <div>
-          <h1 className="font-display text-[clamp(34px,5vw,52px)] leading-none">{t("title")}</h1>
-          <p className="mt-2 text-soft">{t("subtitle")}</p>
+          <h1 className="text-[clamp(36px,5vw,48px)] leading-none font-extrabold tracking-[-0.03em]">{t("title")}</h1>
+          <p className="mt-2 text-[17px] text-soft">{trips.length ? t("subtitle") : t("empty.ready")}</p>
         </div>
-        <ul className="flex flex-wrap gap-x-7 gap-y-2">
-          {figures.map(([n, label]) => (
-            <li key={label}>
-              <div className="font-display text-3xl leading-none">{n.toLocaleString(locale)}</div>
-              <div className="text-sm text-soft">{label}</div>
-            </li>
-          ))}
-        </ul>
-        <div className="flex flex-wrap items-center gap-2">
-          <LanguageSwitch />
-          <Link href="/trips/new" className="btn btn-primary">{tc("addTrip")}</Link>
-          <form action="/auth/signout" method="post">
-            <button className="btn" type="submit">{tc("signOut")}</button>
-          </form>
-        </div>
-      </header>
-
-      <section className="bg-sea">
-        <AtlasMap trips={mapTrips} linkToCards />
+        {trips.length > 0 && (
+          <ul aria-label={t("totals")} className="flex flex-wrap gap-x-8 gap-y-3">
+            {figures.map(([n, label]) => (
+              <li key={label}>
+                <div className="text-[32px] leading-none font-extrabold">{n.toLocaleString(locale)}</div>
+                <div className="text-sm text-soft">{label}</div>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
-      <main className="mx-auto max-w-[1240px] px-4 pt-6 pb-16 sm:px-[4vw]">
-        {error ? (
-          <p role="alert" className="panel text-pin">{t("loadError")}</p>
-        ) : trips.length === 0 ? (
-          <div className="rounded-2xl border-2 border-dashed border-line p-8 text-center">
-            <h2 className="font-display text-3xl">{t("emptyTitle")}</h2>
-            <p className="mx-auto mt-2 max-w-md text-soft">{t("emptyBody")}</p>
-            <Link href="/trips/new" className="btn btn-primary mt-4">{tc("addTrip")}</Link>
-          </div>
-        ) : (
-          <Timeline trips={trips} editable />
-        )}
-      </main>
+      {error ? (
+        <main className="mx-auto max-w-[1240px] px-4 pb-16 sm:px-8">
+          <p role="alert" className="rounded-[10px] bg-danger-tint p-5 text-danger">{t("loadError")}</p>
+        </main>
+      ) : trips.length === 0 ? (
+        <EmptyAtlas t={t} addLabel={tn("addTrip")} />
+      ) : (
+        <AtlasView trips={trips} />
+      )}
     </>
+  );
+}
+
+function EmptyAtlas({ t, addLabel }: { t: Awaited<ReturnType<typeof getTranslations<"atlas">>>; addLabel: string }) {
+  const steps = [t("empty.step1"), t("empty.step2"), t("empty.step3")];
+  return (
+    <main className="mx-auto flex max-w-[1240px] flex-wrap items-center gap-12 px-4 pt-3 pb-12 sm:px-8">
+      <div className="grid min-w-0 flex-[1_1_440px] gap-3.5">
+        <h2 className="text-[32px] leading-[1.1] font-extrabold">{t("empty.title")}</h2>
+        <p className="max-w-[52ch] text-[17px] leading-normal text-body">{t("empty.body")}</p>
+        <div>
+          <Link href="/trips/new" className="btn btn-primary">
+            <Icon name="plus" />
+            {addLabel}
+          </Link>
+        </div>
+        <ol className="mt-2.5 grid gap-2.5">
+          {steps.map((s, i) => (
+            <li key={s} className="flex items-center gap-3 text-[15px]">
+              <span className="grid size-[26px] shrink-0 place-items-center rounded-full bg-pin text-[13px] font-extrabold text-white">{i + 1}</span>
+              {s}
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div aria-hidden="true" className="flex flex-[1_1_380px] justify-center">
+        <div className="w-full max-w-[420px] -rotate-2 overflow-hidden rounded-md border-2 border-dashed border-[#c4cedd] bg-white shadow-[0_18px_30px_-22px_rgba(17,20,24,0.45)]">
+          <div className="relative grid h-[220px] place-items-center bg-[repeating-linear-gradient(135deg,var(--mist)_0_14px,#e6ebf3_14px_28px)] text-[#9aa6b8]">
+            <Icon name="map" size={44} />
+            <div className="absolute top-3.5 right-3.5">
+              <Stamp code="?" year={t("empty.soon")} />
+            </div>
+          </div>
+          <div className="grid gap-2.5 px-5 pt-[18px] pb-[22px]">
+            <div className="h-2.5 w-2/5 rounded bg-line" />
+            <div className="text-[22px] font-extrabold tracking-[-0.02em] text-[#9aa6b8]">{t("empty.card")}</div>
+            <div className="h-2.5 w-[70%] rounded bg-[#e3e8f1]" />
+            <div className="h-2.5 w-[90%] rounded bg-line" />
+          </div>
+        </div>
+      </div>
+    </main>
   );
 }

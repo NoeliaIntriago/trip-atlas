@@ -16,7 +16,8 @@ type Props = {
   className?: string;
 };
 
-const PIN = "#ff5a4e";
+const PIN = "#e63946";
+const ROUTE = "#1f3a6e";
 
 function toGeoJSON(trips: MapTrip[]) {
   const stops: GeoJSON.Feature[] = [];
@@ -60,8 +61,8 @@ export function flashCard(tripId: string) {
   const el = document.getElementById(`trip-${tripId}`);
   if (!el) return;
   el.scrollIntoView({ behavior: "smooth", block: "center" });
-  el.classList.add("ring-3", "ring-pin");
-  setTimeout(() => el.classList.remove("ring-3", "ring-pin"), 1600);
+  el.classList.add("ring-3", "ring-accent");
+  setTimeout(() => el.classList.remove("ring-3", "ring-accent"), 1600);
 }
 
 export function AtlasMap({ trips, linkToCards = false, className = "h-[clamp(300px,48vw,540px)]" }: Props) {
@@ -83,10 +84,9 @@ export function AtlasMap({ trips, linkToCards = false, className = "h-[clamp(300
         if (cancelled || !box.current) return;
         // served from public/ by scripts/copy-maplibre-worker.mjs
         ml.setWorkerUrl(`${window.location.origin}/maplibre/maplibre-gl-worker.mjs?v=${ml.getVersion()}`);
-        const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
         map = new ml.Map({
           container: box.current,
-          style: dark ? env.mapStyleDark : env.mapStyle,
+          style: env.mapStyle,
           center: [10, 25],
           zoom: 1.2,
           attributionControl: { compact: true },
@@ -105,14 +105,14 @@ export function AtlasMap({ trips, linkToCards = false, className = "h-[clamp(300
             id: "journey",
             type: "line",
             source: "journey",
-            paint: { "line-color": PIN, "line-width": 1.5, "line-opacity": 0.45, "line-dasharray": [2, 3] },
+            paint: { "line-color": ROUTE, "line-width": 1.5, "line-opacity": 0.45, "line-dasharray": [2, 3] },
           });
           map.addLayer({
             id: "routes",
             type: "line",
             source: "routes",
             layout: { "line-cap": "round", "line-join": "round" },
-            paint: { "line-color": PIN, "line-width": 3 },
+            paint: { "line-color": ROUTE, "line-width": 3 },
           });
           map.addLayer({
             id: "stops",
@@ -135,7 +135,7 @@ export function AtlasMap({ trips, linkToCards = false, className = "h-[clamp(300
           const f = e.features?.[0];
           if (!f || f.geometry.type !== "Point") return;
           const el = document.createElement("div");
-          el.className = "text-sm text-[#14222a]";
+          el.className = "text-sm text-[#111418]";
           const b = document.createElement("strong");
           b.textContent = String(f.properties?.place ?? "");
           const s = document.createElement("div");
@@ -190,10 +190,10 @@ export function AtlasMap({ trips, linkToCards = false, className = "h-[clamp(300
 
   if (failed) {
     return (
-      <div className={`${className} grid place-items-center bg-sea p-6 text-center text-white`}>
+      <div className={`${className} grid place-items-center bg-mist p-6 text-center text-soft`}>
         {t("mapFailed")}
       </div>
     );
   }
-  return <div ref={box} className={`${className} bg-sea`} role="region" aria-label={t("mapLabel")} />;
+  return <div ref={box} className={`${className} bg-mist`} role="region" aria-label={t("mapLabel")} />;
 }
