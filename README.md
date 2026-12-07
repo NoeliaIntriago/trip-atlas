@@ -54,12 +54,15 @@ npm install
 npm run dev                  # http://localhost:3000
 ```
 
-No Node on your machine? Run it in Docker instead:
+No Node on your machine? Run it with Docker Compose instead:
 
 ```sh
-docker run --rm -it -p 3000:3000 -v "$PWD":/w -w /w -u $(id -u):$(id -g) -e HOME=/tmp node:22-alpine \
-  sh -c "npm install && npm run dev -- -H 0.0.0.0"
+docker compose up -d      # start in the background
+docker compose logs -f    # watch the output
+docker compose down       # stop
 ```
+
+Code and `.env.local` changes reload by themselves, so it can stay running.
 
 ### 3. Checks
 

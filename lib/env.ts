@@ -6,3 +6,9 @@ export const env = {
   mapStyle: process.env.NEXT_PUBLIC_MAP_STYLE_URL ?? "https://tiles.openfreemap.org/styles/liberty",
   mapStyleDark: process.env.NEXT_PUBLIC_MAP_STYLE_URL_DARK ?? "https://tiles.openfreemap.org/styles/dark",
 };
+
+/** Absolute URL on this site. Redirects use this instead of the request's own
+ *  address, which is 0.0.0.0 when the dev server runs in Docker. */
+export function siteUrl(path: string) {
+  return new URL(path, env.siteUrl);
+}

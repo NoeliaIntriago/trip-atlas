@@ -1,0 +1,19 @@
+# Dev server without installing Node locally.
+#   docker compose up -d      start (keeps running in the background)
+#   docker compose logs -f    watch the output
+#   docker compose down       stop
+# Code and .env.local changes reload by themselves; no restart needed.
+services:
+  web:
+    image: node:22-alpine
+    working_dir: /w
+    user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      HOME: /tmp
+      NEXT_TELEMETRY_DISABLED: "1"
+      npm_config_cache: /w/.npm-cache
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/w
+    command: sh -c "npm install --no-fund --no-audit && npm run dev -- -H 0.0.0.0"

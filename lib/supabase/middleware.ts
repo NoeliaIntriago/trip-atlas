@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { env } from "@/lib/env";
+import { env, siteUrl } from "@/lib/env";
 
 const PROTECTED = ["/atlas", "/trips"];
 
@@ -28,16 +28,10 @@ export async function updateSession(request: NextRequest) {
   const path = request.nextUrl.pathname;
 
   if (!signedIn && PROTECTED.some((p) => path === p || path.startsWith(p + "/"))) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/login";
-    url.search = `?next=${encodeURIComponent(path)}`;
-    return NextResponse.redirect(url);
+    return NextResponse.redirect(siteUrl(`/login?next=${encodeURIComponent(path)}`));
   }
   if (signedIn && path === "/login") {
-    const url = request.nextUrl.clone();
-    url.pathname = "/atlas";
-    url.search = "";
-    return NextResponse.redirect(url);
+    return NextResponse.redirect(siteUrl("/atlas"));
   }
   return response;
 }
