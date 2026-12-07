@@ -49,3 +49,16 @@ begin
   assert (select count(*) from public.stops where trip_id = v_id) = 0, 'stops cascade';
   raise notice 'all database checks passed';
 end $$;
+
+-- signed-out visitors: can read (public rows only), can't write
+do $$
+begin
+  set local role anon;
+  perform count(*) from public.trips;
+  begin
+    insert into public.trips (title, slug) values ('x', 'x');
+    assert false, 'anon cannot insert';
+  exception when insufficient_privilege then null;
+  end;
+  raise notice 'anon checks passed';
+end $$;

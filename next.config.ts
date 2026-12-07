@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // NEXT_DIST_DIR lets a check build run beside the dev server without
+  // overwriting its .next folder (e.g. NEXT_DIST_DIR=.next-check npm run build).
+  distDir: process.env.NEXT_DIST_DIR || ".next",
 };
 
 export default nextConfig;

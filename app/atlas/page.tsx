@@ -16,6 +16,7 @@ export default async function AtlasPage() {
   if (!userId) redirect("/login");
 
   const { data, error } = await supabase.from("trips").select(TRIP_SELECT).eq("user_id", userId);
+  if (error) console.error(`load trips failed: ${error.code} ${error.message}`);
   const trips = sortTrips((data ?? []) as unknown as Trip[]);
   const stats = atlasStats(trips);
   const mapTrips: MapTrip[] = trips.map((t) => ({

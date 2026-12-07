@@ -15,6 +15,7 @@
 
 # next.js
 /.next/
+/.next-check/
 /out/
 
 # production
@@ -43,3 +44,6 @@ next-env.d.ts
 # local npm cache used by the docker dev helper
 /.npm-cache
 !.env.example
+
+# copied from node_modules on install
+/public/maplibre/

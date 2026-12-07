@@ -79,6 +79,8 @@ export function AtlasMap({ trips, linkToCards = false, className = "h-[clamp(300
       try {
         const ml = await import("maplibre-gl");
         if (cancelled || !box.current) return;
+        // served from public/ by scripts/copy-maplibre-worker.mjs
+        ml.setWorkerUrl(`${window.location.origin}/maplibre/maplibre-gl-worker.mjs?v=${ml.getVersion()}`);
         const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
         map = new ml.Map({
           container: box.current,
