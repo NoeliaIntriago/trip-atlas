@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
 import { deleteTrip, saveTrip, type SaveState } from "@/app/trips/actions";
 import { AtlasMap } from "@/components/AtlasMap";
@@ -25,6 +26,10 @@ let seq = 0;
 const newKey = () => `s${Date.now().toString(36)}${seq++}`;
 
 export function TripForm({ trip }: { trip?: Trip }) {
+  const t = useTranslations("editor");
+  const te = useTranslations("errors");
+  const tc = useTranslations("common");
+  const locale = useLocale();
   const [state, action, pending] = useActionState<SaveState, FormData>(saveTrip, {});
   const [title, setTitle] = useState(trip?.title ?? "");
   const [description, setDescription] = useState(trip?.description ?? "");
@@ -47,6 +52,7 @@ export function TripForm({ trip }: { trip?: Trip }) {
   );
   const [confirmDelete, setConfirmDelete] = useState(false);
   const fe = state.fieldErrors ?? {};
+  const err = (key?: string) => (key ? te(key as Parameters<typeof te>[0]) : "");
 
   const addPlace = (p: Place) =>
     setStops((list) => [
@@ -78,8 +84,8 @@ export function TripForm({ trip }: { trip?: Trip }) {
   const preview = [
     {
       id: "draft",
-      title: title || "This trip",
-      stops: stops.map((s) => ({ tripId: "draft", title: title || "This trip", place: s.place_name, lat: s.lat, lng: s.lng })),
+      title: title || t("previewTitle"),
+      stops: stops.map((s) => ({ tripId: "draft", title: title || t("previewTitle"), place: s.place_name, lat: s.lat, lng: s.lng })),
     },
   ];
 
@@ -88,31 +94,31 @@ export function TripForm({ trip }: { trip?: Trip }) {
       <form action={action} className="grid content-start gap-4">
         <input type="hidden" name="payload" value={payload} />
         <label className="field">
-          Trip name
-          <input id="title" required maxLength={120} placeholder="Two weeks in Peru" value={title} onChange={(e) => setTitle(e.target.value)} />
-          {fe.title && <span className="text-pin font-normal">{fe.title}</span>}
+          {t("name")}
+          <input id="title" required maxLength={120} placeholder={t("namePlaceholder")} value={title} onChange={(e) => setTitle(e.target.value)} />
+          {fe.title && <span className="text-pin font-normal">{err(fe.title)}</span>}
         </label>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label className="field">
-            From
+            {t("from")}
             <input id="start" type="date" value={start} onChange={(e) => setStart(e.target.value)} />
           </label>
           <label className="field">
-            To
+            {t("to")}
             <input id="end" type="date" min={start || undefined} value={end} onChange={(e) => setEnd(e.target.value)} />
-            {fe.end_date && <span className="text-pin font-normal">{fe.end_date}</span>}
+            {fe.end_date && <span className="text-pin font-normal">{err(fe.end_date)}</span>}
           </label>
         </div>
         <label className="field">
-          What made this trip
+          {t("description")}
           <textarea id="description" rows={3} maxLength={2000} value={description} onChange={(e) => setDescription(e.target.value)} />
         </label>
 
         <fieldset className="panel grid gap-3">
-          <legend className="px-1 font-display text-xl">Route</legend>
+          <legend className="px-1 font-display text-xl">{t("route")}</legend>
           <PlaceSearch onPick={addPlace} autoFocus={!trip} />
           {stops.length === 0 ? (
-            <p className="text-soft">No places yet. Search above and add them in the order you visited.</p>
+            <p className="text-soft">{t("noPlaces")}</p>
           ) : (
             <ol className="grid gap-2">
               {stops.map((s, i) => (
@@ -124,37 +130,37 @@ export function TripForm({ trip }: { trip?: Trip }) {
                       <div className="text-sm text-soft">{[s.region, s.country].filter(Boolean).join(", ")}</div>
                     </div>
                     <div className="flex gap-1">
-                      <button type="button" className="btn btn-sm px-2.5" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Move ${s.place_name} earlier`}>↑</button>
-                      <button type="button" className="btn btn-sm px-2.5" onClick={() => move(i, 1)} disabled={i === stops.length - 1} aria-label={`Move ${s.place_name} later`}>↓</button>
-                      <button type="button" className="btn btn-sm px-2.5" onClick={() => remove(s.key)} aria-label={`Remove ${s.place_name}`}>✕</button>
+                      <button type="button" className="btn btn-sm px-2.5" onClick={() => move(i, -1)} disabled={i === 0} aria-label={t("moveEarlier", { place: s.place_name })}>↑</button>
+                      <button type="button" className="btn btn-sm px-2.5" onClick={() => move(i, 1)} disabled={i === stops.length - 1} aria-label={t("moveLater", { place: s.place_name })}>↓</button>
+                      <button type="button" className="btn btn-sm px-2.5" onClick={() => remove(s.key)} aria-label={t("remove", { place: s.place_name })}>✕</button>
                     </div>
                   </div>
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-[auto_minmax(0,1fr)]">
                     <label className="field">
-                      Arrived
+                      {t("arrived")}
                       <input type="date" id={`arrived-${s.key}`} value={s.arrived_on} onChange={(e) => update(s.key, { arrived_on: e.target.value })} />
                     </label>
                     <label className="field">
-                      Note
-                      <input id={`note-${s.key}`} maxLength={2000} placeholder="Optional" value={s.notes} onChange={(e) => update(s.key, { notes: e.target.value })} />
+                      {t("note")}
+                      <input id={`note-${s.key}`} maxLength={2000} placeholder={t("optional")} value={s.notes} onChange={(e) => update(s.key, { notes: e.target.value })} />
                     </label>
                   </div>
                 </li>
               ))}
             </ol>
           )}
-          {fe.stops && <p className="text-sm text-pin">{fe.stops}</p>}
+          {fe.stops && <p className="text-sm text-pin">{err(fe.stops)}</p>}
         </fieldset>
 
         <label className="flex min-h-11 items-center gap-3">
           <input id="public" type="checkbox" className="size-5 accent-pin" checked={isPublic} onChange={(e) => setIsPublic(e.target.checked)} />
-          <span>Public: anyone with the link can see this trip</span>
+          <span>{t("public")}</span>
         </label>
 
-        <p role="alert" className="min-h-5 text-sm text-pin">{state.error}</p>
+        <p role="alert" className="min-h-5 text-sm text-pin">{err(state.error)}</p>
         <div className="flex flex-wrap items-center gap-2">
-          <button type="submit" className="btn btn-primary" disabled={pending}>{pending ? "Saving…" : "Save trip"}</button>
-          <Link href="/atlas" className="btn">Cancel</Link>
+          <button type="submit" className="btn btn-primary" disabled={pending}>{pending ? t("saving") : t("save")}</button>
+          <Link href="/atlas" className="btn">{tc("cancel")}</Link>
         </div>
       </form>
 
@@ -163,20 +169,20 @@ export function TripForm({ trip }: { trip?: Trip }) {
           <AtlasMap trips={preview} className="h-[clamp(260px,40vw,440px)]" />
         </div>
         <p className="text-sm text-soft">
-          {stops.length} {stops.length === 1 ? "place" : "places"}
-          {km > 0 ? ` · ${km.toLocaleString("en")} km along the route` : ""}
+          {t("summary", { count: stops.length })}
+          {km > 0 ? ` · ${t("summaryKm", { km: km.toLocaleString(locale) })}` : ""}
         </p>
         {trip && (
           <form action={deleteTrip} className="mt-4">
             <input type="hidden" name="id" value={trip.id} />
             {confirmDelete ? (
               <div className="flex flex-wrap items-center gap-2">
-                <span>Delete this trip for good?</span>
-                <button type="submit" className="btn btn-sm border-pin text-pin">Yes, delete</button>
-                <button type="button" className="btn btn-sm" onClick={() => setConfirmDelete(false)}>Keep it</button>
+                <span>{t("deleteConfirm")}</span>
+                <button type="submit" className="btn btn-sm border-pin text-pin">{t("deleteYes")}</button>
+                <button type="button" className="btn btn-sm" onClick={() => setConfirmDelete(false)}>{t("deleteNo")}</button>
               </div>
             ) : (
-              <button type="button" className="btn btn-sm" onClick={() => setConfirmDelete(true)}>Delete trip</button>
+              <button type="button" className="btn btn-sm" onClick={() => setConfirmDelete(true)}>{t("delete")}</button>
             )}
           </form>
         )}

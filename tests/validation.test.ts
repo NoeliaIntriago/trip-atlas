@@ -17,6 +17,7 @@ describe("tripSchema", () => {
     const r = tripSchema.safeParse({ title: "x", start_date: "2026-03-10", end_date: "2026-03-01", stops: [stop] });
     expect(r.success).toBe(false);
     expect(r.error?.issues[0].path).toEqual(["end_date"]);
+    expect(r.error?.issues[0].message).toBe("endBeforeStart");
     expect(tripSchema.safeParse({ title: "x", stops: [{ ...stop, lat: 91 }] }).success).toBe(false);
   });
 });

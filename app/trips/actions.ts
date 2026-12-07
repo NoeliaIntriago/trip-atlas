@@ -6,6 +6,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { tripSchema } from "@/lib/validation";
 
+/** error and fieldErrors hold keys under "errors" in messages/*.json. */
 export type SaveState = { error?: string; fieldErrors?: Record<string, string> };
 
 export async function saveTrip(_: SaveState, form: FormData): Promise<SaveState> {
@@ -13,16 +14,17 @@ export async function saveTrip(_: SaveState, form: FormData): Promise<SaveState>
   try {
     raw = JSON.parse(String(form.get("payload") ?? ""));
   } catch {
-    return { error: "Something went wrong reading the form. Reload and try again." };
+    return { error: "badForm" };
   }
   const parsed = tripSchema.safeParse(raw);
   if (!parsed.success) {
     const fieldErrors: Record<string, string> = {};
+    const known = (m: string) => (/^[a-zA-Z]+$/.test(m) ? m : "invalid");
     for (const issue of parsed.error.issues) {
       const key = issue.path.join(".");
-      fieldErrors[key] ??= issue.message;
+      fieldErrors[key] ??= known(issue.message);
     }
-    return { error: parsed.error.issues[0]?.message ?? "Check the form", fieldErrors };
+    return { error: known(parsed.error.issues[0]?.message ?? "invalid"), fieldErrors };
   }
 
   const { stops, ...trip } = parsed.data;
@@ -33,10 +35,10 @@ export async function saveTrip(_: SaveState, form: FormData): Promise<SaveState>
     return {
       error:
         error?.code === "P0002"
-          ? "This trip no longer exists."
+          ? "notFound"
           : error?.code === "28000"
-            ? "Your session ended. Sign in again."
-            : "Couldn't save the trip. Try again.",
+            ? "sessionEnded"
+            : "saveFailed",
     };
   }
   revalidatePath("/atlas");

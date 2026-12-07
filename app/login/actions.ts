@@ -5,7 +5,8 @@ import { z } from "zod";
 import { env } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 
-export type LoginState = { error?: string; sent?: string };
+/** error is a key under "login.errors" in messages/*.json. */
+export type LoginState = { error?: "invalidEmail" | "sendFailed"; sent?: string };
 
 /** Only allow redirects back into this site. */
 function safeNext(value: FormDataEntryValue | null) {
@@ -19,14 +20,14 @@ function callbackUrl(next: string) {
 
 export async function sendMagicLink(_: LoginState, form: FormData): Promise<LoginState> {
   const email = z.email().safeParse(String(form.get("email") ?? "").trim());
-  if (!email.success) return { error: "Enter a valid email address." };
+  if (!email.success) return { error: "invalidEmail" };
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithOtp({
     email: email.data,
     options: { emailRedirectTo: callbackUrl(safeNext(form.get("next"))) },
   });
-  if (error) return { error: "Couldn't send the link. Wait a minute and try again." };
+  if (error) return { error: "sendFailed" };
   return { sent: email.data };
 }
 

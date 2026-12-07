@@ -1,0 +1,110 @@
+{
+  "meta": {
+    "description": "Un mapa de cada viaje que has hecho, con la ruta y las fotos.",
+    "signIn": "Iniciar sesión",
+    "atlas": "Mi atlas",
+    "newTrip": "Nuevo viaje",
+    "editTrip": "Editar viaje"
+  },
+  "common": {
+    "language": "Idioma",
+    "cancel": "Cancelar",
+    "signOut": "Cerrar sesión",
+    "addTrip": "Agregar viaje"
+  },
+  "home": {
+    "pitch": "Cada viaje que has hecho en un solo mapa: la ruta que seguiste, los lugares donde paraste y las fotos de cada uno.",
+    "cta": "Empieza tu mapa"
+  },
+  "login": {
+    "subtitle": "Inicia sesión para marcar tus viajes y armar tu mapa.",
+    "google": "Continuar con Google",
+    "orEmail": "o recibe un enlace por correo",
+    "email": "Correo electrónico",
+    "emailPlaceholder": "tu@ejemplo.com",
+    "send": "Enviarme un enlace",
+    "sending": "Enviando…",
+    "checkTitle": "Revisa tu correo",
+    "checkBody": "Enviamos un enlace de acceso a <b>{email}</b>. Ábrelo en este dispositivo.",
+    "errors": {
+      "invalidEmail": "Escribe un correo válido.",
+      "sendFailed": "No pudimos enviar el enlace. Espera un minuto e inténtalo de nuevo.",
+      "signInFailed": "No se pudo iniciar sesión. Inténtalo de nuevo."
+    }
+  },
+  "atlas": {
+    "title": "Trip Atlas",
+    "subtitle": "Cada lugar donde he estado, marcado y en orden.",
+    "stats": {
+      "trips": "{count, plural, one {viaje} other {viajes}}",
+      "countries": "{count, plural, one {país} other {países}}",
+      "places": "{count, plural, one {lugar} other {lugares}}",
+      "km": "km recorridos"
+    },
+    "loadError": "No pudimos cargar tus viajes. Recarga la página para intentarlo de nuevo.",
+    "emptyTitle": "Aún no tienes viajes",
+    "emptyBody": "Agrega tu primer viaje: un nombre, las fechas y los lugares donde paraste. Aparecerá en el mapa como una ruta.",
+    "mapLabel": "Mapa de tus viajes",
+    "mapFailed": "No se pudo cargar el mapa. Tus viajes están en la lista de abajo.",
+    "undated": "Sin fecha"
+  },
+  "trip": {
+    "noDates": "Sin fechas",
+    "days": "{count, plural, one {# día} other {# días}}",
+    "km": "{km} km",
+    "fromPrevious": "{km} km desde {place}",
+    "public": "Público",
+    "edit": "Editar",
+    "route": "Ruta"
+  },
+  "editor": {
+    "name": "Nombre del viaje",
+    "namePlaceholder": "Dos semanas en Perú",
+    "from": "Desde",
+    "to": "Hasta",
+    "description": "Qué hizo especial este viaje",
+    "route": "Ruta",
+    "noPlaces": "Aún no hay lugares. Búscalos arriba y agrégalos en el orden en que los visitaste.",
+    "arrived": "Llegada",
+    "note": "Nota",
+    "optional": "Opcional",
+    "moveEarlier": "Mover {place} antes",
+    "moveLater": "Mover {place} después",
+    "remove": "Quitar {place}",
+    "public": "Público: cualquiera con el enlace puede ver este viaje",
+    "save": "Guardar viaje",
+    "saving": "Guardando…",
+    "summary": "{count, plural, one {# lugar} other {# lugares}}",
+    "summaryKm": "{km} km de ruta",
+    "previewTitle": "Este viaje",
+    "delete": "Eliminar viaje",
+    "deleteConfirm": "¿Eliminar este viaje para siempre?",
+    "deleteYes": "Sí, eliminar",
+    "deleteNo": "Conservarlo",
+    "deleteFailed": "No se pudo eliminar el viaje. Inténtalo de nuevo."
+  },
+  "search": {
+    "label": "Agregar un lugar",
+    "placeholder": "Ciudad, pueblo, parque, isla…",
+    "searching": "Buscando…",
+    "noResults": "No encontramos lugares. Prueba agregando el país.",
+    "failed": "La búsqueda de lugares no está disponible ahora."
+  },
+  "errors": {
+    "titleRequired": "Ponle un nombre al viaje",
+    "stopRequired": "Agrega al menos un lugar",
+    "stopName": "Cada parada necesita un lugar",
+    "endBeforeStart": "El viaje termina antes de empezar",
+    "badDate": "Usa una fecha válida",
+    "invalid": "Revisa el formulario",
+    "badForm": "Algo salió mal al leer el formulario. Recarga e inténtalo de nuevo.",
+    "notFound": "Este viaje ya no existe.",
+    "sessionEnded": "Tu sesión terminó. Vuelve a iniciar sesión.",
+    "saveFailed": "No se pudo guardar el viaje. Inténtalo de nuevo."
+  },
+  "notFound": {
+    "title": "Aquí no hay nada marcado",
+    "body": "Esta página o viaje no existe, o no es tuyo.",
+    "back": "Volver a mi atlas"
+  }
+}

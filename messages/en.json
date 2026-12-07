@@ -1,0 +1,110 @@
+{
+  "meta": {
+    "description": "A map of every trip you've taken, with the route and the photos.",
+    "signIn": "Sign in",
+    "atlas": "My atlas",
+    "newTrip": "New trip",
+    "editTrip": "Edit trip"
+  },
+  "common": {
+    "language": "Language",
+    "cancel": "Cancel",
+    "signOut": "Sign out",
+    "addTrip": "Add a trip"
+  },
+  "home": {
+    "pitch": "Every trip you've taken on one map: the route you followed, the places you stopped and the photos from each one.",
+    "cta": "Start your map"
+  },
+  "login": {
+    "subtitle": "Sign in to pin your trips and build your map.",
+    "google": "Continue with Google",
+    "orEmail": "or get a sign-in link by email",
+    "email": "Email",
+    "emailPlaceholder": "you@example.com",
+    "send": "Email me a link",
+    "sending": "Sending…",
+    "checkTitle": "Check your email",
+    "checkBody": "We sent a sign-in link to <b>{email}</b>. Open it on this device.",
+    "errors": {
+      "invalidEmail": "Enter a valid email address.",
+      "sendFailed": "Couldn't send the link. Wait a minute and try again.",
+      "signInFailed": "That sign-in didn't work. Try again."
+    }
+  },
+  "atlas": {
+    "title": "Trip Atlas",
+    "subtitle": "Every place I've been, pinned and in order.",
+    "stats": {
+      "trips": "{count, plural, one {trip} other {trips}}",
+      "countries": "{count, plural, one {country} other {countries}}",
+      "places": "{count, plural, one {place} other {places}}",
+      "km": "km travelled"
+    },
+    "loadError": "Your trips couldn't be loaded. Refresh to try again.",
+    "emptyTitle": "No trips yet",
+    "emptyBody": "Add your first trip: a name, the dates and the places you stopped. It shows up on the map as a route.",
+    "mapLabel": "Map of your trips",
+    "mapFailed": "The map couldn't load. Your trips are listed below.",
+    "undated": "Undated"
+  },
+  "trip": {
+    "noDates": "No dates",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "km": "{km} km",
+    "fromPrevious": "{km} km from {place}",
+    "public": "Public",
+    "edit": "Edit",
+    "route": "Route"
+  },
+  "editor": {
+    "name": "Trip name",
+    "namePlaceholder": "Two weeks in Peru",
+    "from": "From",
+    "to": "To",
+    "description": "What made this trip",
+    "route": "Route",
+    "noPlaces": "No places yet. Search above and add them in the order you visited.",
+    "arrived": "Arrived",
+    "note": "Note",
+    "optional": "Optional",
+    "moveEarlier": "Move {place} earlier",
+    "moveLater": "Move {place} later",
+    "remove": "Remove {place}",
+    "public": "Public: anyone with the link can see this trip",
+    "save": "Save trip",
+    "saving": "Saving…",
+    "summary": "{count, plural, one {# place} other {# places}}",
+    "summaryKm": "{km} km along the route",
+    "previewTitle": "This trip",
+    "delete": "Delete trip",
+    "deleteConfirm": "Delete this trip for good?",
+    "deleteYes": "Yes, delete",
+    "deleteNo": "Keep it",
+    "deleteFailed": "Couldn't delete the trip. Try again."
+  },
+  "search": {
+    "label": "Add a place",
+    "placeholder": "City, town, park, island…",
+    "searching": "Searching…",
+    "noResults": "No places found. Try adding the country.",
+    "failed": "Place search is unavailable right now."
+  },
+  "errors": {
+    "titleRequired": "Give the trip a name",
+    "stopRequired": "Add at least one place",
+    "stopName": "Every stop needs a place",
+    "endBeforeStart": "The trip ends before it starts",
+    "badDate": "Use a valid date",
+    "invalid": "Check the form",
+    "badForm": "Something went wrong reading the form. Reload and try again.",
+    "notFound": "This trip no longer exists.",
+    "sessionEnded": "Your session ended. Sign in again.",
+    "saveFailed": "Couldn't save the trip. Try again."
+  },
+  "notFound": {
+    "title": "Nothing pinned here",
+    "body": "This page or trip doesn't exist, or it isn't yours.",
+    "back": "Back to my atlas"
+  }
+}

@@ -7,7 +7,7 @@ const GEOCODER = process.env.GEOCODER_URL ?? "https://photon.komoot.io/api/";
 /** Place search for the trip editor. Signed-in users only, so the public
  *  geocoder isn't used by strangers through this site. */
 export async function GET(req: NextRequest) {
-  if (!(await getUserId())) return NextResponse.json({ error: "Sign in first" }, { status: 401 });
+  if (!(await getUserId())) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 
   const q = req.nextUrl.searchParams.get("q")?.trim() ?? "";
   if (q.length < 2 || q.length > 120) return NextResponse.json({ places: [] });
@@ -15,6 +15,8 @@ export async function GET(req: NextRequest) {
   const url = new URL(GEOCODER);
   url.searchParams.set("q", q);
   url.searchParams.set("limit", "8");
+  // Photon has English, German and French names; otherwise it returns local names,
+  // which suit Spanish (e.g. "Perú", "Ciudad de México").
   const lang = req.nextUrl.searchParams.get("lang");
   if (lang && ["en", "de", "fr"].includes(lang)) url.searchParams.set("lang", lang);
 
@@ -27,6 +29,6 @@ export async function GET(req: NextRequest) {
     if (!res.ok) throw new Error(String(res.status));
     return NextResponse.json({ places: parsePhoton(await res.json()) });
   } catch {
-    return NextResponse.json({ error: "Place search is unavailable right now" }, { status: 502 });
+    return NextResponse.json({ error: "unavailable" }, { status: 502 });
   }
 }

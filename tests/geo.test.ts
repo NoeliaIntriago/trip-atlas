@@ -35,6 +35,10 @@ describe("dates", () => {
     expect(formatRange({ start_date: "2025-12-28", end_date: "2026-01-03" })).toBe("Dec 28, 2025 – Jan 3, 2026");
     expect(formatRange({ start_date: null, end_date: null })).toBe("No dates");
   });
+  it("formats ranges in Spanish", () => {
+    expect(formatRange({ start_date: "2026-03-18", end_date: "2026-03-27" }, "es")).toBe("18 mar – 27 mar 2026");
+    expect(formatRange({ start_date: "2025-12-28", end_date: "2026-01-03" }, "es")).toBe("28 dic 2025 – 3 ene 2026");
+  });
 });
 
 describe("sorting and stats", () => {

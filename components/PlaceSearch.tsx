@@ -1,10 +1,13 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import type { Place } from "@/lib/types";
 
 /** Type a place, pick one from the list. Keyboard: arrows, Enter, Escape. */
 export function PlaceSearch({ onPick, autoFocus }: { onPick: (p: Place) => void; autoFocus?: boolean }) {
+  const t = useTranslations("search");
+  const locale = useLocale();
   const [q, setQ] = useState("");
   const [results, setResults] = useState<Place[]>([]);
   const [open, setOpen] = useState(false);
@@ -22,24 +25,24 @@ export function PlaceSearch({ onPick, autoFocus }: { onPick: (p: Place) => void;
     }
     const ctrl = new AbortController();
     const timer = setTimeout(async () => {
-      setStatus("Searching…");
+      setStatus(t("searching"));
       try {
-        const res = await fetch(`/api/geocode?q=${encodeURIComponent(term)}`, { signal: ctrl.signal });
+        const res = await fetch(`/api/geocode?q=${encodeURIComponent(term)}&lang=${locale}`, { signal: ctrl.signal });
         const json = await res.json();
-        if (!res.ok) throw new Error(json.error ?? "Search failed");
+        if (!res.ok) throw new Error("failed");
         setResults(json.places);
         setActive(0);
         setOpen(true);
-        setStatus(json.places.length ? "" : "No places found. Try adding the country.");
+        setStatus(json.places.length ? "" : t("noResults"));
       } catch (e) {
-        if ((e as Error).name !== "AbortError") setStatus((e as Error).message || "Search failed");
+        if ((e as Error).name !== "AbortError") setStatus(t("failed"));
       }
     }, 300);
     return () => {
       clearTimeout(timer);
       ctrl.abort();
     };
-  }, [q]);
+  }, [q, t, locale]);
 
   function pick(p: Place) {
     onPick(p);
@@ -52,7 +55,7 @@ export function PlaceSearch({ onPick, autoFocus }: { onPick: (p: Place) => void;
   return (
     <div className="relative">
       <label className="field">
-        Add a place
+        {t("label")}
         <input
           ref={inputRef}
           id="place-search"
@@ -62,7 +65,7 @@ export function PlaceSearch({ onPick, autoFocus }: { onPick: (p: Place) => void;
           aria-autocomplete="list"
           autoComplete="off"
           autoFocus={autoFocus}
-          placeholder="City, town, park, island…"
+          placeholder={t("placeholder")}
           value={q}
           onChange={(e) => setQ(e.target.value)}
           onFocus={() => setOpen(true)}

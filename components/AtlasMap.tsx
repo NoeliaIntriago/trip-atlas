@@ -1,6 +1,7 @@
 "use client";
 
 import "maplibre-gl/dist/maplibre-gl.css";
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import type { GeoJSONSource, Map as MlMap } from "maplibre-gl";
 import { env } from "@/lib/env";
@@ -64,6 +65,7 @@ export function flashCard(tripId: string) {
 }
 
 export function AtlasMap({ trips, linkToCards = false, className = "h-[clamp(300px,48vw,540px)]" }: Props) {
+  const t = useTranslations("atlas");
   const box = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MlMap | null>(null);
   const [failed, setFailed] = useState(false);
@@ -189,9 +191,9 @@ export function AtlasMap({ trips, linkToCards = false, className = "h-[clamp(300
   if (failed) {
     return (
       <div className={`${className} grid place-items-center bg-sea p-6 text-center text-white`}>
-        The map couldn&apos;t load. Your trips are listed below.
+        {t("mapFailed")}
       </div>
     );
   }
-  return <div ref={box} className={`${className} bg-sea`} role="region" aria-label="Map of your trips" />;
+  return <div ref={box} className={`${className} bg-sea`} role="region" aria-label={t("mapLabel")} />;
 }

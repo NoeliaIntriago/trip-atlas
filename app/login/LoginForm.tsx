@@ -1,17 +1,22 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 import { sendMagicLink, signInWithGoogle, type LoginState } from "./actions";
 
 export function LoginForm({ next, error }: { next: string; error?: string }) {
+  const t = useTranslations("login");
   const [state, action, pending] = useActionState<LoginState, FormData>(sendMagicLink, {});
 
   if (state.sent) {
     return (
       <div className="panel">
-        <h2 className="font-display text-2xl">Check your email</h2>
+        <h2 className="font-display text-2xl">{t("checkTitle")}</h2>
         <p className="mt-2 text-soft">
-          We sent a sign-in link to <strong className="text-ink">{state.sent}</strong>. Open it on this device.
+          {t.rich("checkBody", {
+            email: state.sent,
+            b: (chunks) => <strong className="text-ink">{chunks}</strong>,
+          })}
         </p>
       </div>
     );
@@ -21,20 +26,20 @@ export function LoginForm({ next, error }: { next: string; error?: string }) {
     <div className="grid gap-4">
       <form action={signInWithGoogle}>
         <input type="hidden" name="next" value={next} />
-        <button className="btn w-full" type="submit">Continue with Google</button>
+        <button className="btn w-full" type="submit">{t("google")}</button>
       </form>
-      <p className="text-center text-sm text-soft">or get a sign-in link by email</p>
+      <p className="text-center text-sm text-soft">{t("orEmail")}</p>
       <form action={action} className="grid gap-3">
         <input type="hidden" name="next" value={next} />
         <label className="field">
-          Email
-          <input id="email" name="email" type="email" autoComplete="email" required placeholder="you@example.com" />
+          {t("email")}
+          <input id="email" name="email" type="email" autoComplete="email" required placeholder={t("emailPlaceholder")} />
         </label>
         <button className="btn btn-primary" type="submit" disabled={pending}>
-          {pending ? "Sending…" : "Email me a link"}
+          {pending ? t("sending") : t("send")}
         </button>
         <p role="alert" className="min-h-5 text-sm text-pin">
-          {state.error ?? (error ? "That sign-in didn't work. Try again." : "")}
+          {state.error ? t(`errors.${state.error}`) : error ? t("errors.signInFailed") : ""}
         </p>
       </form>
     </div>
