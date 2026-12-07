@@ -21,7 +21,7 @@ export function Avatar({ profile, email, size = 40 }: { profile: Profile; email?
   return (
     <span
       aria-hidden="true"
-      className="inline-grid shrink-0 place-items-center rounded-full bg-[#f4d9b0] font-extrabold text-ink"
+      className="inline-grid shrink-0 place-items-center rounded-full bg-[#f4d9b0] font-extrabold text-[#111418]"
       style={{ width: size, height: size, fontSize: size * 0.42 }}
     >
       {initialOf(profile, email)}

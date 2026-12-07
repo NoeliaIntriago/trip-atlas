@@ -2,9 +2,11 @@
 
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { GeoJSONSource, Map as MlMap } from "maplibre-gl";
 import { env } from "@/lib/env";
+import { darkMapStyle } from "@/lib/dark-map-style";
+import { pageIsDark } from "@/lib/theme";
 
 export type MapStop = { tripId: string; title: string; place: string; lat: number; lng: number };
 export type MapTrip = { id: string; title: string; stops: MapStop[] };
@@ -17,7 +19,25 @@ type Props = {
 };
 
 const PIN = "#e63946";
-const ROUTE = "#1f3a6e";
+/** Navy on the light map, light blue on the dark one (same as the page's accent). */
+const ROUTE = { light: "#1f3a6e", dark: "#8fb0ec" };
+
+/** Follows the page theme: a saved choice on <html data-theme>, or the device setting. */
+function subscribeTheme(onChange: () => void) {
+  const media = window.matchMedia("(prefers-color-scheme: dark)");
+  media.addEventListener("change", onChange);
+  const watch = new MutationObserver(onChange);
+  watch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  return () => {
+    media.removeEventListener("change", onChange);
+    watch.disconnect();
+  };
+}
+/** null until the page has loaded in the browser, so the map is built once, in the right theme. */
+function useDarkPage(): boolean | null {
+  return useSyncExternalStore(subscribeTheme, pageIsDark, () => null);
+}
+
 
 function toGeoJSON(trips: MapTrip[]) {
   const stops: GeoJSON.Feature[] = [];
@@ -71,22 +91,24 @@ export function AtlasMap({ trips, linkToCards = false, className = "h-[clamp(300
   const mapRef = useRef<MlMap | null>(null);
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
+  const dark = useDarkPage();
   const data = toGeoJSON(trips);
   const key = JSON.stringify(data);
 
-  // create the map once
+  // create the map, again only when the theme changes
   useEffect(() => {
+    if (dark === null) return;
     let cancelled = false;
     let map: MlMap | null = null;
     (async () => {
       try {
-        const ml = await import("maplibre-gl");
+        const [ml, style] = await Promise.all([import("maplibre-gl"), dark ? darkMapStyle() : env.mapStyle]);
         if (cancelled || !box.current) return;
         // served from public/ by scripts/copy-maplibre-worker.mjs
         ml.setWorkerUrl(`${window.location.origin}/maplibre/maplibre-gl-worker.mjs?v=${ml.getVersion()}`);
         map = new ml.Map({
           container: box.current,
-          style: env.mapStyle,
+          style,
           center: [10, 25],
           zoom: 1.2,
           attributionControl: { compact: true },
@@ -105,14 +127,14 @@ export function AtlasMap({ trips, linkToCards = false, className = "h-[clamp(300
             id: "journey",
             type: "line",
             source: "journey",
-            paint: { "line-color": ROUTE, "line-width": 1.5, "line-opacity": 0.45, "line-dasharray": [2, 3] },
+            paint: { "line-color": dark ? ROUTE.dark : ROUTE.light, "line-width": 1.5, "line-opacity": 0.45, "line-dasharray": [2, 3] },
           });
           map.addLayer({
             id: "routes",
             type: "line",
             source: "routes",
             layout: { "line-cap": "round", "line-join": "round" },
-            paint: { "line-color": ROUTE, "line-width": 3 },
+            paint: { "line-color": dark ? ROUTE.dark : ROUTE.light, "line-width": 3 },
           });
           map.addLayer({
             id: "stops",
@@ -164,7 +186,7 @@ export function AtlasMap({ trips, linkToCards = false, className = "h-[clamp(300
       setReady(false);
       map?.remove();
     };
-  }, [linkToCards]);
+  }, [linkToCards, dark]);
 
   // push data whenever trips change, then fit the view to them
   useEffect(() => {

@@ -19,7 +19,8 @@
     "cancel": "Cancelar",
     "signOut": "Cerrar sesión",
     "back": "Atrás",
-    "loading": "Cargando…"
+    "loading": "Cargando…",
+    "pickDate": "Elegir fecha"
   },
   "home": {
     "title": "Cada viaje que has hecho, en un solo mapa.",
@@ -97,7 +98,13 @@
     "signedInAs": "Sesión iniciada como {email}",
     "save": "Guardar cambios",
     "saving": "Guardando…",
-    "saved": "Cambios guardados."
+    "saved": "Cambios guardados.",
+    "theme": "Tema",
+    "themes": {
+      "system": "Automático",
+      "light": "Claro",
+      "dark": "Oscuro"
+    }
   },
   "atlas": {
     "title": "Mi atlas",

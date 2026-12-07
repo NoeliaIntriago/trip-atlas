@@ -14,7 +14,7 @@ export function WorldMap({ pins = [], label, className = "" }: { pins?: Pin[]; l
     >
       <path d={LAND} fill="var(--land)" />
       {pins.map((p, i) => (
-        <circle key={i} cx={p.lng + 180} cy={69 - p.lat} r="2.2" fill="var(--pin)" stroke="#fff" strokeWidth="0.6" />
+        <circle key={i} cx={p.lng + 180} cy={69 - p.lat} r="2.2" fill="var(--pin)" stroke="var(--bg)" strokeWidth="0.6" />
       ))}
     </svg>
   );

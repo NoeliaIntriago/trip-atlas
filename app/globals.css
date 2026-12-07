@@ -4,25 +4,36 @@
    Navy for actions, red only for pins and stop numbers, gold for favourites.
    Archivo for everything. */
 :root {
-  --bg: #ffffff;
-  --ink: #111418;
-  --body: #333a44;
-  --soft: #5a6270;
-  --line: #e3e7ee;
-  --mist: #eef2f8;
-  --mist-strong: #e3e8f1;
-  --land: #d6deea;
-  --accent: #1f3a6e;
-  --accent-strong: #152a52;
+  /* Each colour is light-dark(light value, dark value). The page follows the device
+     unless a choice is saved: <html data-theme="light|dark"> (see lib/theme.ts). */
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #0f1216);
+  --surface: light-dark(#ffffff, #181c23);
+  --ink: light-dark(#111418, #eef1f5);
+  --body: light-dark(#333a44, #c6ccd6);
+  --soft: light-dark(#5a6270, #9aa3b0);
+  --line: light-dark(#e3e7ee, #2b313b);
+  --mist: light-dark(#eef2f8, #1c2129);
+  --mist-strong: light-dark(#e3e8f1, #272d37);
+  --land: light-dark(#d6deea, #2e3644);
+  /* Navy is too dark to read on a dark page: dark mode uses a light blue with dark text on it. */
+  --accent: light-dark(#1f3a6e, #8fb0ec);
+  --accent-strong: light-dark(#152a52, #b3caf4);
+  --on-accent: light-dark(#ffffff, #0f1216);
   --pin: #e63946;
-  --gold: #e0a100;
-  --danger: #c1272d;
-  --danger-tint: #fdecee;
-  --ok: #0f7a3d;
+  --gold: light-dark(#e0a100, #f2bd3a);
+  --danger: light-dark(#c1272d, #ff8f94);
+  --danger-tint: light-dark(#fdecee, #3a1d22);
+  --danger-tint-strong: light-dark(#fadadf, #4a252b);
+  --ok: light-dark(#0f7a3d, #5fd08f);
+  --shadow: light-dark(rgba(17, 20, 24, 0.35), rgba(0, 0, 0, 0.6));
 }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 
 @theme inline {
   --color-bg: var(--bg);
+  --color-surface: var(--surface);
   --color-ink: var(--ink);
   --color-body: var(--body);
   --color-soft: var(--soft);
@@ -32,10 +43,12 @@
   --color-land: var(--land);
   --color-accent: var(--accent);
   --color-accent-strong: var(--accent-strong);
+  --color-on-accent: var(--on-accent);
   --color-pin: var(--pin);
   --color-gold: var(--gold);
   --color-danger: var(--danger);
   --color-danger-tint: var(--danger-tint);
+  --color-danger-tint-strong: var(--danger-tint-strong);
   --color-ok: var(--ok);
   --font-sans: var(--font-archivo), system-ui, sans-serif;
 }
@@ -58,9 +71,9 @@ body {
   .btn {
     @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-mist px-5 text-[15px] font-semibold whitespace-nowrap text-ink no-underline transition-colors hover:bg-mist-strong hover:text-ink disabled:cursor-wait disabled:opacity-60;
   }
-  .btn-primary { @apply bg-accent text-white hover:bg-accent-strong hover:text-white; }
-  .btn-danger { @apply bg-danger-tint text-danger hover:bg-[#fadadf] hover:text-danger; }
-  .btn-white { @apply bg-white hover:bg-mist; }
+  .btn-primary { @apply bg-accent text-on-accent hover:bg-accent-strong hover:text-on-accent; }
+  .btn-danger { @apply bg-danger-tint text-danger hover:bg-danger-tint-strong hover:text-danger; }
+  .btn-white { @apply bg-surface hover:bg-mist; }
   .btn-sm { @apply min-h-[38px] px-4 text-sm; }
   .icon-btn {
     @apply inline-grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-mist text-ink transition-colors hover:bg-mist-strong disabled:cursor-default disabled:opacity-40;
@@ -68,13 +81,13 @@ body {
 
   .field { @apply grid gap-1.5 text-sm font-semibold; }
   .field input:not([type="checkbox"]):not([type="radio"]), .field textarea, .field select {
-    @apply min-h-11 w-full min-w-0 rounded-lg border-[1.5px] border-line bg-white px-3 py-2 text-base font-normal text-ink;
+    @apply min-h-11 w-full min-w-0 rounded-lg border-[1.5px] border-line bg-surface px-3 py-2 text-base font-normal text-ink;
   }
   .hint { @apply text-[13px] font-normal text-soft; }
 
   /* A trip postcard */
   .postcard {
-    @apply overflow-hidden rounded-md border border-line bg-white shadow-[0_8px_20px_-14px_rgba(17,20,24,0.35)];
+    @apply overflow-hidden rounded-md border border-line bg-surface shadow-[0_8px_20px_-14px_var(--shadow)];
   }
 
   :where(.btn, .icon-btn, .field input, .field textarea, .field select, a, button, summary):focus-visible {

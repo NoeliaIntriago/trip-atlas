@@ -83,7 +83,7 @@ export function AtlasView({ trips }: { trips: Trip[] }) {
                 aria-pressed={preset === p}
                 onClick={() => choose(p)}
                 className={`min-h-9 cursor-pointer rounded-full px-3.5 text-sm font-semibold ${
-                  preset === p ? "bg-ink text-white" : "bg-white text-ink hover:bg-mist-strong"
+                  preset === p ? "bg-ink text-bg" : "bg-surface text-ink hover:bg-mist-strong"
                 }`}
               >
                 {label}
@@ -100,7 +100,7 @@ export function AtlasView({ trips }: { trips: Trip[] }) {
                     type="month"
                     value={range[end] ?? ""}
                     onChange={(e) => setEnd(end, e.target.value)}
-                    className="min-h-9 rounded-lg border-[1.5px] border-line bg-white px-2 text-[15px] font-normal text-ink"
+                    className="min-h-9 rounded-lg border-[1.5px] border-line bg-surface px-2 text-[15px] font-normal text-ink"
                   />
                 </label>
               </span>

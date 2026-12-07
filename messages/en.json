@@ -19,7 +19,8 @@
     "cancel": "Cancel",
     "signOut": "Sign out",
     "back": "Back",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "pickDate": "Pick a date"
   },
   "home": {
     "title": "Every trip you've taken, on one map.",
@@ -97,7 +98,13 @@
     "signedInAs": "Signed in as {email}",
     "save": "Save changes",
     "saving": "Saving…",
-    "saved": "Changes saved."
+    "saved": "Changes saved.",
+    "theme": "Theme",
+    "themes": {
+      "system": "Automatic",
+      "light": "Light",
+      "dark": "Dark"
+    }
   },
   "atlas": {
     "title": "My atlas",

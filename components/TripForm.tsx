@@ -6,6 +6,7 @@ import { useActionState, useState } from "react";
 import { deleteTrip, saveTrip, type SaveState } from "@/app/trips/actions";
 import { AtlasMap } from "@/components/AtlasMap";
 import { PlaceSearch } from "@/components/PlaceSearch";
+import { DateField } from "@/components/ui/DateField";
 import { Icon } from "@/components/ui/Icon";
 import { Spinner } from "@/components/ui/Spinner";
 import { SubmitButton } from "@/components/ui/SubmitButton";
@@ -130,11 +131,11 @@ export function TripForm({ trip, title, units }: { trip?: Trip; title: string; u
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <label className="field">
               {t("from")}
-              <input id="start" type="date" value={start} onChange={(e) => setStart(e.target.value)} />
+              <DateField id="start" value={start} onChange={setStart} />
             </label>
             <label className="field">
               {t("to")}
-              <input id="end" type="date" min={start || undefined} value={end} onChange={(e) => setEnd(e.target.value)} />
+              <DateField id="end" min={start || undefined} value={end} onChange={setEnd} />
               {fe.end_date && <span className="text-[13px] font-normal text-danger">{err(fe.end_date)}</span>}
             </label>
           </div>
@@ -143,7 +144,7 @@ export function TripForm({ trip, title, units }: { trip?: Trip; title: string; u
             <textarea id="description" rows={3} maxLength={2000} value={description} onChange={(e) => setDescription(e.target.value)} />
           </label>
 
-          <fieldset className="grid gap-3 rounded-[10px] border border-line bg-[#fafbfd] p-4">
+          <fieldset className="grid gap-3 rounded-[10px] border border-line bg-mist/40 p-4">
             <legend className="px-1.5 text-lg font-extrabold">{t("route")}</legend>
             <PlaceSearch onPick={addPlace} autoFocus={!trip} />
             {stops.length === 0 ? (
@@ -151,7 +152,7 @@ export function TripForm({ trip, title, units }: { trip?: Trip; title: string; u
             ) : (
               <ol className="grid gap-2">
                 {stops.map((s, i) => (
-                  <li key={s.key} className="grid gap-3 rounded-lg border border-line bg-white p-3">
+                  <li key={s.key} className="grid gap-3 rounded-lg border border-line bg-surface p-3">
                     <div className="flex items-start gap-3">
                       <span className="mt-0.5 grid size-[26px] shrink-0 place-items-center rounded-full bg-pin text-[13px] font-extrabold text-white">{i + 1}</span>
                       <div className="min-w-0 flex-1">
@@ -170,24 +171,22 @@ export function TripForm({ trip, title, units }: { trip?: Trip; title: string; u
                         </button>
                       </div>
                     </div>
-                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-[auto_auto_minmax(0,1fr)]">
+                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-[9.5rem_9.5rem_minmax(0,1fr)]">
                       <label className="field text-xs text-soft">
                         {t("arrived")}
-                        <input
-                          type="date"
-                          aria-label={t("arrivedAt", { place: s.place_name })}
+                        <DateField
+                          label={t("arrivedAt", { place: s.place_name })}
                           value={s.arrived_on}
-                          onChange={(e) => update(s.key, { arrived_on: e.target.value })}
+                          onChange={(v) => update(s.key, { arrived_on: v })}
                         />
                       </label>
                       <label className="field text-xs text-soft">
                         {t("departed")}
-                        <input
-                          type="date"
-                          aria-label={t("departedFrom", { place: s.place_name })}
+                        <DateField
+                          label={t("departedFrom", { place: s.place_name })}
                           min={s.arrived_on || undefined}
                           value={s.departed_on || shownDepartures[i] || ""}
-                          onChange={(e) => update(s.key, { departed_on: e.target.value })}
+                          onChange={(v) => update(s.key, { departed_on: v })}
                           className={s.departed_on ? "" : "text-soft!"}
                         />
                       </label>

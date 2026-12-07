@@ -84,8 +84,8 @@ function EmptyAtlas({ t, addLabel }: { t: Awaited<ReturnType<typeof getTranslati
         </ol>
       </div>
       <div aria-hidden="true" className="flex flex-[1_1_380px] justify-center">
-        <div className="w-full max-w-[420px] -rotate-2 overflow-hidden rounded-md border-2 border-dashed border-[#c4cedd] bg-white shadow-[0_18px_30px_-22px_rgba(17,20,24,0.45)]">
-          <div className="relative grid h-[220px] place-items-center bg-[repeating-linear-gradient(135deg,var(--mist)_0_14px,#e6ebf3_14px_28px)] text-[#9aa6b8]">
+        <div className="w-full max-w-[420px] -rotate-2 overflow-hidden rounded-md border-2 border-dashed border-soft/40 bg-surface shadow-[0_18px_30px_-22px_var(--shadow)]">
+          <div className="relative grid h-[220px] place-items-center bg-[repeating-linear-gradient(135deg,var(--mist)_0_14px,var(--mist-strong)_14px_28px)] text-soft/70">
             <Icon name="map" size={44} />
             <div className="absolute top-3.5 right-3.5">
               <Stamp code="?" year={t("empty.soon")} />
@@ -93,8 +93,8 @@ function EmptyAtlas({ t, addLabel }: { t: Awaited<ReturnType<typeof getTranslati
           </div>
           <div className="grid gap-2.5 px-5 pt-[18px] pb-[22px]">
             <div className="h-2.5 w-2/5 rounded bg-line" />
-            <div className="text-[22px] font-extrabold tracking-[-0.02em] text-[#9aa6b8]">{t("empty.card")}</div>
-            <div className="h-2.5 w-[70%] rounded bg-[#e3e8f1]" />
+            <div className="text-[22px] font-extrabold tracking-[-0.02em] text-soft/70">{t("empty.card")}</div>
+            <div className="h-2.5 w-[70%] rounded bg-mist-strong" />
             <div className="h-2.5 w-[90%] rounded bg-line" />
           </div>
         </div>

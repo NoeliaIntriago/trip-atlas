@@ -63,7 +63,7 @@ export function ProfileFields({
 
       <label className="field">
         {t("username")}
-        <span className="flex items-center overflow-hidden rounded-lg border-[1.5px] border-line bg-white focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-accent">
+        <span className="flex items-center overflow-hidden rounded-lg border-[1.5px] border-line bg-surface focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-accent">
           <span className="pr-0.5 pl-3 text-base font-normal text-soft">/u/</span>
           <input
             id="username"

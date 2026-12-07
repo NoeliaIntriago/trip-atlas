@@ -38,7 +38,7 @@ export async function AppHeader({ profile, email, active = "atlas" }: { profile:
             <Icon name="plus" />
             {t("addTrip")}
           </Link>
-          <Link href="/trips/new" aria-label={t("addTrip")} className="icon-btn bg-accent text-white hover:bg-accent-strong sm:hidden">
+          <Link href="/trips/new" aria-label={t("addTrip")} className="icon-btn bg-accent text-on-accent hover:bg-accent-strong sm:hidden">
             <Icon name="plus" size={20} />
           </Link>
           <LanguageSwitch />

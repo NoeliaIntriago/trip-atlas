@@ -6,9 +6,9 @@ export default function Loading() {
       <div className="relative h-[320px] animate-pulse bg-mist-strong motion-reduce:animate-none">
         <div className="absolute inset-x-0 bottom-0 pb-7">
           <div className="mx-auto grid max-w-[1240px] gap-3 px-4 sm:px-8">
-            <Bone className="h-4 w-20 bg-white/70" />
-            <Bone className="h-5 w-72 max-w-full bg-white/70" />
-            <Bone className="h-12 w-96 max-w-full bg-white/70" />
+            <Bone className="h-4 w-20 bg-surface/70" />
+            <Bone className="h-5 w-72 max-w-full bg-surface/70" />
+            <Bone className="h-12 w-96 max-w-full bg-surface/70" />
           </div>
         </div>
       </div>

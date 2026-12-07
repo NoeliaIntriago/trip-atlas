@@ -79,7 +79,7 @@ export function PlaceSearch({ onPick, autoFocus }: { onPick: (p: Place) => void;
         />
       </label>
       {open && results.length > 0 && (
-        <ul id={listId} role="listbox" className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-xl border border-line bg-white py-1 shadow-lg">
+        <ul id={listId} role="listbox" className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-xl border border-line bg-surface py-1 shadow-lg">
           {results.map((p, i) => (
             <li
               key={p.label + i}

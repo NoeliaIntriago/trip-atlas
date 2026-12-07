@@ -32,7 +32,7 @@ export function LanguageSwitch() {
             })
           }
           className={`min-h-9 min-w-11 cursor-pointer rounded-full px-3 text-sm font-semibold uppercase ${
-            l === current ? "bg-ink text-white" : "text-soft hover:text-ink"
+            l === current ? "bg-ink text-bg" : "text-soft hover:text-ink"
           }`}
         >
           {l}

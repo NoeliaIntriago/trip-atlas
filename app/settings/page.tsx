@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { AppHeader } from "@/components/AppHeader";
+import { cookies } from "next/headers";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
+import { ThemeSwitch } from "@/components/ThemeSwitch";
+import { isTheme, THEME_COOKIE } from "@/lib/theme";
 import { Avatar } from "@/components/ui/Avatar";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { requireProfile } from "@/lib/profile";
@@ -14,7 +17,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function SettingsPage() {
   const { profile, email } = await requireProfile("/settings");
-  const [t, tc] = await Promise.all([getTranslations("settings"), getTranslations("common")]);
+  const [t, tc, jar] = await Promise.all([getTranslations("settings"), getTranslations("common"), cookies()]);
+  const saved = jar.get(THEME_COOKIE)?.value;
+  const theme = isTheme(saved) ? saved : "system";
   return (
     <>
       <AppHeader profile={profile} email={email} active="settings" />
@@ -34,6 +39,10 @@ export default async function SettingsPage() {
           <div className="flex items-center gap-3">
             <span className="text-sm font-semibold">{tc("language")}</span>
             <LanguageSwitch />
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="text-sm font-semibold">{t("theme")}</span>
+            <ThemeSwitch current={theme} />
           </div>
         </section>
 
