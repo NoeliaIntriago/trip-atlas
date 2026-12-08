@@ -1,15 +1,53 @@
 import { describe, expect, it } from "vitest";
-import { atlasStats, departures, distance, filterTrips, formatRange, haversineKm, journeyLegs, pathKm, presetRange, sortTrips, tripDays, tripKm, tripYears } from "@/lib/geo";
+import {
+  atlasStats,
+  departures,
+  distance,
+  filterTrips,
+  formatRange,
+  haversineKm,
+  journeyLegs,
+  pathKm,
+  presetRange,
+  sortTrips,
+  tripDays,
+  tripKm,
+  tripYears,
+} from "@/lib/geo";
 import type { Trip } from "@/lib/types";
 
 const lima = { lat: -12.05, lng: -77.04 };
 const cusco = { lat: -13.53, lng: -71.97 };
 
 function trip(p: Partial<Trip>): Trip {
-  return { id: "t", user_id: "u", title: "T", slug: "t", description: null, start_date: null, end_date: null, is_public: false, from_home: true, stops: [], ...p };
+  return {
+    id: "t",
+    user_id: "u",
+    title: "T",
+    slug: "t",
+    description: null,
+    start_date: null,
+    end_date: null,
+    is_public: false,
+    from_home: true,
+    stops: [],
+    ...p,
+  };
 }
 function stop(i: number, pt: { lat: number; lng: number }, country = "Peru") {
-  return { id: `s${i}`, trip_id: "t", position: i, place_name: `P${i}`, region: null, country, country_code: null, ...pt, arrived_on: null, departed_on: null, notes: null };
+  return {
+    id: `s${i}`,
+    trip_id: "t",
+    position: i,
+    place_name: `P${i}`,
+    region: null,
+    country,
+    country_code: null,
+    ...pt,
+    arrived_on: null,
+    departed_on: null,
+    notes: null,
+  };
 }
 
 describe("distances", () => {
@@ -52,18 +90,22 @@ describe("sorting and stats", () => {
     expect(out[1].stops.map((s) => s.position)).toEqual([0, 1]);
   });
   it("counts countries once", () => {
-    const s = atlasStats([trip({ start_date: "2026-03-18", end_date: "2026-03-20", stops: [stop(0, lima), stop(1, cusco)] })]);
+    const s = atlasStats([
+      trip({ start_date: "2026-03-18", end_date: "2026-03-20", stops: [stop(0, lima), stop(1, cusco)] }),
+    ]);
     expect(s).toMatchObject({ trips: 1, places: 2, countries: 1, days: 3 });
     expect(s.km).toBeGreaterThan(560);
   });
 });
 
-
 describe("departures", () => {
   const stop = (arrived_on: string | null, departed_on: string | null = null) => ({ arrived_on, departed_on });
   it("fills from the next arrival, and the last from the trip end", () => {
-    expect(departures([stop("2026-03-18"), stop("2026-03-20"), stop("2026-03-23")], "2026-03-27"))
-      .toEqual(["2026-03-20", "2026-03-23", "2026-03-27"]);
+    expect(departures([stop("2026-03-18"), stop("2026-03-20"), stop("2026-03-23")], "2026-03-27")).toEqual([
+      "2026-03-20",
+      "2026-03-23",
+      "2026-03-27",
+    ]);
   });
   it("keeps a departure that was typed in", () => {
     expect(departures([stop("2026-03-18", "2026-03-19"), stop("2026-03-20")], null)).toEqual(["2026-03-19", null]);
@@ -114,12 +156,28 @@ describe("home", () => {
     expect(tripKm({ stops: [lima, cusco], from_home: false }, home)).toBeCloseTo(haversineKm(lima, cusco));
   });
   it("a trip not from home continues from where the last one ended", () => {
-    const legs = journeyLegs([{ stops: [lima, cusco], from_home: false }, { stops: [beach], from_home: false }], home);
+    const legs = journeyLegs(
+      [
+        { stops: [lima, cusco], from_home: false },
+        { stops: [beach], from_home: false },
+      ],
+      home,
+    );
     expect(legs).toEqual([[cusco, beach]]);
   });
   it("after a trip from home, the next trip not from home starts at home", () => {
-    const legs = journeyLegs([{ stops: [beach], from_home: true }, { stops: [lima], from_home: false }], home);
-    expect(legs).toEqual([[home, beach], [beach, home], [home, lima]]);
+    const legs = journeyLegs(
+      [
+        { stops: [beach], from_home: true },
+        { stops: [lima], from_home: false },
+      ],
+      home,
+    );
+    expect(legs).toEqual([
+      [home, beach],
+      [beach, home],
+      [home, lima],
+    ]);
   });
   it("atlas totals include the legs from home", () => {
     const s = atlasStats([trip({ stops: [stop(0, beach)] })], home);

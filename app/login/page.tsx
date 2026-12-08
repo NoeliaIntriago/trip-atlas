@@ -20,7 +20,7 @@ export default async function LoginPage({
   const safe = next?.startsWith("/") && !next.startsWith("//") ? next : "/atlas";
   return (
     <div className="flex min-h-dvh flex-wrap">
-      <section className="flex flex-[1_1_460px] flex-col justify-between gap-6 bg-mist p-6 sm:p-8 max-md:min-h-0">
+      <section className="flex flex-[1_1_460px] flex-col justify-between gap-6 bg-mist p-6 max-md:min-h-0 sm:p-8">
         <Logo />
         <WorldMap className="max-md:hidden" />
         <p className="text-[15px] text-soft max-md:hidden">{t("tagline")}</p>

@@ -28,7 +28,15 @@ export function SubmitButton({
   const { pending, data } = useFormStatus();
   const busy = pending && (!name || data?.get(name) === value);
   return (
-    <button type="submit" name={name} value={value} formAction={formAction} className={className} disabled={pending} aria-busy={busy || undefined}>
+    <button
+      type="submit"
+      name={name}
+      value={value}
+      formAction={formAction}
+      className={className}
+      disabled={pending}
+      aria-busy={busy || undefined}
+    >
       {busy ? <Spinner /> : typeof icon === "string" ? <Icon name={icon as IconName} /> : icon}
       {children}
     </button>

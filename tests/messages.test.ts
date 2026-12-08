@@ -11,7 +11,19 @@ describe("messages", () => {
     expect(keys(es as Tree).sort()).toEqual(keys(en as Tree).sort());
   });
   it("every validation error key has a message", () => {
-    for (const k of ["titleRequired", "stopRequired", "stopName", "endBeforeStart", "badDate", "departBeforeArrive", "invalid", "badForm", "notFound", "sessionEnded", "saveFailed"]) {
+    for (const k of [
+      "titleRequired",
+      "stopRequired",
+      "stopName",
+      "endBeforeStart",
+      "badDate",
+      "departBeforeArrive",
+      "invalid",
+      "badForm",
+      "notFound",
+      "sessionEnded",
+      "saveFailed",
+    ]) {
       expect(es.errors).toHaveProperty(k);
     }
   });

@@ -42,7 +42,11 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
               <Avatar profile={profile} email={email} size={80} />
               <span className="text-sm text-soft">{profile.avatar_url ? t("photoGoogle") : t("photoInitial")}</span>
             </div>
-            <WelcomeForm profile={profile} next={safe} nameHint={profile.display_name ? t("nameHintGoogle") : t("nameHintEmail")} />
+            <WelcomeForm
+              profile={profile}
+              next={safe}
+              nameHint={profile.display_name ? t("nameHintGoogle") : t("nameHintEmail")}
+            />
           </div>
         </div>
       </main>

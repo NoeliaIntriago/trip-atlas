@@ -7,15 +7,28 @@ import type { Profile } from "@/lib/types";
 
 export function Logo({ href = "/" }: { href?: string }) {
   return (
-    <Link href={href} className="inline-flex items-center gap-2 text-[22px] font-extrabold tracking-[-0.02em] text-ink no-underline hover:text-ink">
-      <span className="text-pin"><Icon name="pin" size={22} /></span>
+    <Link
+      href={href}
+      className="inline-flex items-center gap-2 text-[22px] font-extrabold tracking-[-0.02em] text-ink no-underline hover:text-ink"
+    >
+      <span className="text-pin">
+        <Icon name="pin" size={22} />
+      </span>
       Trip Atlas
     </Link>
   );
 }
 
 /** Top bar for signed-in pages. Sections from later phases are added here as they're built. */
-export async function AppHeader({ profile, email, active = "atlas" }: { profile: Profile; email: string; active?: "atlas" | "settings" }) {
+export async function AppHeader({
+  profile,
+  email,
+  active = "atlas",
+}: {
+  profile: Profile;
+  email: string;
+  active?: "atlas" | "settings";
+}) {
   const t = await getTranslations("nav");
   return (
     <header className="border-b border-line">
@@ -38,7 +51,11 @@ export async function AppHeader({ profile, email, active = "atlas" }: { profile:
             <Icon name="plus" />
             {t("addTrip")}
           </Link>
-          <Link href="/trips/new" aria-label={t("addTrip")} className="icon-btn bg-accent text-on-accent hover:bg-accent-strong sm:hidden">
+          <Link
+            href="/trips/new"
+            aria-label={t("addTrip")}
+            className="icon-btn bg-accent text-on-accent hover:bg-accent-strong sm:hidden"
+          >
             <Icon name="plus" size={20} />
           </Link>
           <LanguageSwitch />

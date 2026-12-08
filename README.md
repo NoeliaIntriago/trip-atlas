@@ -9,14 +9,14 @@ Every trip you've taken on one map: the route you followed, the places you stopp
 
 ## Stack
 
-| Layer | Choice |
-|---|---|
-| App | Next.js 15 (App Router, server actions) + TypeScript + Tailwind CSS 4 |
-| Map | MapLibre GL JS with [OpenFreeMap](https://openfreemap.org) tiles (free, no key) |
-| Place search | [Photon](https://photon.komoot.io) (OpenStreetMap), called through `/api/geocode` |
-| Database + login | Supabase: Postgres + PostGIS, Auth (Google or email link), row-level security |
-| Photos (phase 2) | Cloudflare R2 |
-| Hosting | Vercel |
+| Layer            | Choice                                                                            |
+| ---------------- | --------------------------------------------------------------------------------- |
+| App              | Next.js 15 (App Router, server actions) + TypeScript + Tailwind CSS 4             |
+| Map              | MapLibre GL JS with [OpenFreeMap](https://openfreemap.org) tiles (free, no key)   |
+| Place search     | [Photon](https://photon.komoot.io) (OpenStreetMap), called through `/api/geocode` |
+| Database + login | Supabase: Postgres + PostGIS, Auth (Google or email link), row-level security     |
+| Photos (phase 2) | Cloudflare R2                                                                     |
+| Hosting          | Vercel                                                                            |
 
 ## Project layout
 

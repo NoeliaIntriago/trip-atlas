@@ -84,7 +84,10 @@ export function ProfileFields({
           ) : check === "checking" ? (
             <span className="text-soft">{t("checking")}</span>
           ) : check === "available" ? (
-            <span className="inline-flex items-center gap-1.5 text-ok"><Icon name="check" size={16} />{t("available")}</span>
+            <span className="inline-flex items-center gap-1.5 text-ok">
+              <Icon name="check" size={16} />
+              {t("available")}
+            </span>
           ) : check === "taken" ? (
             <span className="text-danger">{t("taken")}</span>
           ) : check === "format" ? (
@@ -103,7 +106,13 @@ export function ProfileFields({
               key={u}
               className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-line px-4 font-semibold has-checked:border-accent"
             >
-              <input type="radio" name="units" value={u} defaultChecked={profile.units === u} className="size-4 accent-accent" />
+              <input
+                type="radio"
+                name="units"
+                value={u}
+                defaultChecked={profile.units === u}
+                className="size-4 accent-accent"
+              />
               {t(u)}
             </label>
           ))}

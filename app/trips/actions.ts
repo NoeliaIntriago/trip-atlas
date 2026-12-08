@@ -33,12 +33,7 @@ export async function saveTrip(_: SaveState, form: FormData): Promise<SaveState>
   if (error || !id) {
     console.error(`save_trip failed: ${error?.code} ${error?.message}`);
     return {
-      error:
-        error?.code === "P0002"
-          ? "notFound"
-          : error?.code === "28000"
-            ? "sessionEnded"
-            : "saveFailed",
+      error: error?.code === "P0002" ? "notFound" : error?.code === "28000" ? "sessionEnded" : "saveFailed",
     };
   }
   revalidatePath("/atlas");

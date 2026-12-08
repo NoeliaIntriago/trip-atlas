@@ -5,14 +5,31 @@ describe("parsePhoton", () => {
   it("maps features to places and skips duplicates and junk", () => {
     const places = parsePhoton({
       features: [
-        { geometry: { coordinates: [-71.967463, -13.531950] }, properties: { name: "Cusco", state: "Cusco", country: "Peru", countrycode: "pe" } },
-        { geometry: { coordinates: [-71.96, -13.53] }, properties: { name: "Cusco", state: "Cusco", country: "Peru", countrycode: "PE" } },
-        { geometry: { coordinates: [2.35, 48.86] }, properties: { name: "Paris", state: "Île-de-France", country: "France", countrycode: "FR" } },
+        {
+          geometry: { coordinates: [-71.967463, -13.53195] },
+          properties: { name: "Cusco", state: "Cusco", country: "Peru", countrycode: "pe" },
+        },
+        {
+          geometry: { coordinates: [-71.96, -13.53] },
+          properties: { name: "Cusco", state: "Cusco", country: "Peru", countrycode: "PE" },
+        },
+        {
+          geometry: { coordinates: [2.35, 48.86] },
+          properties: { name: "Paris", state: "Île-de-France", country: "France", countrycode: "FR" },
+        },
         { geometry: { coordinates: [0, 0] }, properties: {} },
       ],
     });
     expect(places).toHaveLength(2);
-    expect(places[0]).toEqual({ name: "Cusco", region: null, country: "Peru", country_code: "PE", lat: -13.53195, lng: -71.96746, label: "Cusco, Peru" });
+    expect(places[0]).toEqual({
+      name: "Cusco",
+      region: null,
+      country: "Peru",
+      country_code: "PE",
+      lat: -13.53195,
+      lng: -71.96746,
+      label: "Cusco, Peru",
+    });
     expect(places[1].label).toBe("Paris, Île-de-France, France");
   });
   it("handles bad input", () => {

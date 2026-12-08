@@ -5,7 +5,15 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { Place } from "@/lib/types";
 
 /** Type a place, pick one from the list. Keyboard: arrows, Enter, Escape. */
-export function PlaceSearch({ onPick, autoFocus, label }: { onPick: (p: Place) => void; autoFocus?: boolean; label?: string }) {
+export function PlaceSearch({
+  onPick,
+  autoFocus,
+  label,
+}: {
+  onPick: (p: Place) => void;
+  autoFocus?: boolean;
+  label?: string;
+}) {
   const t = useTranslations("search");
   const locale = useLocale();
   const [q, setQ] = useState("");
@@ -71,31 +79,51 @@ export function PlaceSearch({ onPick, autoFocus, label }: { onPick: (p: Place) =
           onFocus={() => setOpen(true)}
           onBlur={() => setTimeout(() => setOpen(false), 150)}
           onKeyDown={(e) => {
-            if (e.key === "ArrowDown") { e.preventDefault(); setActive((a) => Math.min(a + 1, results.length - 1)); }
-            else if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => Math.max(a - 1, 0)); }
-            else if (e.key === "Enter" && results[active]) { e.preventDefault(); pick(results[active]); }
-            else if (e.key === "Escape") setOpen(false);
+            if (e.key === "ArrowDown") {
+              e.preventDefault();
+              setActive((a) => Math.min(a + 1, results.length - 1));
+            } else if (e.key === "ArrowUp") {
+              e.preventDefault();
+              setActive((a) => Math.max(a - 1, 0));
+            } else if (e.key === "Enter" && results[active]) {
+              e.preventDefault();
+              pick(results[active]);
+            } else if (e.key === "Escape") setOpen(false);
           }}
         />
       </label>
       {open && results.length > 0 && (
-        <ul id={listId} role="listbox" className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-xl border border-line bg-surface py-1 shadow-lg">
+        <ul
+          id={listId}
+          role="listbox"
+          className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-xl border border-line bg-surface py-1 shadow-lg"
+        >
           {results.map((p, i) => (
             <li
               key={p.label + i}
               role="option"
               aria-selected={i === active}
               className={`cursor-pointer px-3 py-2 ${i === active ? "bg-mist" : ""}`}
-              onMouseDown={(e) => { e.preventDefault(); pick(p); }}
+              onMouseDown={(e) => {
+                e.preventDefault();
+                pick(p);
+              }}
               onMouseEnter={() => setActive(i)}
             >
               <span className="font-semibold">{p.name}</span>
-              <span className="text-soft">{[p.region, p.country].filter(Boolean).map((x) => `, ${x}`).join("")}</span>
+              <span className="text-soft">
+                {[p.region, p.country]
+                  .filter(Boolean)
+                  .map((x) => `, ${x}`)
+                  .join("")}
+              </span>
             </li>
           ))}
         </ul>
       )}
-      <p className="mt-1 text-sm text-soft empty:mt-0" aria-live="polite">{status}</p>
+      <p className="mt-1 text-sm text-soft empty:mt-0" aria-live="polite">
+        {status}
+      </p>
     </div>
   );
 }

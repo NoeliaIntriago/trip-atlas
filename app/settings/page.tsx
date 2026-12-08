@@ -28,7 +28,9 @@ export default async function SettingsPage() {
         <h1 className="text-[44px] leading-none font-extrabold tracking-[-0.03em]">{t("title")}</h1>
 
         <section aria-labelledby="profile-h" className="grid gap-5">
-          <h2 id="profile-h" className="text-xl font-extrabold">{t("profile")}</h2>
+          <h2 id="profile-h" className="text-xl font-extrabold">
+            {t("profile")}
+          </h2>
           <div className="flex items-center gap-4">
             <Avatar profile={profile} email={email} size={72} />
           </div>
@@ -36,12 +38,16 @@ export default async function SettingsPage() {
         </section>
 
         <section id="home" aria-labelledby="home-h" className="grid scroll-mt-5 gap-3 border-t border-line pt-6">
-          <h2 id="home-h" className="text-xl font-extrabold">{t("home")}</h2>
+          <h2 id="home-h" className="text-xl font-extrabold">
+            {t("home")}
+          </h2>
           <HomeField home={home} />
         </section>
 
         <section aria-labelledby="prefs-h" className="grid gap-3 border-t border-line pt-6">
-          <h2 id="prefs-h" className="text-xl font-extrabold">{t("preferences")}</h2>
+          <h2 id="prefs-h" className="text-xl font-extrabold">
+            {t("preferences")}
+          </h2>
           <div className="flex items-center gap-3">
             <span className="text-sm font-semibold">{tc("language")}</span>
             <LanguageSwitch />
@@ -53,7 +59,9 @@ export default async function SettingsPage() {
         </section>
 
         <section aria-labelledby="account-h" className="grid gap-3 border-t border-line pt-6">
-          <h2 id="account-h" className="text-xl font-extrabold">{t("account")}</h2>
+          <h2 id="account-h" className="text-xl font-extrabold">
+            {t("account")}
+          </h2>
           <p className="text-body">{t("signedInAs", { email })}</p>
           <form action="/auth/signout" method="post">
             <SubmitButton icon="logout">{tc("signOut")}</SubmitButton>

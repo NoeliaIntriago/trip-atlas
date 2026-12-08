@@ -50,7 +50,9 @@ export default async function AtlasPage() {
 
       {error ? (
         <main className="mx-auto max-w-[1240px] px-4 pb-16 sm:px-8">
-          <p role="alert" className="rounded-[10px] bg-danger-tint p-5 text-danger">{t("loadError")}</p>
+          <p role="alert" className="rounded-[10px] bg-danger-tint p-5 text-danger">
+            {t("loadError")}
+          </p>
         </main>
       ) : trips.length === 0 ? (
         <EmptyAtlas t={t} addLabel={tn("addTrip")} />
@@ -77,7 +79,9 @@ function EmptyAtlas({ t, addLabel }: { t: Awaited<ReturnType<typeof getTranslati
         <ol className="mt-2.5 grid gap-2.5">
           {steps.map((s, i) => (
             <li key={s} className="flex items-center gap-3 text-[15px]">
-              <span className="grid size-[26px] shrink-0 place-items-center rounded-full bg-pin text-[13px] font-extrabold text-white">{i + 1}</span>
+              <span className="grid size-[26px] shrink-0 place-items-center rounded-full bg-pin text-[13px] font-extrabold text-white">
+                {i + 1}
+              </span>
               {s}
             </li>
           ))}

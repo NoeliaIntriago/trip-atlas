@@ -58,9 +58,7 @@ export function tripKm(trip: LegTrip, home: Pt | null): number {
 
 export function atlasStats(trips: Trip[], home: Pt | null = null) {
   const stops = trips.flatMap((t) => t.stops);
-  const countries = new Set(
-    stops.map((s) => (s.country_code ?? s.country ?? "").trim().toLowerCase()).filter(Boolean),
-  );
+  const countries = new Set(stops.map((s) => (s.country_code ?? s.country ?? "").trim().toLowerCase()).filter(Boolean));
   const days = trips.reduce((n, t) => n + (tripDays(t) ?? 0), 0);
   const km =
     trips.reduce((n, t) => n + pathKm(t.stops), 0) +
@@ -152,7 +150,10 @@ export function presetRange(preset: "all" | "thisYear" | "last12" | number, toda
 export function formatDay(s: string | null | undefined, locale = "en", withYear = false): string {
   const d = parseDay(s);
   if (!d) return "";
-  return d.toLocaleDateString(locale, withYear ? { day: "numeric", month: "short", year: "numeric" } : { day: "numeric", month: "short" });
+  return d.toLocaleDateString(
+    locale,
+    withYear ? { day: "numeric", month: "short", year: "numeric" } : { day: "numeric", month: "short" },
+  );
 }
 
 /** Distinct country names along the route, in order. */

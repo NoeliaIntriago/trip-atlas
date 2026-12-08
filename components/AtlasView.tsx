@@ -93,13 +93,24 @@ export function AtlasView({ trips, home }: { trips: Trip[]; home: Home | null })
             <h2 className="text-[26px] font-extrabold">{t("trips")}</h2>
             <span className="text-[15px] text-soft">{t("shown", { shown: shown.length, total: trips.length })}</span>
           </div>
-          <button type="button" className="btn btn-sm" onClick={() => { setNewestFirst((v) => !v); setLimit(PAGE); }}>
+          <button
+            type="button"
+            className="btn btn-sm"
+            onClick={() => {
+              setNewestFirst((v) => !v);
+              setLimit(PAGE);
+            }}
+          >
             <Icon name="sort" />
             {newestFirst ? t("newest") : t("oldest")}
           </button>
         </div>
 
-        <div role="group" aria-label={t("filter.label")} className="flex flex-wrap items-center gap-x-3 gap-y-2.5 rounded-[10px] bg-mist px-3.5 py-3">
+        <div
+          role="group"
+          aria-label={t("filter.label")}
+          className="flex flex-wrap items-center gap-x-3 gap-y-2.5 rounded-[10px] bg-mist px-3.5 py-3"
+        >
           <div className="flex flex-wrap gap-1.5">
             {chips.map(([p, label]) => (
               <button
@@ -118,7 +129,11 @@ export function AtlasView({ trips, home }: { trips: Trip[]; home: Home | null })
           <div className="ml-auto flex flex-wrap items-center gap-2">
             {(["from", "to"] as const).map((end, i) => (
               <span key={end} className="flex items-center gap-2">
-                {i === 1 && <span aria-hidden="true" className="text-soft">–</span>}
+                {i === 1 && (
+                  <span aria-hidden="true" className="text-soft">
+                    –
+                  </span>
+                )}
                 <label className="flex items-center gap-1.5 text-sm font-semibold">
                   {t(`filter.${end}`)}
                   <input

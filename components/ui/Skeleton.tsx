@@ -20,7 +20,9 @@ export async function PageSkeleton({ children, header = true }: { children: Reac
         {header && (
           <div className="border-b border-line">
             <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-3 px-4 py-3.5 sm:px-8">
-              <div className="pointer-events-none"><Logo href="/atlas" /></div>
+              <div className="pointer-events-none">
+                <Logo href="/atlas" />
+              </div>
               <div className="flex items-center gap-2 sm:gap-3">
                 <Bone className="h-11 w-11 rounded-full sm:w-40" />
                 <Bone className="h-10 w-[88px] rounded-full" />

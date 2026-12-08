@@ -39,13 +39,21 @@ export function LoginForm({ next, error }: { next: string; error?: string }) {
           </button>
         </form>
         <p role="status" className="min-h-5 text-sm text-soft">
-          {state.error ? <span className="text-danger">{t(`errors.${state.error}`)}</span> : state.resent ? t("resent") : t("checkHint")}
+          {state.error ? (
+            <span className="text-danger">{t(`errors.${state.error}`)}</span>
+          ) : state.resent ? (
+            t("resent")
+          ) : (
+            t("checkHint")
+          )}
         </p>
       </div>
     );
   }
 
-  const shownError = (state !== dismissed ? state.error : undefined) ?? (error === "notInvited" ? "notInvited" : error ? "signInFailed" : undefined);
+  const shownError =
+    (state !== dismissed ? state.error : undefined) ??
+    (error === "notInvited" ? "notInvited" : error ? "signInFailed" : undefined);
 
   return (
     <div className="grid gap-5">
@@ -68,7 +76,14 @@ export function LoginForm({ next, error }: { next: string; error?: string }) {
         <input type="hidden" name="next" value={next} />
         <label className="field">
           {t("email")}
-          <input id="email" name="email" type="email" autoComplete="email" required placeholder={t("emailPlaceholder")} />
+          <input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            placeholder={t("emailPlaceholder")}
+          />
         </label>
         <button className="btn btn-primary" type="submit" disabled={pending} aria-busy={pending || undefined}>
           {pending ? <Spinner /> : <Icon name="send" />}

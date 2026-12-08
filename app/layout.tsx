@@ -6,7 +6,11 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { isTheme, THEME_COOKIE } from "@/lib/theme";
 import "./globals.css";
 
-const archivo = Archivo({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-archivo" });
+const archivo = Archivo({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-archivo",
+});
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("meta");

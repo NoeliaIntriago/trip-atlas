@@ -9,7 +9,17 @@ import { AtlasMap } from "@/components/AtlasMap";
 import { Icon } from "@/components/ui/Icon";
 import { Stamp, tripGradient } from "@/components/ui/Stamp";
 import { SubmitButton } from "@/components/ui/SubmitButton";
-import { countriesOf, departures, distance, formatDay, formatRange, parseDay, sortTrips, tripDays, tripKm } from "@/lib/geo";
+import {
+  countriesOf,
+  departures,
+  distance,
+  formatDay,
+  formatRange,
+  parseDay,
+  sortTrips,
+  tripDays,
+  tripKm,
+} from "@/lib/geo";
 import { requireProfile } from "@/lib/profile";
 import { TRIP_SELECT, type Trip } from "@/lib/types";
 
@@ -18,7 +28,12 @@ type Params = { params: Promise<{ id: string }>; searchParams: Promise<{ error?:
 async function loadTrip(id: string) {
   if (!z.uuid().safeParse(id).success) notFound();
   const ctx = await requireProfile(`/trips/${id}`);
-  const { data } = await ctx.supabase.from("trips").select(TRIP_SELECT).eq("id", id).eq("user_id", ctx.userId).maybeSingle();
+  const { data } = await ctx.supabase
+    .from("trips")
+    .select(TRIP_SELECT)
+    .eq("id", id)
+    .eq("user_id", ctx.userId)
+    .maybeSingle();
   if (!data) notFound();
   const [trip] = sortTrips([data as unknown as Trip]);
   return { ...ctx, trip };
@@ -45,7 +60,9 @@ export default async function TripPage({ params, searchParams }: Params) {
     days ? t("days", { count: days }) : null,
     dist > 0 ? t("dist", { n: dist.toLocaleString(locale), units: profile.units }) : null,
     countriesOf(trip.stops).join(", ") || null,
-  ].filter(Boolean).join(" · ");
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   const totals: [number, string][] = [
     [days ?? 0, t("daysLabel", { count: days ?? 0 })],
@@ -57,16 +74,23 @@ export default async function TripPage({ params, searchParams }: Params) {
     <>
       <AppHeader profile={profile} email={email} />
       <section className="relative h-[320px]" style={{ background: tripGradient(trip.id) }}>
-        <div className="absolute top-5 right-4 sm:right-8"><Stamp code={code} year={year} size={64} /></div>
+        <div className="absolute top-5 right-4 sm:right-8">
+          <Stamp code={code} year={year} size={64} />
+        </div>
         <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-[rgba(17,20,24,0.75)] to-transparent pt-20 pb-7">
           <div className="mx-auto flex max-w-[1240px] flex-wrap items-end justify-between gap-4 px-4 text-white sm:px-8">
             <div>
-              <Link href="/atlas" className="mb-2 inline-flex items-center gap-1 text-sm font-semibold text-white/85 no-underline hover:text-white">
+              <Link
+                href="/atlas"
+                className="mb-2 inline-flex items-center gap-1 text-sm font-semibold text-white/85 no-underline hover:text-white"
+              >
                 <Icon name="left" size={16} />
                 {t("back")}
               </Link>
               <p className="mb-1.5 text-[15px] font-medium">{subtitle}</p>
-              <h1 className="text-[clamp(36px,6vw,56px)] leading-none font-extrabold tracking-[-0.03em]">{trip.title}</h1>
+              <h1 className="text-[clamp(36px,6vw,56px)] leading-none font-extrabold tracking-[-0.03em]">
+                {trip.title}
+              </h1>
             </div>
             <Link href={`/trips/${trip.id}/edit`} className="btn btn-primary">
               <Icon name="edit" />
@@ -87,13 +111,17 @@ export default async function TripPage({ params, searchParams }: Params) {
               const when = from && to && from !== to ? t("stopDates", { from, to }) : from || to;
               return (
                 <li key={s.id} className="grid grid-cols-[28px_minmax(0,1fr)] gap-3.5">
-                  <span className="grid size-7 place-items-center rounded-full bg-pin text-sm font-extrabold text-white">{i + 1}</span>
+                  <span className="grid size-7 place-items-center rounded-full bg-pin text-sm font-extrabold text-white">
+                    {i + 1}
+                  </span>
                   <div className="grid gap-1.5 border-b border-line pb-5">
                     <div className="flex flex-wrap justify-between gap-3">
                       <h3 className="text-xl font-extrabold">{s.place_name}</h3>
                       {when && <span className="text-sm whitespace-nowrap text-soft">{when}</span>}
                     </div>
-                    {(s.region || s.country) && <p className="text-sm text-soft">{[s.region, s.country].filter(Boolean).join(", ")}</p>}
+                    {(s.region || s.country) && (
+                      <p className="text-sm text-soft">{[s.region, s.country].filter(Boolean).join(", ")}</p>
+                    )}
                     {s.notes && <p className="text-[15px] leading-normal text-body">{s.notes}</p>}
                   </div>
                 </li>
@@ -107,12 +135,20 @@ export default async function TripPage({ params, searchParams }: Params) {
             <AtlasMap
               className="h-[300px]"
               home={home}
-              trips={[{
-                id: trip.id,
-                title: trip.title,
-                from_home: trip.from_home,
-                stops: trip.stops.map((s) => ({ tripId: trip.id, title: trip.title, place: s.place_name, lat: s.lat, lng: s.lng })),
-              }]}
+              trips={[
+                {
+                  id: trip.id,
+                  title: trip.title,
+                  from_home: trip.from_home,
+                  stops: trip.stops.map((s) => ({
+                    tripId: trip.id,
+                    title: trip.title,
+                    place: s.place_name,
+                    lat: s.lat,
+                    lng: s.lng,
+                  })),
+                },
+              ]}
             />
           </div>
           <ul aria-label={t("totals")} className="grid grid-cols-3 gap-3">
@@ -136,7 +172,11 @@ export default async function TripPage({ params, searchParams }: Params) {
               </SubmitButton>
             </form>
           </div>
-          {error === "public" && <p role="alert" className="text-sm text-danger">{t("toggleFailed")}</p>}
+          {error === "public" && (
+            <p role="alert" className="text-sm text-danger">
+              {t("toggleFailed")}
+            </p>
+          )}
         </aside>
       </main>
     </>

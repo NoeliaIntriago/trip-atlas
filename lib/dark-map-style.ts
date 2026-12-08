@@ -18,7 +18,13 @@ export function darkMapStyle(): StyleSpecification {
     sources: { omt: { type: "vector", url: "https://tiles.openfreemap.org/planet" } },
     layers: [
       { id: "land", type: "background", paint: { "background-color": LAND } },
-      { id: "water", type: "fill", source: "omt", "source-layer": "water", paint: { "fill-color": WATER, "fill-antialias": false } },
+      {
+        id: "water",
+        type: "fill",
+        source: "omt",
+        "source-layer": "water",
+        paint: { "fill-color": WATER, "fill-antialias": false },
+      },
       {
         id: "rivers",
         type: "line",
@@ -52,7 +58,11 @@ export function darkMapStyle(): StyleSpecification {
         "source-layer": "place",
         minzoom: 5,
         filter: ["match", ["get", "class"], ["city", "town"], true, false],
-        layout: { "text-field": ["coalesce", ["get", "name:latin"], ["get", "name"]], "text-font": FONT, "text-size": 12 },
+        layout: {
+          "text-field": ["coalesce", ["get", "name:latin"], ["get", "name"]],
+          "text-font": FONT,
+          "text-size": 12,
+        },
         paint: { "text-color": LABEL, "text-halo-color": WATER, "text-halo-width": 1.2 },
       },
       {
@@ -62,7 +72,11 @@ export function darkMapStyle(): StyleSpecification {
         "source-layer": "place",
         maxzoom: 7,
         filter: ["==", ["get", "class"], "country"],
-        layout: { "text-field": ["coalesce", ["get", "name:latin"], ["get", "name"]], "text-font": FONT, "text-size": 12 },
+        layout: {
+          "text-field": ["coalesce", ["get", "name:latin"], ["get", "name"]],
+          "text-font": FONT,
+          "text-size": 12,
+        },
         paint: { "text-color": LABEL, "text-halo-color": WATER, "text-halo-width": 1.2 },
       },
     ],

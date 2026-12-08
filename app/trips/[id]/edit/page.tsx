@@ -34,7 +34,11 @@ export default async function EditTripPage({
     <>
       <AppHeader profile={profile} email={email} />
       <main className="mx-auto max-w-[1240px] px-4 pt-7 pb-16 sm:px-8">
-        {error === "delete" && <p role="alert" className="mb-4 rounded-[10px] bg-danger-tint p-4 text-danger">{te("deleteFailed")}</p>}
+        {error === "delete" && (
+          <p role="alert" className="mb-4 rounded-[10px] bg-danger-tint p-4 text-danger">
+            {te("deleteFailed")}
+          </p>
+        )}
         <TripForm trip={trip} title={t("editTrip")} units={profile.units} home={home} />
       </main>
     </>

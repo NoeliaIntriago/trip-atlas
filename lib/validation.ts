@@ -4,25 +4,33 @@ import { z } from "zod";
 
 const day = z.union([z.literal(""), z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "badDate")]);
 
-export const stopSchema = z.object({
-  id: z.union([z.literal(""), z.uuid()]).optional().default(""),
-  place_name: z.string().trim().min(1, "stopName").max(160),
-  region: z.string().trim().max(120).nullish(),
-  country: z.string().trim().max(120).nullish(),
-  country_code: z.union([z.literal(""), z.string().length(2)]).nullish(),
-  lat: z.number().min(-90).max(90),
-  lng: z.number().min(-180).max(180),
-  arrived_on: day.nullish(),
-  departed_on: day.nullish(),
-  notes: z.string().trim().max(2000).nullish(),
-}).refine((s) => !s.arrived_on || !s.departed_on || s.departed_on >= s.arrived_on, {
-  message: "departBeforeArrive",
-  path: ["departed_on"],
-});
+export const stopSchema = z
+  .object({
+    id: z
+      .union([z.literal(""), z.uuid()])
+      .optional()
+      .default(""),
+    place_name: z.string().trim().min(1, "stopName").max(160),
+    region: z.string().trim().max(120).nullish(),
+    country: z.string().trim().max(120).nullish(),
+    country_code: z.union([z.literal(""), z.string().length(2)]).nullish(),
+    lat: z.number().min(-90).max(90),
+    lng: z.number().min(-180).max(180),
+    arrived_on: day.nullish(),
+    departed_on: day.nullish(),
+    notes: z.string().trim().max(2000).nullish(),
+  })
+  .refine((s) => !s.arrived_on || !s.departed_on || s.departed_on >= s.arrived_on, {
+    message: "departBeforeArrive",
+    path: ["departed_on"],
+  });
 
 export const tripSchema = z
   .object({
-    id: z.union([z.literal(""), z.uuid()]).optional().default(""),
+    id: z
+      .union([z.literal(""), z.uuid()])
+      .optional()
+      .default(""),
     title: z.string().trim().min(1, "titleRequired").max(120),
     description: z.string().trim().max(2000).optional().default(""),
     start_date: day.optional().default(""),
@@ -46,10 +54,17 @@ export const homeSchema = z.object({
   lng: z.number().min(-180).max(180).transform(roughly),
 });
 
-export const usernameSchema = z.string().trim().toLowerCase().regex(/^[a-z0-9_]{3,30}$/, "usernameFormat");
+export const usernameSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .regex(/^[a-z0-9_]{3,30}$/, "usernameFormat");
 
 export const profileSchema = z.object({
   display_name: z.string().trim().max(80, "nameTooLong").optional().default(""),
-  username: z.union([z.literal(""), usernameSchema]).optional().default(""),
+  username: z
+    .union([z.literal(""), usernameSchema])
+    .optional()
+    .default(""),
   units: z.enum(["km", "mi"]).optional().default("km"),
 });

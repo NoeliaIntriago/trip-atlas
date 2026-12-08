@@ -24,7 +24,10 @@ describe("tripSchema", () => {
 
 describe("stop dates", () => {
   it("rejects a departure before the arrival", () => {
-    const r = tripSchema.safeParse({ title: "x", stops: [{ ...stop, arrived_on: "2026-03-20", departed_on: "2026-03-18" }] });
+    const r = tripSchema.safeParse({
+      title: "x",
+      stops: [{ ...stop, arrived_on: "2026-03-20", departed_on: "2026-03-18" }],
+    });
     expect(r.success).toBe(false);
     expect(r.error?.issues[0].message).toBe("departBeforeArrive");
     expect(r.error?.issues[0].path).toEqual(["stops", 0, "departed_on"]);

@@ -42,7 +42,6 @@ function useDarkPage(): boolean | null {
   return useSyncExternalStore(subscribeTheme, pageIsDark, () => null);
 }
 
-
 function toGeoJSON(trips: MapTrip[], home: Home | null) {
   const stops: GeoJSON.Feature[] = [];
   const routes: GeoJSON.Feature[] = [];
@@ -65,7 +64,13 @@ function toGeoJSON(trips: MapTrip[], home: Home | null) {
   // Dashed lines outside each trip's route: from home and back, or from the previous trip's end.
   const journey: GeoJSON.Feature[] = journeyLegs(trips, home).map(([a, b]) => ({
     type: "Feature",
-    geometry: { type: "LineString", coordinates: [[a.lng, a.lat], [b.lng, b.lat]] },
+    geometry: {
+      type: "LineString",
+      coordinates: [
+        [a.lng, a.lat],
+        [b.lng, b.lat],
+      ],
+    },
     properties: {},
   }));
   const showHome = home && trips.some((t) => t.stops.length && t.from_home !== false);
@@ -139,7 +144,12 @@ export function AtlasMap({ trips, onTripClick, className = "h-[clamp(300px,48vw,
             id: "journey",
             type: "line",
             source: "journey",
-            paint: { "line-color": dark ? ROUTE.dark : ROUTE.light, "line-width": 1.5, "line-opacity": 0.45, "line-dasharray": [2, 3] },
+            paint: {
+              "line-color": dark ? ROUTE.dark : ROUTE.light,
+              "line-width": 1.5,
+              "line-opacity": 0.45,
+              "line-dasharray": [2, 3],
+            },
           });
           map.addLayer({
             id: "routes",
@@ -186,7 +196,10 @@ export function AtlasMap({ trips, onTripClick, className = "h-[clamp(300px,48vw,
           const s = document.createElement("div");
           s.textContent = String(f.properties?.title ?? "");
           el.append(b, s);
-          popup.setLngLat(f.geometry.coordinates as [number, number]).setDOMContent(el).addTo(map);
+          popup
+            .setLngLat(f.geometry.coordinates as [number, number])
+            .setDOMContent(el)
+            .addTo(map);
         });
         map.on("mouseleave", "stops", () => {
           if (map) map.getCanvas().style.cursor = "";
@@ -236,9 +249,7 @@ export function AtlasMap({ trips, onTripClick, className = "h-[clamp(300px,48vw,
 
   if (failed) {
     return (
-      <div className={`${className} grid place-items-center bg-mist p-6 text-center text-soft`}>
-        {t("mapFailed")}
-      </div>
+      <div className={`${className} grid place-items-center bg-mist p-6 text-center text-soft`}>{t("mapFailed")}</div>
     );
   }
   return <div ref={box} className={`${className} bg-mist`} role="region" aria-label={t("mapLabel")} />;

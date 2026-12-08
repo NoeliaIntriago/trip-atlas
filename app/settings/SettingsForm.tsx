@@ -24,7 +24,10 @@ export function SettingsForm({ profile }: { profile: Profile }) {
           {state.error ? (
             <span className="text-danger">{tp(`errors.${state.error}` as "errors.saveFailed")}</span>
           ) : state.saved ? (
-            <span className="inline-flex items-center gap-1.5 text-ok"><Icon name="check" size={16} />{t("saved")}</span>
+            <span className="inline-flex items-center gap-1.5 text-ok">
+              <Icon name="check" size={16} />
+              {t("saved")}
+            </span>
           ) : null}
         </p>
       </div>

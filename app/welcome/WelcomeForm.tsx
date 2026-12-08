@@ -19,7 +19,9 @@ export function WelcomeForm({ profile, next, nameHint }: { profile: Profile; nex
         <input type="hidden" name="setup" value="1" />
         <input type="hidden" name="next" value={next} />
         <ProfileFields profile={profile} nameHint={nameHint} fieldErrors={state.fieldErrors} />
-        <p role="alert" className="min-h-5 text-sm text-danger">{state.error ? tp(`errors.${state.error}` as "errors.saveFailed") : ""}</p>
+        <p role="alert" className="min-h-5 text-sm text-danger">
+          {state.error ? tp(`errors.${state.error}` as "errors.saveFailed") : ""}
+        </p>
         <div className="flex flex-wrap items-center gap-4">
           <button type="submit" className="btn btn-primary" disabled={pending} aria-busy={pending || undefined}>
             {pending ? <Spinner /> : <Icon name="right" />}

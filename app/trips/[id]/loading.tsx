@@ -28,7 +28,9 @@ export default function Loading() {
         <div className="grid flex-[2_1_340px] content-start gap-4">
           <Bone className="h-[300px] rounded-[10px]" />
           <div className="grid grid-cols-3 gap-3">
-            {[0, 1, 2].map((i) => <Bone key={i} className="h-20 rounded-lg" />)}
+            {[0, 1, 2].map((i) => (
+              <Bone key={i} className="h-20 rounded-lg" />
+            ))}
           </div>
         </div>
       </main>

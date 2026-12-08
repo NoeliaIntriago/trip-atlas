@@ -39,7 +39,9 @@ export default async function Home() {
         <section className="bg-mist">
           <div className="mx-auto grid max-w-[1240px] items-center gap-10 px-4 py-14 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
             <div className="grid gap-5">
-              <h1 className="text-[clamp(40px,6vw,64px)] leading-[1.02] font-extrabold tracking-[-0.035em]">{t("title")}</h1>
+              <h1 className="text-[clamp(40px,6vw,64px)] leading-[1.02] font-extrabold tracking-[-0.035em]">
+                {t("title")}
+              </h1>
               <p className="max-w-[52ch] text-lg leading-relaxed text-body">{t("pitch")}</p>
               <div className="flex flex-wrap items-center gap-3">
                 <Link href="/login" className="btn btn-primary">
@@ -55,7 +57,9 @@ export default async function Home() {
         <section className="mx-auto grid max-w-[1240px] gap-8 px-4 py-14 sm:grid-cols-3 sm:px-8">
           {features.map(([icon, title, body]) => (
             <div key={title} className="grid content-start gap-2">
-              <span className="text-accent"><Icon name={icon} size={28} /></span>
+              <span className="text-accent">
+                <Icon name={icon} size={28} />
+              </span>
               <h2 className="text-xl font-extrabold">{title}</h2>
               <p className="leading-relaxed text-body">{body}</p>
             </div>
