@@ -1,8 +1,18 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { DayPicker, type Matcher } from "react-day-picker";
+import { enUS, es } from "react-day-picker/locale";
+import "react-day-picker/style.css";
 import { Icon } from "@/components/ui/Icon";
+
+const toDate = (iso?: string) => {
+  const m = iso ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso) : null;
+  return m ? new Date(+m[1], +m[2] - 1, +m[3]) : undefined;
+};
+const toIso = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 /**
  * A date typed as dd/mm/aaaa (mm/dd/yyyy in English), with a calendar button.
@@ -16,18 +26,42 @@ export function DateField({
   id,
   label,
   className = "",
+  span,
+  align = "start",
+  open: openProp,
+  onOpenChange,
+  onPicked,
 }: {
   value: string;
   onChange: (iso: string) => void;
+  /** Days before this are greyed out in the calendar. */
   min?: string;
   id?: string;
   /** Accessible name when the visible label doesn't say enough (e.g. which stop). */
   label?: string;
   className?: string;
+  /** The trip's days, lightly highlighted; the calendar opens on them when the field is empty. */
+  span?: { from: string; to: string };
+  /** Which edge of the field the calendar lines up with (use "end" near the right of the screen). */
+  align?: "start" | "end";
+  /** Control the calendar from outside (e.g. open Vuelta right after Ida is picked). */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** Called after a day is picked in the calendar. */
+  onPicked?: (iso: string) => void;
 }) {
   const t = useTranslations("common");
-  const monthFirst = useLocale() === "en";
-  const picker = useRef<HTMLInputElement>(null);
+  const locale = useLocale();
+  const monthFirst = locale === "en";
+  const box = useRef<HTMLSpanElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const dialogId = useId();
+  const [openState, setOpenState] = useState(false);
+  const open = openProp ?? openState;
+  const setOpen = (next: boolean) => {
+    setOpenState(next);
+    onOpenChange?.(next);
+  };
 
   const format = (iso: string) => {
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
@@ -64,8 +98,35 @@ export function DateField({
     }
   };
 
+  // Close on a click outside or Escape; Escape gives focus back to the calendar button.
+  useEffect(() => {
+    if (!open) return;
+    const outside = (e: PointerEvent) => {
+      if (box.current && !box.current.contains(e.target as Node)) setOpen(false);
+    };
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setOpen(false);
+        button.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }); // re-attached each render so it always sees the latest setOpen
+
+  const selected = toDate(value);
+  const from = toDate(span?.from);
+  const to = toDate(span?.to);
+  const minDate = toDate(min);
+  const disabled: Matcher[] = minDate ? [{ before: minDate }] : [];
+
   return (
-    <span className="relative block">
+    <span ref={box} className="relative block">
       <input
         id={id}
         type="text"
@@ -79,24 +140,46 @@ export function DateField({
         className={`pr-10! tabular-nums ${className}`}
       />
       <button
+        ref={button}
         type="button"
         aria-label={t("pickDate")}
-        onClick={() => picker.current?.showPicker?.()}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-controls={open ? dialogId : undefined}
+        onClick={() => setOpen(!open)}
         className="absolute top-1/2 right-1.5 grid size-8 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-soft hover:bg-mist hover:text-ink"
       >
         <Icon name="calendar" size={16} />
       </button>
-      {/* Only there to open the browser's calendar; the typed box above is what people use. */}
-      <input
-        ref={picker}
-        type="date"
-        tabIndex={-1}
-        aria-hidden="true"
-        min={min}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="pointer-events-none absolute bottom-0 left-0 h-0! min-h-0! border-0! p-0! opacity-0"
-      />
+      {open && (
+        <div
+          id={dialogId}
+          role="dialog"
+          aria-label={label ?? t("pickDate")}
+          className={`ta-cal absolute top-full z-30 mt-2 rounded-xl border border-line bg-surface p-3 font-normal text-ink shadow-[0_18px_40px_-20px_var(--shadow)] ${
+            align === "end" ? "right-0" : "left-0"
+          }`}
+        >
+          <DayPicker
+            mode="single"
+            locale={locale === "en" ? enUS : es}
+            selected={selected}
+            defaultMonth={selected ?? minDate ?? from}
+            disabled={disabled}
+            modifiers={from && to ? { trip: { from, to } } : from ? { trip: from } : undefined}
+            modifiersClassNames={{ trip: "ta-trip" }}
+            autoFocus
+            onSelect={(d) => {
+              if (!d) return; // clicking the chosen day again keeps it
+              const iso = toIso(d);
+              onChange(iso);
+              setOpen(false);
+              button.current?.focus();
+              onPicked?.(iso);
+            }}
+          />
+        </div>
+      )}
     </span>
   );
 }

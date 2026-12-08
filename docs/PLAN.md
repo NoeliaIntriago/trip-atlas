@@ -7,14 +7,14 @@ Each phase ends with a commit that passes CI. Where a phase changes the database
 
 ## Status
 
-| Phase | What | State |
-|---|---|---|
-| 1 | Sign-in, trips with stops, map, timeline, ES/EN | Done |
-| 2 | New look (B · Muro de postales) and profile setup | Built, waiting for review |
-| 3 | Photos (Cloudflare R2) | Waits for Supabase + R2 setup |
-| 4 | Stops suggested from photos | After 3 |
-| 5 | Sharing, favourites, want-to-go, collages | After 4 |
-| 6 | Launch | Last |
+| Phase | What                                              | State                         |
+| ----- | ------------------------------------------------- | ----------------------------- |
+| 1     | Sign-in, trips with stops, map, timeline, ES/EN   | Done                          |
+| 2     | New look (B · Muro de postales) and profile setup | Built, waiting for review     |
+| 3     | Photos (Cloudflare R2)                            | Waits for Supabase + R2 setup |
+| 4     | Stops suggested from photos                       | After 3                       |
+| 5     | Sharing, favourites, want-to-go, collages         | After 4                       |
+| 6     | Launch                                            | Last                          |
 
 ## 1. Foundations (done)
 
@@ -28,11 +28,13 @@ Each phase ends with a commit that passes CI. Where a phase changes the database
 Bring the canvas design into the app before adding features, so every later screen is built in the final style.
 
 **Style**
+
 - Postcard cards, Archivo font, navy main colour `#1f3a6e`. Red only for pins and stop numbers, gold for the favourite star.
 - Main buttons are navy. Secondary buttons are a light grey pill with no border. Destructive buttons ("Eliminar viaje") are a soft red pill.
 - Every button has an icon. Round icon buttons have no outline.
 
 **Screens**
+
 - Landing, sign-in, email-link sent.
 - **Completa tu perfil** after the first sign-in: name, username (checked as you type), km or miles. Can be skipped. Google sign-ups arrive with the name and photo already filled in. Uploading your own photo waits for phase 3 (R2); until then it's the Google photo or your initial.
 - **Mi atlas**: the title is always "Mi atlas", never the person's name. Totals, map, trip postcards, sort.
@@ -45,6 +47,7 @@ Bring the canvas design into the app before adding features, so every later scre
 - Loading: each signed-in page shows a grey placeholder of its own layout while it loads, and a button that sends something shows a spinner in place of its icon.
 
 **Database**
+
 - `stops.departed_on date`, sent through `save_trip`.
 - `profiles.units text` (`km` or `mi`, default `km`) and `profiles.onboarded_at`, so setup is shown once.
 - `invites` table: only emails listed there can create an account.
@@ -91,7 +94,7 @@ Bring the canvas design into the app before adding features, so every later scre
 ## Added after phase 2
 
 - Dark mode: Automático / Claro / Oscuro in Ajustes, with a dark map of our own.
-- Dates typed as dd/mm/aaaa whatever the device language.
+- Dates typed as dd/mm/aaaa whatever the device language, with a calendar of our own (react-day-picker): Spanish months, weeks from Monday, the trip's days highlighted, and Vuelta's calendar opening right after Ida is picked.
 - **Mi casa**: your city in Ajustes (stored to about 1 km, readable only by you). Trips have "Salí de casa y volví", on by default, so a one-place trip counts the way there and back. Migration `20261209000000_home.sql`.
 
 ## Invite-only
@@ -106,6 +109,8 @@ There's no admin page: the Supabase dashboard is enough while sign-ups are close
 - A separate trip-planning screen. "Planear este viaje" reuses the trip editor.
 
 ## Still open
+
+- **Excursions from a base** (e.g. staying in Baños with a trip to the Amazon). They can last one day or several, so they need more thought before building. Today they can be entered as Baños → Puyo → Baños, which shows Baños twice.
 
 - Phone version of the date filter: a "Filtrar" button that opens a sheet. Not drawn yet.
 - Phone editor: departure dates per stop. Not drawn yet.

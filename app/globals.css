@@ -20,6 +20,8 @@
   --accent: light-dark(#1f3a6e, #8fb0ec);
   --accent-strong: light-dark(#152a52, #b3caf4);
   --on-accent: light-dark(#ffffff, #0f1216);
+  /* A soft tint of the accent, e.g. the trip's days in the calendar. */
+  --accent-soft: light-dark(#e4eaf5, #23304a);
   --pin: #e63946;
   --gold: light-dark(#e0a100, #f2bd3a);
   --danger: light-dark(#c1272d, #ff8f94);
@@ -28,8 +30,12 @@
   --ok: light-dark(#0f7a3d, #5fd08f);
   --shadow: light-dark(rgba(17, 20, 24, 0.35), rgba(0, 0, 0, 0.6));
 }
-:root[data-theme="light"] { color-scheme: light; }
-:root[data-theme="dark"] { color-scheme: dark; }
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
 
 @theme inline {
   --color-bg: var(--bg);
@@ -60,9 +66,18 @@ body {
 }
 @layer base {
   /* In a layer so utility and button classes win over these defaults. */
-  h1, h2, h3 { text-wrap: balance; letter-spacing: -0.02em; }
-  a { color: var(--accent); }
-  a:hover { color: var(--accent-strong); }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+  a {
+    color: var(--accent);
+  }
+  a:hover {
+    color: var(--accent-strong);
+  }
 }
 
 @layer components {
@@ -71,19 +86,33 @@ body {
   .btn {
     @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-mist px-5 text-[15px] font-semibold whitespace-nowrap text-ink no-underline transition-colors hover:bg-mist-strong hover:text-ink disabled:cursor-wait disabled:opacity-60;
   }
-  .btn-primary { @apply bg-accent text-on-accent hover:bg-accent-strong hover:text-on-accent; }
-  .btn-danger { @apply bg-danger-tint text-danger hover:bg-danger-tint-strong hover:text-danger; }
-  .btn-white { @apply bg-surface hover:bg-mist; }
-  .btn-sm { @apply min-h-[38px] px-4 text-sm; }
+  .btn-primary {
+    @apply bg-accent text-on-accent hover:bg-accent-strong hover:text-on-accent;
+  }
+  .btn-danger {
+    @apply bg-danger-tint text-danger hover:bg-danger-tint-strong hover:text-danger;
+  }
+  .btn-white {
+    @apply bg-surface hover:bg-mist;
+  }
+  .btn-sm {
+    @apply min-h-[38px] px-4 text-sm;
+  }
   .icon-btn {
     @apply inline-grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-mist text-ink transition-colors hover:bg-mist-strong disabled:cursor-default disabled:opacity-40;
   }
 
-  .field { @apply grid gap-1.5 text-sm font-semibold; }
-  .field input:not([type="checkbox"]):not([type="radio"]), .field textarea, .field select {
+  .field {
+    @apply grid gap-1.5 text-sm font-semibold;
+  }
+  .field input:not([type="checkbox"]):not([type="radio"]),
+  .field textarea,
+  .field select {
     @apply min-h-11 w-full min-w-0 rounded-lg border-[1.5px] border-line bg-surface px-3 py-2 text-base font-normal text-ink;
   }
-  .hint { @apply text-[13px] font-normal text-soft; }
+  .hint {
+    @apply text-[13px] font-normal text-soft;
+  }
 
   /* A trip postcard */
   .postcard {
@@ -97,5 +126,62 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * { scroll-behavior: auto !important; transition: none !important; }
+  * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}
+
+/* Calendar (react-day-picker) in the app's colours, light and dark.
+   Set on .rdp-root, where the library puts its own defaults. */
+.ta-cal .rdp-root {
+  --rdp-accent-color: var(--accent);
+  --rdp-accent-background-color: var(--accent-soft);
+  --rdp-today-color: var(--accent);
+  --rdp-selected-border: 0;
+  --rdp-day-height: 40px;
+  --rdp-day-width: 40px;
+  --rdp-day_button-height: 38px;
+  --rdp-day_button-width: 38px;
+  --rdp-nav-height: 40px;
+  font-size: 15px;
+}
+.ta-cal .rdp-caption_label {
+  font-weight: 800;
+  text-transform: capitalize;
+}
+.ta-cal .rdp-weekday {
+  color: var(--soft);
+  opacity: 1;
+  font-size: 13px;
+  text-transform: capitalize;
+}
+.ta-cal .rdp-chevron {
+  fill: var(--ink);
+}
+.ta-cal .rdp-today:not(.rdp-outside) {
+  font-weight: 800;
+}
+/* The trip's days: a soft band behind them. */
+.ta-cal .ta-trip {
+  background: var(--rdp-accent-background-color);
+}
+.ta-cal .rdp-day_button {
+  border-radius: 999px;
+}
+.ta-cal .rdp-day_button:hover:not([disabled]) {
+  background: var(--mist-strong);
+}
+.ta-cal .rdp-selected {
+  font-size: inherit;
+  font-weight: 800;
+}
+.ta-cal .rdp-selected .rdp-day_button,
+.ta-cal .rdp-selected .rdp-day_button:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.ta-cal .rdp-day_button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
 }
