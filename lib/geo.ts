@@ -26,13 +26,46 @@ export function sortTrips(trips: Trip[]): Trip[] {
     .sort((a, b) => (a.start_date ?? "9999").localeCompare(b.start_date ?? "9999"));
 }
 
-export function atlasStats(trips: Trip[]) {
+type LegTrip = { stops: Pt[]; from_home?: boolean };
+
+/**
+ * The straight legs outside each trip's own route, oldest trip first:
+ * a trip that left from home goes home → first stop and last stop → home;
+ * any other trip continues from where the previous trip ended.
+ */
+export function journeyLegs(trips: LegTrip[], home: Pt | null): [Pt, Pt][] {
+  const legs: [Pt, Pt][] = [];
+  let lastEnd: Pt | null = null;
+  for (const t of trips) {
+    if (!t.stops.length) continue;
+    const first = t.stops[0];
+    const last = t.stops[t.stops.length - 1];
+    if (home && t.from_home !== false) {
+      legs.push([home, first], [last, home]);
+    } else if (lastEnd) {
+      legs.push([lastEnd, first]);
+    }
+    lastEnd = home && t.from_home !== false ? home : last;
+  }
+  return legs;
+}
+
+/** One trip's distance: its route, plus there and back from home when it left from home. */
+export function tripKm(trip: LegTrip, home: Pt | null): number {
+  const legs = home && trip.from_home !== false ? journeyLegs([trip], home) : [];
+  return pathKm(trip.stops) + legs.reduce((km, [a, b]) => km + haversineKm(a, b), 0);
+}
+
+export function atlasStats(trips: Trip[], home: Pt | null = null) {
   const stops = trips.flatMap((t) => t.stops);
   const countries = new Set(
     stops.map((s) => (s.country_code ?? s.country ?? "").trim().toLowerCase()).filter(Boolean),
   );
   const days = trips.reduce((n, t) => n + (tripDays(t) ?? 0), 0);
-  return { trips: trips.length, places: stops.length, countries: countries.size, km: Math.round(pathKm(stops)), days };
+  const km =
+    trips.reduce((n, t) => n + pathKm(t.stops), 0) +
+    journeyLegs(trips, home).reduce((n, [a, b]) => n + haversineKm(a, b), 0);
+  return { trips: trips.length, places: stops.length, countries: countries.size, km: Math.round(km), days };
 }
 
 /** Parse YYYY-MM-DD as a local date (not UTC). */

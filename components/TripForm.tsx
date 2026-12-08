@@ -10,8 +10,8 @@ import { DateField } from "@/components/ui/DateField";
 import { Icon } from "@/components/ui/Icon";
 import { Spinner } from "@/components/ui/Spinner";
 import { SubmitButton } from "@/components/ui/SubmitButton";
-import { departures, distance, pathKm } from "@/lib/geo";
-import type { Place, Trip, Units } from "@/lib/types";
+import { departures, distance, tripKm } from "@/lib/geo";
+import type { Home, Place, Trip, Units } from "@/lib/types";
 
 type DraftStop = {
   key: string;
@@ -31,7 +31,7 @@ type DraftStop = {
 let seq = 0;
 const newKey = () => `s${Date.now().toString(36)}${seq++}`;
 
-export function TripForm({ trip, title, units }: { trip?: Trip; title: string; units: Units }) {
+export function TripForm({ trip, title, units, home }: { trip?: Trip; title: string; units: Units; home: Home | null }) {
   const t = useTranslations("editor");
   const te = useTranslations("errors");
   const tc = useTranslations("common");
@@ -42,6 +42,7 @@ export function TripForm({ trip, title, units }: { trip?: Trip; title: string; u
   const [start, setStart] = useState(trip?.start_date ?? "");
   const [end, setEnd] = useState(trip?.end_date ?? "");
   const [isPublic, setIsPublic] = useState(trip?.is_public ?? false);
+  const [fromHome, setFromHome] = useState(trip?.from_home ?? true);
   const [stops, setStops] = useState<DraftStop[]>(
     (trip?.stops ?? []).map((s) => ({
       key: s.id,
@@ -91,13 +92,15 @@ export function TripForm({ trip, title, units }: { trip?: Trip; title: string; u
     start_date: start,
     end_date: end,
     is_public: isPublic,
+    from_home: fromHome,
     stops: stops.map(({ key: _key, ...s }) => s), // eslint-disable-line @typescript-eslint/no-unused-vars
   });
-  const dist = distance(pathKm(stops), units);
+  const dist = distance(tripKm({ stops, from_home: fromHome }, home), units);
   const preview = [
     {
       id: "draft",
       title: name || t("previewTitle"),
+      from_home: fromHome,
       stops: stops.map((s) => ({ tripId: "draft", title: name || t("previewTitle"), place: s.place_name, lat: s.lat, lng: s.lng })),
     },
   ];
@@ -201,6 +204,17 @@ export function TripForm({ trip, title, units }: { trip?: Trip; title: string; u
               </ol>
             )}
             <p className="text-[13px] text-soft">{t("routeHint")}</p>
+            <label className="flex min-h-11 items-start gap-3 border-t border-line pt-3">
+              <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-accent" checked={fromHome} onChange={(e) => setFromHome(e.target.checked)} />
+              <span className="grid gap-0.5">
+                <span className="font-semibold">{t("fromHome")}</span>
+                <span className="text-[13px] text-soft">
+                  {home
+                    ? t("fromHomeHint", { home: home.name })
+                    : t.rich("noHome", { link: (chunks) => <Link href="/settings#home">{chunks}</Link> })}
+                </span>
+              </span>
+            </label>
             {fe.stops && <p className="text-sm text-danger">{err(fe.stops)}</p>}
           </fieldset>
 
@@ -212,7 +226,7 @@ export function TripForm({ trip, title, units }: { trip?: Trip; title: string; u
 
         <aside className="grid content-start gap-3 lg:sticky lg:top-5 lg:self-start">
           <div className="overflow-hidden rounded-[10px] border border-line">
-            <AtlasMap trips={preview} className="h-[clamp(260px,36vw,420px)]" />
+            <AtlasMap trips={preview} className="h-[clamp(260px,36vw,420px)]" home={home} />
           </div>
           <p className="text-sm text-soft">
             {t("summary", { count: stops.length })}

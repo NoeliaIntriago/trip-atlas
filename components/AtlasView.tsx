@@ -2,22 +2,27 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
-import { AtlasMap, type MapTrip } from "@/components/AtlasMap";
+import { flushSync } from "react-dom";
+import { AtlasMap, flashCard, type MapTrip } from "@/components/AtlasMap";
 import { Postcard } from "@/components/Postcard";
 import { Icon } from "@/components/ui/Icon";
 import { filterTrips, formatRange, parseDay, presetRange, tripDays, tripYears, type MonthRange } from "@/lib/geo";
-import type { Trip } from "@/lib/types";
+import type { Home, Trip } from "@/lib/types";
 
 type Preset = "all" | "thisYear" | "last12" | number | "custom";
 
+/** Postcards shown at first, and added by each "Mostrar más". */
+const PAGE = 24;
+
 /** The map and the trip postcards, with the date filter and sort shared by both. */
-export function AtlasView({ trips }: { trips: Trip[] }) {
+export function AtlasView({ trips, home }: { trips: Trip[]; home: Home | null }) {
   const t = useTranslations("atlas");
   const tt = useTranslations("trip");
   const locale = useLocale();
   const [preset, setPreset] = useState<Preset>("all");
   const [range, setRange] = useState<MonthRange>({});
   const [newestFirst, setNewestFirst] = useState(true);
+  const [limit, setLimit] = useState(PAGE);
 
   const years = useMemo(() => tripYears(trips), [trips]);
   const shown = useMemo(() => {
@@ -28,16 +33,37 @@ export function AtlasView({ trips }: { trips: Trip[] }) {
   const mapTrips: MapTrip[] = shown.map((trip) => ({
     id: trip.id,
     title: trip.title,
+    from_home: trip.from_home,
     stops: trip.stops.map((s) => ({ tripId: trip.id, title: trip.title, place: s.place_name, lat: s.lat, lng: s.lng })),
   }));
 
+  // A new filter or sort starts the wall again from the top.
   const choose = (p: Exclude<Preset, "custom">) => {
     setPreset(p);
     setRange(presetRange(p));
+    setLimit(PAGE);
   };
   const setEnd = (end: "from" | "to", value: string) => {
     setPreset("custom");
     setRange((r) => ({ ...r, [end]: /^\d{4}-\d{2}$/.test(value) ? value : undefined }));
+    setLimit(PAGE);
+  };
+
+  const visible = shown.slice(0, limit);
+  const more = Math.min(PAGE, shown.length - limit);
+
+  /** Show the next cards and move keyboard focus to the first new one. */
+  const showMore = () => {
+    const firstNew = shown[limit];
+    flushSync(() => setLimit((n) => n + PAGE));
+    if (firstNew) document.querySelector<HTMLElement>(`#trip-${firstNew.id} a`)?.focus();
+  };
+
+  /** A pin was clicked: make sure its card is on the wall, then scroll to it. */
+  const openCard = (tripId: string) => {
+    const i = shown.findIndex((t) => t.id === tripId);
+    if (i >= limit) flushSync(() => setLimit(Math.ceil((i + 1) / PAGE) * PAGE));
+    flashCard(tripId);
   };
 
   const chips: [Exclude<Preset, "custom">, string][] = [
@@ -56,10 +82,9 @@ export function AtlasView({ trips }: { trips: Trip[] }) {
 
   return (
     <>
-      <section className="bg-mist">
-        <div className="mx-auto max-w-[1240px] sm:px-8">
-          <AtlasMap trips={mapTrips} linkToCards />
-        </div>
+      {/* Edge to edge, like the trip page's banner. */}
+      <section className="border-y border-line">
+        <AtlasMap trips={mapTrips} onTripClick={openCard} home={home} />
       </section>
 
       <main className="mx-auto max-w-[1240px] px-4 pt-7 pb-16 sm:px-8">
@@ -68,7 +93,7 @@ export function AtlasView({ trips }: { trips: Trip[] }) {
             <h2 className="text-[26px] font-extrabold">{t("trips")}</h2>
             <span className="text-[15px] text-soft">{t("shown", { shown: shown.length, total: trips.length })}</span>
           </div>
-          <button type="button" className="btn btn-sm" onClick={() => setNewestFirst((v) => !v)}>
+          <button type="button" className="btn btn-sm" onClick={() => { setNewestFirst((v) => !v); setLimit(PAGE); }}>
             <Icon name="sort" />
             {newestFirst ? t("newest") : t("oldest")}
           </button>
@@ -118,16 +143,27 @@ export function AtlasView({ trips }: { trips: Trip[] }) {
             </button>
           </div>
         ) : (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {shown.map((trip) => (
-              <Postcard
-                key={trip.id}
-                trip={trip}
-                dates={datesOf(trip)}
-                year={parseDay(trip.start_date)?.getFullYear().toString()}
-              />
-            ))}
-          </div>
+          <>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {visible.map((trip) => (
+                <Postcard
+                  key={trip.id}
+                  trip={trip}
+                  dates={datesOf(trip)}
+                  year={parseDay(trip.start_date)?.getFullYear().toString()}
+                />
+              ))}
+            </div>
+            {more > 0 && (
+              <div className="mt-8 grid justify-items-center gap-2">
+                <button type="button" className="btn" onClick={showMore}>
+                  <Icon name="down" />
+                  {t("showMore", { count: more })}
+                </button>
+                <p className="text-sm text-soft">{t("showing", { visible: visible.length, total: shown.length })}</p>
+              </div>
+            )}
+          </>
         )}
       </main>
     </>

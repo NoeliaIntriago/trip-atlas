@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { Place } from "@/lib/types";
 
 /** Type a place, pick one from the list. Keyboard: arrows, Enter, Escape. */
-export function PlaceSearch({ onPick, autoFocus }: { onPick: (p: Place) => void; autoFocus?: boolean }) {
+export function PlaceSearch({ onPick, autoFocus, label }: { onPick: (p: Place) => void; autoFocus?: boolean; label?: string }) {
   const t = useTranslations("search");
   const locale = useLocale();
   const [q, setQ] = useState("");
@@ -55,7 +55,7 @@ export function PlaceSearch({ onPick, autoFocus }: { onPick: (p: Place) => void;
   return (
     <div className="relative">
       <label className="field">
-        {t("label")}
+        {label ?? t("label")}
         <input
           ref={inputRef}
           id="place-search"

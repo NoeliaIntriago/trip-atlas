@@ -104,7 +104,14 @@
       "system": "Automatic",
       "light": "Light",
       "dark": "Dark"
-    }
+    },
+    "home": "Home",
+    "homeSearch": "Search for your city",
+    "homeChange": "Change",
+    "homeRemove": "Remove",
+    "homeKeep": "Keep it",
+    "homeHint": "Your trips leave from here and come back here, so a trip to one place still counts the way there. Only you can see it, and only the city is stored, never your address.",
+    "homeFailed": "Couldn't save. Try again."
   },
   "atlas": {
     "title": "My atlas",
@@ -145,7 +152,9 @@
       "card": "Your first trip",
       "soon": "soon"
     },
-    "undated": "No date"
+    "undated": "No date",
+    "showMore": "Show {count} more",
+    "showing": "Showing {visible} of {total}"
   },
   "trip": {
     "noDates": "No dates",
@@ -195,7 +204,10 @@
     "deleteConfirm": "Delete this trip for good?",
     "deleteYes": "Yes, delete",
     "deleteNo": "Keep it",
-    "deleteFailed": "Couldn't delete the trip. Try again."
+    "deleteFailed": "Couldn't delete the trip. Try again.",
+    "fromHome": "Left from home and came back",
+    "fromHomeHint": "The way there and back from {home} counts in the distance.",
+    "noHome": "Add your city in <link>Settings</link> to count the way there and back."
   },
   "search": {
     "label": "Add a place",

@@ -10,13 +10,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function NewTripPage() {
-  const { profile, email } = await requireProfile("/trips/new");
+  const { profile, email, home } = await requireProfile("/trips/new");
   const t = await getTranslations("meta");
   return (
     <>
       <AppHeader profile={profile} email={email} />
       <main className="mx-auto max-w-[1240px] px-4 pt-7 pb-16 sm:px-8">
-        <TripForm title={t("newTrip")} units={profile.units} />
+        <TripForm title={t("newTrip")} units={profile.units} home={home} />
       </main>
     </>
   );

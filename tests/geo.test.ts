@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { atlasStats, departures, distance, filterTrips, formatRange, haversineKm, pathKm, presetRange, sortTrips, tripDays, tripYears } from "@/lib/geo";
+import { atlasStats, departures, distance, filterTrips, formatRange, haversineKm, journeyLegs, pathKm, presetRange, sortTrips, tripDays, tripKm, tripYears } from "@/lib/geo";
 import type { Trip } from "@/lib/types";
 
 const lima = { lat: -12.05, lng: -77.04 };
 const cusco = { lat: -13.53, lng: -71.97 };
 
 function trip(p: Partial<Trip>): Trip {
-  return { id: "t", user_id: "u", title: "T", slug: "t", description: null, start_date: null, end_date: null, is_public: false, stops: [], ...p };
+  return { id: "t", user_id: "u", title: "T", slug: "t", description: null, start_date: null, end_date: null, is_public: false, from_home: true, stops: [], ...p };
 }
 function stop(i: number, pt: { lat: number; lng: number }, country = "Peru") {
   return { id: `s${i}`, trip_id: "t", position: i, place_name: `P${i}`, region: null, country, country_code: null, ...pt, arrived_on: null, departed_on: null, notes: null };
@@ -98,5 +98,35 @@ describe("distance", () => {
   it("converts to miles", () => {
     expect(distance(650, "km")).toBe(650);
     expect(distance(650, "mi")).toBe(404);
+  });
+});
+
+describe("home", () => {
+  const home = { lat: -2.19, lng: -79.89 }; // Guayaquil
+  const beach = { lat: -2.7, lng: -80.25 };
+  const there = haversineKm(home, beach);
+
+  it("a one-place trip from home counts there and back", () => {
+    expect(tripKm({ stops: [beach], from_home: true }, home)).toBeCloseTo(there * 2);
+  });
+  it("without a home, or not from home, only the route counts", () => {
+    expect(tripKm({ stops: [beach], from_home: true }, null)).toBe(0);
+    expect(tripKm({ stops: [lima, cusco], from_home: false }, home)).toBeCloseTo(haversineKm(lima, cusco));
+  });
+  it("a trip not from home continues from where the last one ended", () => {
+    const legs = journeyLegs([{ stops: [lima, cusco], from_home: false }, { stops: [beach], from_home: false }], home);
+    expect(legs).toEqual([[cusco, beach]]);
+  });
+  it("after a trip from home, the next trip not from home starts at home", () => {
+    const legs = journeyLegs([{ stops: [beach], from_home: true }, { stops: [lima], from_home: false }], home);
+    expect(legs).toEqual([[home, beach], [beach, home], [home, lima]]);
+  });
+  it("atlas totals include the legs from home", () => {
+    const s = atlasStats([trip({ stops: [stop(0, beach)] })], home);
+    expect(s.km).toBe(Math.round(there * 2));
+  });
+  it("without a home, totals still join trips end to start", () => {
+    const s = atlasStats([trip({ stops: [stop(0, lima)] }), trip({ stops: [stop(0, cusco)] })]);
+    expect(s.km).toBe(Math.round(haversineKm(lima, cusco)));
   });
 });

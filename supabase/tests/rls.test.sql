@@ -108,3 +108,48 @@ begin
   end;
   raise notice 'anon checks passed';
 end $$;
+
+-- homes: only the owner can see or change theirs; visitors can't touch the table
+do $$
+declare n int;
+begin
+  set local role authenticated;
+  perform set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', true);
+  insert into public.homes (name, lat, lng) values ('Guayaquil', -2.19, -79.89);
+  assert (select count(*) from public.homes) = 1, 'ana sees her home';
+  perform set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', true);
+  assert (select count(*) from public.homes) = 0, 'bo cannot see ana''s home';
+  update public.homes set name = 'x';
+  get diagnostics n = row_count;
+  assert n = 0, 'bo cannot change ana''s home';
+  begin
+    insert into public.homes (user_id, name, lat, lng) values ('11111111-1111-1111-1111-111111111111', 'x', 0, 0);
+    assert false, 'bo cannot write a home for ana';
+  exception when insufficient_privilege or unique_violation then null;
+  end;
+  raise notice 'home checks passed';
+end $$;
+
+do $$
+begin
+  set local role anon;
+  begin
+    perform count(*) from public.homes;
+    assert false, 'anon cannot read homes';
+  exception when insufficient_privilege then null;
+  end;
+  raise notice 'anon home checks passed';
+end $$;
+
+-- save_trip keeps "left from home": true unless told otherwise
+do $$
+declare v_id uuid;
+begin
+  set local role authenticated;
+  perform set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', true);
+  v_id := public.save_trip('{"title":"Playa"}', '[]');
+  assert (select from_home from public.trips where id = v_id), 'from_home defaults to true';
+  perform public.save_trip(jsonb_build_object('id', v_id, 'title', 'Playa', 'from_home', false), '[]');
+  assert not (select from_home from public.trips where id = v_id), 'from_home can be turned off';
+  raise notice 'from_home checks passed';
+end $$;

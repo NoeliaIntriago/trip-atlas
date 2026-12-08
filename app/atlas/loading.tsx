@@ -17,11 +17,7 @@ export default function Loading() {
           ))}
         </div>
       </section>
-      <div className="bg-mist">
-        <div className="mx-auto max-w-[1240px] sm:px-8">
-          <Bone className="h-[clamp(300px,48vw,540px)] rounded-none" />
-        </div>
-      </div>
+      <Bone className="h-[clamp(300px,48vw,540px)] rounded-none" />
       <main className="mx-auto max-w-[1240px] px-4 pt-7 pb-16 sm:px-8">
         <Bone className="mb-3 h-8 w-40" />
         <Bone className="mb-7 h-[60px] rounded-[10px]" />

@@ -8,6 +8,7 @@ import { isTheme, THEME_COOKIE } from "@/lib/theme";
 import { Avatar } from "@/components/ui/Avatar";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { requireProfile } from "@/lib/profile";
+import { HomeField } from "./HomeField";
 import { SettingsForm } from "./SettingsForm";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -16,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function SettingsPage() {
-  const { profile, email } = await requireProfile("/settings");
+  const { profile, email, home } = await requireProfile("/settings");
   const [t, tc, jar] = await Promise.all([getTranslations("settings"), getTranslations("common"), cookies()]);
   const saved = jar.get(THEME_COOKIE)?.value;
   const theme = isTheme(saved) ? saved : "system";
@@ -32,6 +33,11 @@ export default async function SettingsPage() {
             <Avatar profile={profile} email={email} size={72} />
           </div>
           <SettingsForm profile={profile} />
+        </section>
+
+        <section id="home" aria-labelledby="home-h" className="grid scroll-mt-5 gap-3 border-t border-line pt-6">
+          <h2 id="home-h" className="text-xl font-extrabold">{t("home")}</h2>
+          <HomeField home={home} />
         </section>
 
         <section aria-labelledby="prefs-h" className="grid gap-3 border-t border-line pt-6">

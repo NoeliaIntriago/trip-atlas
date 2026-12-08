@@ -15,12 +15,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AtlasPage() {
-  const { supabase, userId, email, profile } = await requireProfile("/atlas");
+  const { supabase, userId, email, profile, home } = await requireProfile("/atlas");
   const [t, tn, locale] = await Promise.all([getTranslations("atlas"), getTranslations("nav"), getLocale()]);
   const { data, error } = await supabase.from("trips").select(TRIP_SELECT).eq("user_id", userId);
   if (error) console.error(`load trips failed: ${error.code} ${error.message}`);
   const trips = sortTrips((data ?? []) as unknown as Trip[]);
-  const stats = atlasStats(trips);
+  const stats = atlasStats(trips, home);
   const figures: [number, string][] = [
     [stats.trips, t("stats.trips", { count: stats.trips })],
     [stats.countries, t("stats.countries", { count: stats.countries })],
@@ -55,7 +55,7 @@ export default async function AtlasPage() {
       ) : trips.length === 0 ? (
         <EmptyAtlas t={t} addLabel={tn("addTrip")} />
       ) : (
-        <AtlasView trips={trips} />
+        <AtlasView trips={trips} home={home} />
       )}
     </>
   );

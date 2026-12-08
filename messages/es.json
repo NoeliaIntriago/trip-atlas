@@ -104,7 +104,14 @@
       "system": "Automático",
       "light": "Claro",
       "dark": "Oscuro"
-    }
+    },
+    "home": "Mi casa",
+    "homeSearch": "Busca tu ciudad",
+    "homeChange": "Cambiar",
+    "homeRemove": "Quitar",
+    "homeKeep": "Dejar como está",
+    "homeHint": "Tus viajes salen de aquí y vuelven aquí, así un viaje a un solo lugar también suma el camino. Solo tú la ves, y se guarda la ciudad, nunca tu dirección.",
+    "homeFailed": "No se pudo guardar. Inténtalo de nuevo."
   },
   "atlas": {
     "title": "Mi atlas",
@@ -145,7 +152,9 @@
       "card": "Tu primer viaje",
       "soon": "pronto"
     },
-    "undated": "Sin fecha"
+    "undated": "Sin fecha",
+    "showMore": "Mostrar {count} más",
+    "showing": "Se ven {visible} de {total}"
   },
   "trip": {
     "noDates": "Sin fechas",
@@ -195,7 +204,10 @@
     "deleteConfirm": "¿Eliminar este viaje para siempre?",
     "deleteYes": "Sí, eliminar",
     "deleteNo": "Conservarlo",
-    "deleteFailed": "No se pudo eliminar el viaje. Inténtalo de nuevo."
+    "deleteFailed": "No se pudo eliminar el viaje. Inténtalo de nuevo.",
+    "fromHome": "Salí de casa y volví",
+    "fromHomeHint": "El camino de ida y vuelta desde {home} cuenta en la distancia.",
+    "noHome": "Agrega tu ciudad en <link>Ajustes</link> para contar el camino de ida y vuelta."
   },
   "search": {
     "label": "Agregar un lugar",

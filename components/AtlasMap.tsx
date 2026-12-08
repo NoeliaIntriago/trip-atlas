@@ -5,17 +5,21 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { GeoJSONSource, Map as MlMap } from "maplibre-gl";
 import { env } from "@/lib/env";
+import { journeyLegs } from "@/lib/geo";
+import type { Home } from "@/lib/types";
 import { darkMapStyle } from "@/lib/dark-map-style";
 import { pageIsDark } from "@/lib/theme";
 
 export type MapStop = { tripId: string; title: string; place: string; lat: number; lng: number };
-export type MapTrip = { id: string; title: string; stops: MapStop[] };
+export type MapTrip = { id: string; title: string; stops: MapStop[]; from_home?: boolean };
 
 type Props = {
   trips: MapTrip[];
-  /** Scroll to the trip card with id `trip-<id>` when a pin is clicked. */
-  linkToCards?: boolean;
+  /** Called with the trip id when a pin is clicked; pins look clickable only when given. */
+  onTripClick?: (tripId: string) => void;
   className?: string;
+  /** Your home: drawn as a blue dot, with dashed lines to and from trips that left from it. */
+  home?: Home | null;
 };
 
 const PIN = "#e63946";
@@ -39,10 +43,9 @@ function useDarkPage(): boolean | null {
 }
 
 
-function toGeoJSON(trips: MapTrip[]) {
+function toGeoJSON(trips: MapTrip[], home: Home | null) {
   const stops: GeoJSON.Feature[] = [];
   const routes: GeoJSON.Feature[] = [];
-  const journey: number[][] = [];
   for (const t of trips) {
     t.stops.forEach((s, i) =>
       stops.push({
@@ -58,21 +61,23 @@ function toGeoJSON(trips: MapTrip[]) {
         properties: { tripId: t.id },
       });
     }
-    // the dashed "life journey" line joins the end of one trip to the start of the next
-    if (t.stops.length) {
-      journey.push([t.stops[0].lng, t.stops[0].lat]);
-      if (t.stops.length > 1) journey.push([t.stops.at(-1)!.lng, t.stops.at(-1)!.lat]);
-    }
   }
+  // Dashed lines outside each trip's route: from home and back, or from the previous trip's end.
+  const journey: GeoJSON.Feature[] = journeyLegs(trips, home).map(([a, b]) => ({
+    type: "Feature",
+    geometry: { type: "LineString", coordinates: [[a.lng, a.lat], [b.lng, b.lat]] },
+    properties: {},
+  }));
+  const showHome = home && trips.some((t) => t.stops.length && t.from_home !== false);
   return {
     stops: { type: "FeatureCollection", features: stops } as GeoJSON.FeatureCollection,
     routes: { type: "FeatureCollection", features: routes } as GeoJSON.FeatureCollection,
-    journey: {
+    journey: { type: "FeatureCollection", features: journey } as GeoJSON.FeatureCollection,
+    home: {
       type: "FeatureCollection",
-      features:
-        journey.length > 1
-          ? [{ type: "Feature", geometry: { type: "LineString", coordinates: journey }, properties: {} }]
-          : [],
+      features: showHome
+        ? [{ type: "Feature", geometry: { type: "Point", coordinates: [home.lng, home.lat] }, properties: {} }]
+        : [],
     } as GeoJSON.FeatureCollection,
   };
 }
@@ -85,14 +90,20 @@ export function flashCard(tripId: string) {
   setTimeout(() => el.classList.remove("ring-3", "ring-accent"), 1600);
 }
 
-export function AtlasMap({ trips, linkToCards = false, className = "h-[clamp(300px,48vw,540px)]" }: Props) {
+export function AtlasMap({ trips, onTripClick, className = "h-[clamp(300px,48vw,540px)]", home = null }: Props) {
   const t = useTranslations("atlas");
   const box = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MlMap | null>(null);
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
   const dark = useDarkPage();
-  const data = toGeoJSON(trips);
+  const clickable = Boolean(onTripClick);
+  // The map's click handler is set up once; it reads the latest callback from here.
+  const onTripRef = useRef(onTripClick);
+  useEffect(() => {
+    onTripRef.current = onTripClick;
+  });
+  const data = toGeoJSON(trips, home);
   const key = JSON.stringify(data);
 
   // create the map, again only when the theme changes
@@ -119,10 +130,11 @@ export function AtlasMap({ trips, linkToCards = false, className = "h-[clamp(300
 
         map.on("load", () => {
           if (!map) return;
-          const d = toGeoJSON([]);
+          const d = toGeoJSON([], null);
           map.addSource("journey", { type: "geojson", data: d.journey });
           map.addSource("routes", { type: "geojson", data: d.routes });
           map.addSource("stops", { type: "geojson", data: d.stops });
+          map.addSource("home", { type: "geojson", data: d.home });
           map.addLayer({
             id: "journey",
             type: "line",
@@ -135,6 +147,17 @@ export function AtlasMap({ trips, linkToCards = false, className = "h-[clamp(300
             source: "routes",
             layout: { "line-cap": "round", "line-join": "round" },
             paint: { "line-color": dark ? ROUTE.dark : ROUTE.light, "line-width": 3 },
+          });
+          map.addLayer({
+            id: "home",
+            type: "circle",
+            source: "home",
+            paint: {
+              "circle-color": dark ? ROUTE.dark : ROUTE.light,
+              "circle-radius": 6,
+              "circle-stroke-color": "#ffffff",
+              "circle-stroke-width": 2,
+            },
           });
           map.addLayer({
             id: "stops",
@@ -153,7 +176,7 @@ export function AtlasMap({ trips, linkToCards = false, className = "h-[clamp(300
 
         map.on("mouseenter", "stops", (e) => {
           if (!map) return;
-          map.getCanvas().style.cursor = linkToCards ? "pointer" : "";
+          map.getCanvas().style.cursor = clickable ? "pointer" : "";
           const f = e.features?.[0];
           if (!f || f.geometry.type !== "Point") return;
           const el = document.createElement("div");
@@ -169,10 +192,10 @@ export function AtlasMap({ trips, linkToCards = false, className = "h-[clamp(300
           if (map) map.getCanvas().style.cursor = "";
           popup.remove();
         });
-        if (linkToCards) {
+        if (clickable) {
           map.on("click", "stops", (e) => {
             const id = e.features?.[0]?.properties?.tripId;
-            if (typeof id === "string") flashCard(id);
+            if (typeof id === "string") onTripRef.current?.(id);
           });
         }
         map.on("error", (e) => console.warn("map:", e.error?.message));
@@ -186,7 +209,7 @@ export function AtlasMap({ trips, linkToCards = false, className = "h-[clamp(300
       setReady(false);
       map?.remove();
     };
-  }, [linkToCards, dark]);
+  }, [clickable, dark]);
 
   // push data whenever trips change, then fit the view to them
   useEffect(() => {
@@ -195,7 +218,8 @@ export function AtlasMap({ trips, linkToCards = false, className = "h-[clamp(300
       (map.getSource("journey") as GeoJSONSource | undefined)?.setData(d.journey);
       (map.getSource("routes") as GeoJSONSource | undefined)?.setData(d.routes);
       (map.getSource("stops") as GeoJSONSource | undefined)?.setData(d.stops);
-      const pts = d.stops.features.map((f) => (f.geometry as GeoJSON.Point).coordinates);
+      (map.getSource("home") as GeoJSONSource | undefined)?.setData(d.home);
+      const pts = [...d.stops.features, ...d.home.features].map((f) => (f.geometry as GeoJSON.Point).coordinates);
       if (!pts.length) return;
       const lngs = pts.map((p) => p[0]);
       const lats = pts.map((p) => p[1]);

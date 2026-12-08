@@ -9,7 +9,7 @@ import { AtlasMap } from "@/components/AtlasMap";
 import { Icon } from "@/components/ui/Icon";
 import { Stamp, tripGradient } from "@/components/ui/Stamp";
 import { SubmitButton } from "@/components/ui/SubmitButton";
-import { countriesOf, departures, distance, formatDay, formatRange, parseDay, pathKm, sortTrips, tripDays } from "@/lib/geo";
+import { countriesOf, departures, distance, formatDay, formatRange, parseDay, sortTrips, tripDays, tripKm } from "@/lib/geo";
 import { requireProfile } from "@/lib/profile";
 import { TRIP_SELECT, type Trip } from "@/lib/types";
 
@@ -32,11 +32,11 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function TripPage({ params, searchParams }: Params) {
   const { id } = await params;
   const { error } = await searchParams;
-  const { trip, profile, email } = await loadTrip(id);
+  const { trip, profile, email, home } = await loadTrip(id);
   const [t, locale] = await Promise.all([getTranslations("trip"), getLocale()]);
 
   const days = tripDays(trip);
-  const dist = distance(pathKm(trip.stops), profile.units);
+  const dist = distance(tripKm(trip, home), profile.units);
   const leave = departures(trip.stops, trip.end_date);
   const code = trip.stops.find((s) => s.country_code)?.country_code ?? "?";
   const year = parseDay(trip.start_date)?.getFullYear().toString();
@@ -106,9 +106,11 @@ export default async function TripPage({ params, searchParams }: Params) {
           <div className="overflow-hidden rounded-[10px] border border-line">
             <AtlasMap
               className="h-[300px]"
+              home={home}
               trips={[{
                 id: trip.id,
                 title: trip.title,
+                from_home: trip.from_home,
                 stops: trip.stops.map((s) => ({ tripId: trip.id, title: trip.title, place: s.place_name, lat: s.lat, lng: s.lng })),
               }]}
             />

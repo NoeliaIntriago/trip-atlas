@@ -76,6 +76,7 @@ Bring the canvas design into the app before adding features, so every later scre
 ## 5. Sharing and lists
 
 - **Public trip page** at `/u/<username>/<trip-slug>`, with a link preview.
+- Public pages never show your home: no home dot, no dashed lines to it, and distances without the legs from home.
 - **Public profile** at `/u/<username>`: public trips only, favourites first.
 - **Favourites**: a star on each postcard, a "★ Favoritos" filter on the atlas, a "Favorito" button on the trip page. Database: `trips.is_favorite boolean`.
 - **Por visitar**: places you want to go, shown as hollow pins on the map. "Planear este viaje" opens the normal trip editor with the place as the first stop and its note as the description. Saving moves it to your atlas. Database: a `wishlist` table.
@@ -86,6 +87,12 @@ Bring the canvas design into the app before adding features, so every later scre
 - Deploy to Vercel, set the production site URL in Supabase and Google.
 - **Google sign-in screen**: it currently shows `kgltbynevyxzevjoqpsg.supabase.co`. Switch to Google's own button or One Tap (`signInWithIdToken`) so it shows the site's name. Free. The alternatives need a domain you own, or a paid Supabase custom domain.
 - Check speed, accessibility (keyboard, screen readers, contrast) and both languages on real phones.
+
+## Added after phase 2
+
+- Dark mode: Automático / Claro / Oscuro in Ajustes, with a dark map of our own.
+- Dates typed as dd/mm/aaaa whatever the device language.
+- **Mi casa**: your city in Ajustes (stored to about 1 km, readable only by you). Trips have "Salí de casa y volví", on by default, so a one-place trip counts the way there and back. Migration `20261209000000_home.sql`.
 
 ## Invite-only
 

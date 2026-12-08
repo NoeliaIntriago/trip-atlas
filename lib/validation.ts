@@ -28,6 +28,7 @@ export const tripSchema = z
     start_date: day.optional().default(""),
     end_date: day.optional().default(""),
     is_public: z.boolean().optional().default(false),
+    from_home: z.boolean().optional().default(true),
     stops: z.array(stopSchema).min(1, "stopRequired").max(100),
   })
   .refine((t) => !t.start_date || !t.end_date || t.end_date >= t.start_date, {
@@ -36,6 +37,14 @@ export const tripSchema = z
   });
 
 export type TripInput = z.infer<typeof tripSchema>;
+
+/** Home is stored to about 1 km (two decimals), never an exact address. */
+const roughly = (n: number) => Math.round(n * 100) / 100;
+export const homeSchema = z.object({
+  name: z.string().trim().min(1).max(200),
+  lat: z.number().min(-90).max(90).transform(roughly),
+  lng: z.number().min(-180).max(180).transform(roughly),
+});
 
 export const usernameSchema = z.string().trim().toLowerCase().regex(/^[a-z0-9_]{3,30}$/, "usernameFormat");
 

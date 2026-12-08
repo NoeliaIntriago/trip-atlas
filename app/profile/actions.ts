@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { profileSchema, usernameSchema } from "@/lib/validation";
+import { homeSchema, profileSchema, usernameSchema } from "@/lib/validation";
 
 /** error and fieldErrors hold keys under "profile.errors" in messages/*.json. */
 export type ProfileState = { error?: string; fieldErrors?: Record<string, string>; saved?: number };
@@ -75,4 +75,37 @@ export async function skipSetup(form: FormData) {
   const { error } = await supabase.from("profiles").update({ onboarded_at: new Date().toISOString() }).eq("id", userId);
   if (error) console.error(`skip setup failed: ${error.code} ${error.message}`);
   redirect(safeNext(form.get("next")));
+}
+
+/** Sets or replaces your home (from Ajustes). Returns false if it couldn't be saved. */
+export async function saveHome(place: { name: string; lat: number; lng: number }): Promise<boolean> {
+  const parsed = homeSchema.safeParse(place);
+  if (!parsed.success) return false;
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  const userId = claims?.claims?.sub;
+  if (!userId) redirect("/login");
+  const { error } = await supabase
+    .from("homes")
+    .upsert({ user_id: userId, ...parsed.data, updated_at: new Date().toISOString() });
+  if (error) {
+    console.error(`save home failed: ${error.code} ${error.message}`);
+    return false;
+  }
+  revalidatePath("/", "layout");
+  return true;
+}
+
+export async function removeHome(): Promise<boolean> {
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  const userId = claims?.claims?.sub;
+  if (!userId) redirect("/login");
+  const { error } = await supabase.from("homes").delete().eq("user_id", userId);
+  if (error) {
+    console.error(`remove home failed: ${error.code} ${error.message}`);
+    return false;
+  }
+  revalidatePath("/", "layout");
+  return true;
 }
