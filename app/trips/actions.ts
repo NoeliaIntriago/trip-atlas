@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { tripFolder } from "@/lib/photos";
+import { deletePrefix } from "@/lib/r2";
 import { createClient } from "@/lib/supabase/server";
 import { tripSchema } from "@/lib/validation";
 
@@ -61,10 +63,25 @@ export async function deleteTrip(form: FormData) {
   const id = z.uuid().safeParse(form.get("id"));
   if (!id.success) return;
   const supabase = await createClient();
-  const { error } = await supabase.from("trips").delete().eq("id", id.data);
+  const { data: claims } = await supabase.auth.getClaims();
+  const userId = claims?.claims?.sub as string | undefined;
+  if (!userId) return;
+  const { data: deleted, error } = await supabase
+    .from("trips")
+    .delete()
+    .eq("id", id.data)
+    .eq("user_id", userId)
+    .select("id");
   if (error) {
     console.error(`delete trip failed: ${error.code} ${error.message}`);
     redirect(`/trips/${id.data}/edit?error=delete`);
+  }
+  // The photo rows went with the trip; now remove the files. A failure here only leaves
+  // unused files behind, so the trip still counts as deleted.
+  if (deleted?.length) {
+    await deletePrefix(tripFolder(userId, id.data)).catch((e) =>
+      console.error(`delete trip photos failed: ${(e as Error).message}`),
+    );
   }
   revalidatePath("/atlas");
   redirect("/atlas");

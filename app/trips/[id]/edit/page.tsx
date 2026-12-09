@@ -28,7 +28,11 @@ export default async function EditTripPage({
   const { data } = await supabase.from("trips").select(TRIP_SELECT).eq("id", id).eq("user_id", userId).maybeSingle();
   if (!data) notFound();
   const [trip] = sortTrips([data as unknown as Trip]);
-  const [t, te] = await Promise.all([getTranslations("meta"), getTranslations("editor")]);
+  const [t, te, photos] = await Promise.all([
+    getTranslations("meta"),
+    getTranslations("editor"),
+    supabase.from("photos").select("id", { count: "exact", head: true }).eq("trip_id", id),
+  ]);
 
   return (
     <>
@@ -39,7 +43,7 @@ export default async function EditTripPage({
             {te("deleteFailed")}
           </p>
         )}
-        <TripForm trip={trip} title={t("editTrip")} units={profile.units} home={home} />
+        <TripForm trip={trip} title={t("editTrip")} units={profile.units} home={home} photoCount={photos.count ?? 0} />
       </main>
     </>
   );

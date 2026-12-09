@@ -207,7 +207,11 @@
     "deleteFailed": "No se pudo eliminar el viaje. Inténtalo de nuevo.",
     "fromHome": "Salí de casa y volví",
     "fromHomeHint": "El camino de ida y vuelta desde {home} cuenta en la distancia.",
-    "noHome": "Agrega tu ciudad en <link>Ajustes</link> para contar el camino de ida y vuelta."
+    "noHome": "Agrega tu ciudad en <link>Ajustes</link> para contar el camino de ida y vuelta.",
+    "datesOutside": "Algunas paradas quedan fuera de las fechas del viaje.",
+    "fitTripDates": "Cambiar el viaje a {from} – {to}",
+    "fitTripDay": "Cambiar el viaje al {day}",
+    "waitPhotos": "Subiendo fotos…"
   },
   "search": {
     "label": "Agregar un lugar",
@@ -227,11 +231,56 @@
     "badForm": "Algo salió mal al leer el formulario. Recarga e inténtalo de nuevo.",
     "notFound": "Este viaje ya no existe.",
     "sessionEnded": "Tu sesión terminó. Vuelve a iniciar sesión.",
-    "saveFailed": "No se pudo guardar el viaje. Inténtalo de nuevo."
+    "saveFailed": "No se pudo guardar el viaje. Inténtalo de nuevo.",
+    "stopOutsideTrip": "Esta fecha queda fuera de las fechas del viaje",
+    "stopBeforePrevious": "Llegas aquí antes que a la parada anterior. ¿Están en orden?"
   },
   "notFound": {
     "title": "Aquí no hay nada marcado",
     "body": "Esta página o viaje no existe, o no es tuyo.",
     "back": "Volver a mi atlas"
+  },
+  "photos": {
+    "title": "Agregar fotos",
+    "add": "Agregar fotos",
+    "drop": "Suelta tus fotos aquí",
+    "dropHint": "o haz clic para elegirlas. JPEG, PNG, HEIC o WebP, hasta 30 MB cada una.",
+    "explain": "Las fotos se reducen en tu dispositivo antes de subirlas, así los archivos grandes suben rápido. Los originales se quedan en tu teléfono o computadora. Cada foto va a la parada más cercana a donde se tomó; si no tiene ubicación, a la parada donde estabas ese día. Las que no encajen quedan en «Sin parada».",
+    "used": "Usas {used} de {quota} para fotos.",
+    "uploading": "{count, plural, one {Subiendo # foto} other {Subiendo # fotos}}",
+    "uploaded": "{count, plural, =0 {Ninguna foto subida} one {# foto subida} other {# fotos subidas}}",
+    "ready": "{done} de {total} listas",
+    "progress": "{sent} de {total} MB",
+    "status": {
+      "waiting": "En espera",
+      "preparing": "Preparando…",
+      "uploading": "Subiendo…",
+      "saving": "Guardando…",
+      "done": "Listo",
+      "canceled": "Cancelada",
+      "skipped": "Ya está en este viaje"
+    },
+    "errors": {
+      "notPhoto": "No es una foto",
+      "tooLarge": "Pesa más de 30 MB",
+      "unreadable": "No se pudo abrir esta foto",
+      "offline": "Sin conexión",
+      "quota": "Llegaste al límite de espacio",
+      "too-big": "Archivo demasiado grande",
+      "auth": "Tu sesión expiró. Vuelve a entrar.",
+      "trip": "No se encontró el viaje",
+      "server": "No se pudo subir. Inténtalo de nuevo."
+    },
+    "cancelRest": "Cancelar el resto",
+    "retry": "Reintentar las que fallaron",
+    "done": "Listo",
+    "leaveConfirm": "Aún se están subiendo fotos.",
+    "editorTitle": "Fotos del viaje",
+    "count": "{count, plural, =0 {Sin fotos} one {# foto} other {# fotos}}",
+    "editorHint": "Elígelas o arrástralas aquí; cada foto queda en su parada. Se suben sin salir del editor.",
+    "editorNew": "Guarda el viaje primero; después podrás agregar sus fotos.",
+    "choose": "Elegir fotos",
+    "keepWaiting": "Seguir esperando",
+    "leaveAnyway": "Salir y cancelar el resto"
   }
 }

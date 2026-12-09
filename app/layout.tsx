@@ -1,15 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo } from "next/font/google";
+import localFont from "next/font/local";
 import { NextIntlClientProvider } from "next-intl";
+import { Suspense } from "react";
+import { NavProgress } from "@/components/NavProgress";
 import { cookies } from "next/headers";
 import { getLocale, getTranslations } from "next-intl/server";
 import { isTheme, THEME_COOKIE } from "@/lib/theme";
 import "./globals.css";
 
-const archivo = Archivo({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+// Served from the app itself (variable font, all weights in one file) instead of
+// fetched from Google Fonts at build time.
+const archivo = localFont({
+  src: "../node_modules/@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2",
+  weight: "100 900",
   variable: "--font-archivo",
+  fallback: ["system-ui", "sans-serif"],
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -30,6 +35,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html lang={locale} data-theme={theme}>
       <body className={`${archivo.variable} font-sans antialiased`}>
+        <Suspense>
+          <NavProgress />
+        </Suspense>
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>
     </html>

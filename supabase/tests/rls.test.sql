@@ -153,3 +153,85 @@ begin
   assert not (select from_home from public.trips where id = v_id), 'from_home can be turned off';
   raise notice 'from_home checks passed';
 end $$;
+
+-- photos: keys stay in the owner's folder, stops and covers stay within the trip, usage counts bytes
+do $$
+declare
+  ana uuid := '11111111-1111-1111-1111-111111111111';
+  bo uuid := '22222222-2222-2222-2222-222222222222';
+  t1 uuid; t2 uuid; tb uuid; s1 uuid := gen_random_uuid(); s2 uuid := gen_random_uuid(); p uuid := gen_random_uuid();
+  n int;
+begin
+  set local role authenticated;
+  perform set_config('request.jwt.claim.sub', bo::text, true);
+  tb := public.save_trip('{"title":"Bo"}', '[]');
+  insert into public.photos (trip_id, storage_key, bytes) values (tb, 'u/' || bo || '/' || tb || '/b.jpg', 100);
+
+  perform set_config('request.jwt.claim.sub', ana::text, true);
+  t1 := public.save_trip('{"title":"Uno"}', jsonb_build_array(jsonb_build_object('id', s1, 'place_name', 'Lima', 'lat', -12, 'lng', -77)));
+  t2 := public.save_trip('{"title":"Dos"}', jsonb_build_array(jsonb_build_object('id', s2, 'place_name', 'Cusco', 'lat', -13, 'lng', -72)));
+
+  insert into public.photos (id, trip_id, stop_id, storage_key, thumb_key, bytes)
+    values (p, t1, s1, 'u/' || ana || '/' || t1 || '/p.jpg', 'u/' || ana || '/' || t1 || '/p-t.jpg', 1000);
+  assert public.photo_bytes_used() = 1000, 'usage counts only my photos';
+
+  begin
+    insert into public.photos (trip_id, storage_key) values (t1, 'u/' || bo || '/' || tb || '/b.jpg');
+    assert false, 'cannot point a photo at someone else''s file';
+  exception when check_violation then null;
+  end;
+  begin
+    insert into public.photos (trip_id, storage_key) values (t1, 'u/' || ana || '/' || t2 || '/x.jpg');
+    assert false, 'key must be in this trip''s folder';
+  exception when check_violation then null;
+  end;
+  begin
+    update public.photos set stop_id = s2 where id = p;
+    assert false, 'a photo cannot go on another trip''s stop';
+  exception when foreign_key_violation then null;
+  end;
+  begin
+    update public.trips set cover_photo_id = p where id = t2;
+    assert false, 'the cover must be one of the trip''s photos';
+  exception when foreign_key_violation then null;
+  end;
+  update public.trips set cover_photo_id = p where id = t1;
+
+  -- removing the stop keeps the photo, with no stop
+  perform public.save_trip(jsonb_build_object('id', t1, 'title', 'Uno'), '[]');
+  assert (select stop_id from public.photos where id = p) is null, 'photo stays when its stop goes';
+  assert (select trip_id from public.photos where id = p) = t1, 'photo keeps its trip';
+
+  -- bo can't read or touch ana's private photo
+  perform set_config('request.jwt.claim.sub', bo::text, true);
+  assert (select count(*) from public.photos where id = p) = 0, 'bo cannot see ana''s private photo';
+  delete from public.photos where id = p;
+  get diagnostics n = row_count;
+  assert n = 0, 'bo cannot delete ana''s photo';
+
+  -- deleting the trip takes its photos (and clears the cover first)
+  perform set_config('request.jwt.claim.sub', ana::text, true);
+  delete from public.trips where id = t1;
+  assert (select count(*) from public.photos where id = p) = 0, 'photos go with their trip';
+  raise notice 'photo checks passed';
+end $$;
+
+-- the same photo can't be added to a trip twice (older photos without a fingerprint are fine)
+do $$
+declare
+  ana uuid := '11111111-1111-1111-1111-111111111111';
+  t uuid;
+  h text := repeat('ab', 32);
+begin
+  set local role authenticated;
+  perform set_config('request.jwt.claim.sub', ana::text, true);
+  t := public.save_trip('{"title":"Fotos"}', '[]');
+  insert into public.photos (trip_id, storage_key, source_hash) values (t, 'u/' || ana || '/' || t || '/1.jpg', h);
+  insert into public.photos (trip_id, storage_key) values (t, 'u/' || ana || '/' || t || '/2.jpg'), (t, 'u/' || ana || '/' || t || '/3.jpg');
+  begin
+    insert into public.photos (trip_id, storage_key, source_hash) values (t, 'u/' || ana || '/' || t || '/4.jpg', h);
+    assert false, 'same photo twice in a trip must fail';
+  exception when unique_violation then null;
+  end;
+  raise notice 'photo fingerprint checks passed';
+end $$;

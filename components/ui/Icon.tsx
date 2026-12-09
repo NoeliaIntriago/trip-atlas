@@ -67,6 +67,7 @@ const PATHS = {
   ),
   send: <path d="M4 12l16-8-6 16-2.5-6.5z" />,
   refresh: <path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" />,
+  upload: <path d="M12 16V4M7 9l5-5 5 5M4 20h16" />,
   skip: <path d="M5 6l8 6-8 6zM15 6v12" />,
   map: <path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14" />,
   sun: (

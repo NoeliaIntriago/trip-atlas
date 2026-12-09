@@ -5,13 +5,15 @@ import { useLocale, useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
 import { deleteTrip, saveTrip, type SaveState } from "@/app/trips/actions";
 import { AtlasMap } from "@/components/AtlasMap";
+import { PhotoUploader } from "@/components/PhotoUploader";
 import { PlaceSearch } from "@/components/PlaceSearch";
 import { DateField } from "@/components/ui/DateField";
 import { Icon } from "@/components/ui/Icon";
 import { Spinner } from "@/components/ui/Spinner";
 import { SubmitButton } from "@/components/ui/SubmitButton";
-import { departures, distance, tripKm } from "@/lib/geo";
+import { departures, distance, formatDay, tripKm } from "@/lib/geo";
 import type { Home, Place, Trip, Units } from "@/lib/types";
+import { dateProblems, stopsSpan } from "@/lib/validation";
 
 type DraftStop = {
   key: string;
@@ -36,15 +38,18 @@ export function TripForm({
   title,
   units,
   home,
+  photoCount = 0,
 }: {
   trip?: Trip;
   title: string;
   units: Units;
   home: Home | null;
+  photoCount?: number;
 }) {
   const t = useTranslations("editor");
   const te = useTranslations("errors");
   const tc = useTranslations("common");
+  const tp = useTranslations("photos");
   const locale = useLocale();
   const [state, action, pending] = useActionState<SaveState, FormData>(saveTrip, {});
   const [name, setName] = useState(trip?.title ?? "");
@@ -71,6 +76,8 @@ export function TripForm({
     })),
   );
   const [confirmDelete, setConfirmDelete] = useState(false);
+  // Photos uploading in the box: saving would leave the page and cut them off.
+  const [uploading, setUploading] = useState(false);
   const fe = state.fieldErrors ?? {};
   const err = (key?: string) => (key ? te(key as Parameters<typeof te>[0]) : "");
 
@@ -137,12 +144,50 @@ export function TripForm({
       })),
     },
   ];
+  // The greyed suggestion for a stop's Salida, never before its Llegada.
+  const suggestDeparture = (i: number) => {
+    const d = shownDepartures[i] || "";
+    const a = stops[i].arrived_on;
+    return a && d && d < a ? a : d;
+  };
+
+  // Contradicting dates, checked as you type (and again on save).
+  const problems = dateProblems({ start_date: start, end_date: end, stops });
+  const live = problems.errors;
   const stopError = (i: number) =>
-    fe[`stops.${i}.departed_on`] ?? fe[`stops.${i}.arrived_on`] ?? fe[`stops.${i}.place_name`];
+    live[`stops.${i}.arrived_on`] ??
+    live[`stops.${i}.departed_on`] ??
+    fe[`stops.${i}.departed_on`] ??
+    fe[`stops.${i}.arrived_on`] ??
+    fe[`stops.${i}.place_name`];
+  const stopWarning = (i: number) => problems.warnings[`stops.${i}.arrived_on`];
+  const outside = Object.values(live).includes("stopOutsideTrip");
+  const fit = outside ? stopsSpan(stops) : null;
+  const endError = live.end_date ?? fe.end_date;
+
+  // Moving Ida past Vuelta moves Vuelta too, keeping the trip's length.
+  const changeStart = (iso: string) => {
+    if (iso && end && end < iso) {
+      const days = start && end >= start ? Math.round((Date.parse(end) - Date.parse(start)) / 86400000) : 0;
+      setEnd(new Date(Date.parse(iso) + days * 86400000).toISOString().slice(0, 10));
+    }
+    setStart(iso);
+  };
 
   return (
     <form
       action={action}
+      onSubmit={(e) => {
+        // Don't send dates that contradict each other; their messages are already showing.
+        if (uploading) {
+          e.preventDefault();
+          return;
+        }
+        if (Object.keys(live).length) {
+          e.preventDefault();
+          document.querySelector("[data-date-error]")?.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }}
       onKeyDown={(e) => {
         // Enter in a one-line box would save the whole trip mid-edit (the browser's default).
         // Save only with the button. Text areas keep Enter for new lines; place search uses
@@ -159,9 +204,14 @@ export function TripForm({
             <Icon name="x" />
             {tc("cancel")}
           </Link>
-          <button type="submit" className="btn btn-primary" disabled={pending} aria-busy={pending || undefined}>
-            {pending ? <Spinner /> : <Icon name="save" />}
-            {pending ? t("saving") : t("save")}
+          <button
+            type="submit"
+            className="btn btn-primary"
+            disabled={pending || uploading}
+            aria-busy={pending || uploading || undefined}
+          >
+            {pending || uploading ? <Spinner /> : <Icon name="save" />}
+            {pending ? t("saving") : uploading ? t("waitPhotos") : t("save")}
           </button>
         </div>
       </div>
@@ -189,7 +239,7 @@ export function TripForm({
               <DateField
                 id="start"
                 value={start}
-                onChange={setStart}
+                onChange={changeStart}
                 span={span}
                 onPicked={(iso) => {
                   if (!end || end < iso) setEndOpen(true);
@@ -208,9 +258,34 @@ export function TripForm({
                 open={endOpen}
                 onOpenChange={setEndOpen}
               />
-              {fe.end_date && <span className="text-[13px] font-normal text-danger">{err(fe.end_date)}</span>}
+              {endError && (
+                <span data-date-error className="text-[13px] font-normal text-danger">
+                  {err(endError)}
+                </span>
+              )}
             </label>
           </div>
+          {fit && (
+            <div
+              role="status"
+              className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[10px] bg-danger-tint px-4 py-3 text-[15px]"
+            >
+              <span className="text-danger">{t("datesOutside")}</span>
+              <button
+                type="button"
+                className="btn btn-sm btn-white"
+                onClick={() => {
+                  setStart(fit.from);
+                  setEnd(fit.to);
+                }}
+              >
+                <Icon name="calendar" />
+                {fit.from === fit.to
+                  ? t("fitTripDay", { day: formatDay(fit.from, locale) })
+                  : t("fitTripDates", { from: formatDay(fit.from, locale), to: formatDay(fit.to, locale) })}
+              </button>
+            </div>
+          )}
           <label className="field">
             {t("description")}
             <textarea
@@ -285,7 +360,7 @@ export function TripForm({
                           align="end"
                           label={t("departedFrom", { place: s.place_name })}
                           min={s.arrived_on || undefined}
-                          value={s.departed_on || shownDepartures[i] || ""}
+                          value={s.departed_on || suggestDeparture(i)}
                           onChange={(v) => update(s.key, { departed_on: v })}
                           className={s.departed_on ? "" : "text-soft!"}
                         />
@@ -301,7 +376,18 @@ export function TripForm({
                         />
                       </label>
                     </div>
-                    {stopError(i) && <p className="text-[13px] text-danger">{err(stopError(i))}</p>}
+                    {stopError(i) ? (
+                      <p
+                        data-date-error={
+                          (live[`stops.${i}.arrived_on`] ?? live[`stops.${i}.departed_on`]) ? "" : undefined
+                        }
+                        className="text-[13px] text-danger"
+                      >
+                        {err(stopError(i))}
+                      </p>
+                    ) : (
+                      stopWarning(i) && <p className="text-[13px] text-soft">{err(stopWarning(i))}</p>
+                    )}
                   </li>
                 ))}
               </ol>
@@ -346,6 +432,21 @@ export function TripForm({
             {t("summary", { count: stops.length })}
             {dist > 0 ? ` · ${t("summaryDist", { n: dist.toLocaleString(locale), units })}` : ""}
           </p>
+          {trip ? (
+            <div className="mt-2">
+              <PhotoUploader variant="box" tripId={trip.id} photoCount={photoCount} onBusyChange={setUploading} />
+            </div>
+          ) : (
+            <div className="mt-2 flex flex-col items-start gap-2.5 rounded-[10px] border-2 border-dashed border-line p-5">
+              <div className="flex items-center gap-2.5">
+                <span className="text-accent">
+                  <Icon name="camera" size={24} />
+                </span>
+                <strong>{tp("editorTitle")}</strong>
+              </div>
+              <span className="text-sm text-soft">{tp("editorNew")}</span>
+            </div>
+          )}
           {trip && (
             <div className="mt-4">
               {confirmDelete ? (

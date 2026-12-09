@@ -48,7 +48,7 @@ export default async function TripPage({ params, searchParams }: Params) {
   const { id } = await params;
   const { error } = await searchParams;
   const { trip, profile, email, home } = await loadTrip(id);
-  const [t, locale] = await Promise.all([getTranslations("trip"), getLocale()]);
+  const [t, tp, locale] = await Promise.all([getTranslations("trip"), getTranslations("photos"), getLocale()]);
 
   const days = tripDays(trip);
   const dist = distance(tripKm(trip, home), profile.units);
@@ -92,10 +92,16 @@ export default async function TripPage({ params, searchParams }: Params) {
                 {trip.title}
               </h1>
             </div>
-            <Link href={`/trips/${trip.id}/edit`} className="btn btn-primary">
-              <Icon name="edit" />
-              {t("edit")}
-            </Link>
+            <div className="flex flex-wrap gap-2.5">
+              <Link href={`/trips/${trip.id}/photos`} className="btn btn-white">
+                <Icon name="camera" />
+                {tp("add")}
+              </Link>
+              <Link href={`/trips/${trip.id}/edit`} className="btn btn-primary">
+                <Icon name="edit" />
+                {t("edit")}
+              </Link>
+            </div>
           </div>
         </div>
       </section>

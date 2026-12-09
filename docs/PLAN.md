@@ -7,14 +7,14 @@ Each phase ends with a commit that passes CI. Where a phase changes the database
 
 ## Status
 
-| Phase | What                                              | State                         |
-| ----- | ------------------------------------------------- | ----------------------------- |
-| 1     | Sign-in, trips with stops, map, timeline, ES/EN   | Done                          |
-| 2     | New look (B · Muro de postales) and profile setup | Built, waiting for review     |
-| 3     | Photos (Cloudflare R2)                            | Waits for Supabase + R2 setup |
-| 4     | Stops suggested from photos                       | After 3                       |
-| 5     | Sharing, favourites, want-to-go, collages         | After 4                       |
-| 6     | Launch                                            | Last                          |
+| Phase | What                                              | State                     |
+| ----- | ------------------------------------------------- | ------------------------- |
+| 1     | Sign-in, trips with stops, map, timeline, ES/EN   | Done                      |
+| 2     | New look (B · Muro de postales) and profile setup | Built, waiting for review |
+| 3     | Photos (Cloudflare R2)                            | In progress: uploads done |
+| 4     | Stops suggested from photos                       | After 3                   |
+| 5     | Sharing, favourites, want-to-go, collages         | After 4                   |
+| 6     | Launch                                            | Last                      |
 
 ## 1. Foundations (done)
 
@@ -58,6 +58,14 @@ Bring the canvas design into the app before adding features, so every later scre
 ## 3. Photos
 
 **Starts when** the Supabase project and R2 bucket are ready. The R2 keys go in `.env.local`, never in chat.
+
+**Status**
+
+- Done: uploads ("Agregar fotos" page, from the trip page and the editor's "Fotos del viaje" box). Photos are resized to 2048 px plus a 480 px thumbnail, HEIC is converted, the date and GPS are read, and each photo is put on its stop. Deleting a trip deletes its files. Limit: 2 GB per person.
+- The same photo (by a fingerprint of the file) is skipped if the trip already has it. Saving the trip waits while the editor box is uploading.
+- Next: showing photos on the trip page and in the editor, deleting them, and the viewer; then moving a photo to another stop and choosing the cover.
+- Photo locations are stored rounded to about 100 m. Public pages (phase 5) should still not show photo locations, since photos taken at home would reveal it.
+- Known gap: the per-person limit is checked by the server, but a signed-in person calling the database directly could get around it. Closing that needs the Supabase secret key on the server; fine while sign-up is invite-only.
 
 - Upload from the trip editor ("Fotos del viaje" box, "Elegir fotos") to the upload screen with per-photo progress.
 - Photos are resized in the browser and uploaded straight to R2 with signed URLs. Originals stay on the device.

@@ -15,7 +15,7 @@ Every trip you've taken on one map: the route you followed, the places you stopp
 | Map              | MapLibre GL JS with [OpenFreeMap](https://openfreemap.org) tiles (free, no key)   |
 | Place search     | [Photon](https://photon.komoot.io) (OpenStreetMap), called through `/api/geocode` |
 | Database + login | Supabase: Postgres + PostGIS, Auth (Google or email link), row-level security     |
-| Photos (phase 2) | Cloudflare R2                                                                     |
+| Photos (phase 3) | Cloudflare R2                                                                     |
 | Hosting          | Vercel                                                                            |
 
 ## Project layout
@@ -49,7 +49,7 @@ tests/                unit tests (vitest)
 ### 2. Run it
 
 ```sh
-cp .env.example .env.local   # fill in your project URL and publishable key
+cp .env.example .env.local   # fill in your Supabase URL and publishable key, and the R2 keys
 npm install
 npm run dev                  # http://localhost:3000
 ```

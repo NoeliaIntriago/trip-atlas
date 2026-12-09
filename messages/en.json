@@ -207,7 +207,11 @@
     "deleteFailed": "Couldn't delete the trip. Try again.",
     "fromHome": "Left from home and came back",
     "fromHomeHint": "The way there and back from {home} counts in the distance.",
-    "noHome": "Add your city in <link>Settings</link> to count the way there and back."
+    "noHome": "Add your city in <link>Settings</link> to count the way there and back.",
+    "datesOutside": "Some stops fall outside the trip's dates.",
+    "fitTripDates": "Change the trip to {from} – {to}",
+    "fitTripDay": "Change the trip to {day}",
+    "waitPhotos": "Uploading photos…"
   },
   "search": {
     "label": "Add a place",
@@ -227,11 +231,56 @@
     "badForm": "Something went wrong reading the form. Reload and try again.",
     "notFound": "This trip no longer exists.",
     "sessionEnded": "Your session ended. Sign in again.",
-    "saveFailed": "Couldn't save the trip. Try again."
+    "saveFailed": "Couldn't save the trip. Try again.",
+    "stopOutsideTrip": "This date is outside the trip's dates",
+    "stopBeforePrevious": "You arrive here before the previous stop. Are they in order?"
   },
   "notFound": {
     "title": "Nothing pinned here",
     "body": "This page or trip doesn't exist, or it isn't yours.",
     "back": "Back to my atlas"
+  },
+  "photos": {
+    "title": "Add photos",
+    "add": "Add photos",
+    "drop": "Drop your photos here",
+    "dropHint": "or click to choose them. JPEG, PNG, HEIC or WebP, up to 30 MB each.",
+    "explain": "Photos are made smaller on your device before uploading, so big files go up fast. The originals stay on your phone or computer. Each photo goes to the stop nearest to where it was taken; without a location, to the stop you were at that day. Those that don't fit go to “No stop”.",
+    "used": "You're using {used} of {quota} for photos.",
+    "uploading": "{count, plural, one {Uploading # photo} other {Uploading # photos}}",
+    "uploaded": "{count, plural, =0 {No photos uploaded} one {# photo uploaded} other {# photos uploaded}}",
+    "ready": "{done} of {total} ready",
+    "progress": "{sent} of {total} MB",
+    "status": {
+      "waiting": "Waiting",
+      "preparing": "Preparing…",
+      "uploading": "Uploading…",
+      "saving": "Saving…",
+      "done": "Done",
+      "canceled": "Canceled",
+      "skipped": "Already in this trip"
+    },
+    "errors": {
+      "notPhoto": "Not a photo",
+      "tooLarge": "Larger than 30 MB",
+      "unreadable": "Couldn't open this photo",
+      "offline": "No connection",
+      "quota": "You've reached your storage limit",
+      "too-big": "File too large",
+      "auth": "Your session expired. Sign in again.",
+      "trip": "Trip not found",
+      "server": "Couldn't upload. Try again."
+    },
+    "cancelRest": "Cancel the rest",
+    "retry": "Retry the failed ones",
+    "done": "Done",
+    "leaveConfirm": "Photos are still uploading.",
+    "editorTitle": "Trip photos",
+    "count": "{count, plural, =0 {No photos} one {# photo} other {# photos}}",
+    "editorHint": "Choose them or drag them here; each photo lands on its stop. They upload without leaving the editor.",
+    "editorNew": "Save the trip first; then you can add its photos.",
+    "choose": "Choose photos",
+    "keepWaiting": "Keep waiting",
+    "leaveAnyway": "Leave and cancel the rest"
   }
 }
