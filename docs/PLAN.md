@@ -114,7 +114,7 @@ Bring the canvas design into the app before adding features, so every later scre
 - Dates typed as dd/mm/aaaa whatever the device language, with a calendar of our own (react-day-picker): Spanish months, weeks from Monday, the trip's days highlighted, and Vuelta's calendar opening right after Ida is picked.
 - **Mi casa**: your city in Ajustes (stored to about 1 km, readable only by you). Trips have "Salí de casa y volví", on by default, so a one-place trip counts the way there and back. Migration `20261209000000_home.sql`.
 
-## Excursions (built 2026-12-08, uncommitted, in testing)
+## Excursions (built 2026-12-08, in testing)
 
 Drawn in the canvas row "Excursiones desde una base". An excursion leaves a base stop and comes back to it, for a day or several nights; its places are stops that point to it.
 
