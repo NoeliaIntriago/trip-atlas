@@ -18,6 +18,16 @@ export const stopSchema = z.object({
   arrived_on: day.nullish(),
   departed_on: day.nullish(),
   notes: z.string().trim().max(2000).nullish(),
+  /** The excursion this stop is a place of; empty for bases and other stops. */
+  excursion_id: z.union([z.literal(""), z.uuid()]).nullish(),
+});
+
+export const excursionSchema = z.object({
+  id: z.uuid(),
+  base_stop_id: z.uuid(),
+  left_on: day.nullish(),
+  back_on: day.nullish(),
+  name: z.string().trim().max(120).nullish(),
 });
 
 export const tripSchema = z
@@ -33,9 +43,18 @@ export const tripSchema = z
     is_public: z.boolean().optional().default(false),
     from_home: z.boolean().optional().default(true),
     stops: z.array(stopSchema).min(1, "stopRequired").max(100),
+    excursions: z.array(excursionSchema).max(50).optional().default([]),
+    /** Stops removed by merging into another ({ removed id: kept id }); their photos follow. */
+    merge: z.record(z.uuid(), z.uuid()).optional().default({}),
   })
   .superRefine((t, ctx) => {
-    for (const [path, message] of Object.entries(dateProblems(t).errors)) {
+    // Each excursion leaves from a stop of this trip that isn't itself an excursion place.
+    t.excursions.forEach((e, i) => {
+      const base = t.stops.find((s) => s.id === e.base_stop_id);
+      if (!base || base.excursion_id) ctx.addIssue({ code: "custom", message: "invalid", path: ["excursions", i] });
+    });
+    const problems = { ...dateProblems(t).errors, ...excursionProblems(t).errors };
+    for (const [path, message] of Object.entries(problems)) {
       ctx.addIssue({ code: "custom", message, path: path.split(".").map((p) => (/^\d+$/.test(p) ? +p : p)) });
     }
   });
@@ -67,6 +86,49 @@ export function dateProblems(t: DatedTrip) {
     if (arrived && outside(arrived)) errors[`stops.${i}.arrived_on`] = "stopOutsideTrip";
     else if (arrived && previous && arrived < previous) warnings[`stops.${i}.arrived_on`] = "stopBeforePrevious";
     if (arrived) previous = arrived;
+  });
+  return { errors, warnings };
+}
+
+type DatedExcursions = {
+  end_date?: string | null;
+  stops: { id?: string; arrived_on?: string | null; departed_on?: string | null; excursion_id?: string | null }[];
+  excursions: { id: string; base_stop_id: string; left_on?: string | null; back_on?: string | null }[];
+};
+
+/**
+ * Excursion dates, keyed like dateProblems ("excursions.1.back_on"). Coming back before
+ * leaving, or two excursions from one base on the same days, blocks saving; days outside
+ * the base's stay are only a warning.
+ */
+export function excursionProblems(t: DatedExcursions) {
+  const errors: Record<string, string> = {};
+  const warnings: Record<string, string> = {};
+  const main = t.stops.filter((s) => !s.excursion_id);
+  t.excursions.forEach((e, i) => {
+    const left = e.left_on || "";
+    const back = e.back_on || left;
+    if (!left) return;
+    if (back < left) {
+      errors[`excursions.${i}.back_on`] = "backBeforeLeft";
+      return;
+    }
+    const at = main.findIndex((s) => s.id === e.base_stop_id);
+    if (at >= 0) {
+      const base = main[at];
+      const from = base.arrived_on || "";
+      const to = base.departed_on || main[at + 1]?.arrived_on || t.end_date || "";
+      if ((from && left < from) || (to && back > to)) warnings[`excursions.${i}.left_on`] = "excursionOutsideBase";
+    }
+    const clash = t.excursions.some(
+      (o, j) =>
+        j < i &&
+        o.base_stop_id === e.base_stop_id &&
+        !!o.left_on &&
+        o.left_on <= back &&
+        (o.back_on || o.left_on) >= left,
+    );
+    if (clash) errors[`excursions.${i}.left_on`] = "excursionsOverlap";
   });
   return { errors, warnings };
 }

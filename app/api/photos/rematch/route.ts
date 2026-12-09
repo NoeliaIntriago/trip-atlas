@@ -22,7 +22,9 @@ export async function POST(request: Request) {
   const [trip, photos] = await Promise.all([
     supabase
       .from("trips")
-      .select("id,end_date,stops(id,position,lat,lng,arrived_on,departed_on)")
+      .select(
+        "id,end_date,stops(id,position,lat,lng,arrived_on,departed_on,excursion_id),excursions(id,left_on,back_on)",
+      )
       .eq("id", tripId)
       .eq("user_id", userId)
       .maybeSingle(),
@@ -42,7 +44,7 @@ export async function POST(request: Request) {
     lng: p.lng as number | null,
   }));
   const ids = photoIds.filter((id) => placed.some((p) => p.id === id));
-  const result = rematchStops(ids, placed, trip.data.stops, trip.data.end_date);
+  const result = rematchStops(ids, placed, trip.data.stops, trip.data.end_date, trip.data.excursions);
   const changed = placed.filter((p) => result.has(p.id) && result.get(p.id) !== p.stopId);
   const updates = await Promise.all(
     changed.map((p) =>

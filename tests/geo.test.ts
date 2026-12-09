@@ -34,6 +34,7 @@ function trip(p: Partial<Trip>): Trip {
     is_public: false,
     from_home: true,
     stops: [],
+    excursions: [],
     ...p,
   };
 }
@@ -50,6 +51,7 @@ function stop(i: number, pt: { lat: number; lng: number }, country = "Peru") {
     arrived_on: null,
     departed_on: null,
     notes: null,
+    excursion_id: null as string | null,
   };
 }
 

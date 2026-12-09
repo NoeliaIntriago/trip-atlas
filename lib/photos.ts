@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { departures, haversineKm } from "@/lib/geo";
+import { stayEnds } from "@/lib/excursions";
+import { haversineKm } from "@/lib/geo";
 
 /** Long edge of the display image and the thumbnail, in pixels. */
 export const DISPLAY_EDGE = 2048;
@@ -66,7 +67,9 @@ type StopLike = {
   lng: number;
   arrived_on: string | null;
   departed_on: string | null;
+  excursion_id?: string | null;
 };
+type ExcursionLike = { id: string; left_on: string | null; back_on: string | null };
 
 /** Another photo of the trip that already has a stop, to place a photo between its neighbours. */
 export type Neighbour = { takenAt: string; stopId: string };
@@ -83,10 +86,14 @@ export function matchStop(
   stops: StopLike[],
   endDate: string | null,
   neighbours: Neighbour[] = [],
+  excursions: ExcursionLike[] = [],
 ): string | null {
   const ordered = [...stops].sort((a, b) => a.position - b.position);
   const pos = new Map(ordered.map((s, i) => [s.id, i]));
-  const { candidates, byGps } = stopCandidates(photo, ordered, endDate);
+  const { candidates: all, byGps } = stopCandidates(photo, ordered, endDate, excursions);
+  // On an excursion day you were out on it, not at the base: its places come first.
+  const out = byGps ? [] : all.filter((id) => ordered.find((s) => s.id === id)?.excursion_id);
+  const candidates = out.length ? out : all;
   if (candidates.length <= 1) return candidates[0] ?? null;
 
   if (photo.takenAt) {
@@ -117,6 +124,7 @@ export function stopCandidates(
   photo: { lat: number | null; lng: number | null; takenAt: string | null },
   stops: StopLike[],
   endDate: string | null,
+  excursions: ExcursionLike[] = [],
 ) {
   const ordered = [...stops].sort((a, b) => a.position - b.position);
   let candidates: string[] = [];
@@ -133,7 +141,7 @@ export function stopCandidates(
   }
   if (!byGps && photo.takenAt) {
     const day = photo.takenAt.slice(0, 10);
-    const leave = departures(ordered, endDate);
+    const leave = stayEnds(ordered, endDate, excursions);
     candidates = ordered
       .filter((s, i) => s.arrived_on && s.arrived_on <= day && day <= (leave[i] ?? s.arrived_on))
       .map((s) => s.id);
@@ -154,7 +162,13 @@ export type PlacedPhoto = {
  * so each was matched without knowing the others). Photos with one possible stop are placed
  * first; the rest go between their neighbours in time, earliest first.
  */
-export function rematchStops(batch: string[], photos: PlacedPhoto[], stops: StopLike[], endDate: string | null) {
+export function rematchStops(
+  batch: string[],
+  photos: PlacedPhoto[],
+  stops: StopLike[],
+  endDate: string | null,
+  excursions: ExcursionLike[] = [],
+) {
   const inBatch = new Set(batch);
   const neighbours: Neighbour[] = photos
     .filter((p) => !inBatch.has(p.id) && p.stopId && p.takenAt)
@@ -162,7 +176,7 @@ export function rematchStops(batch: string[], photos: PlacedPhoto[], stops: Stop
   const result = new Map<string, string | null>();
   const unsure: PlacedPhoto[] = [];
   for (const p of photos.filter((p) => inBatch.has(p.id))) {
-    const { candidates } = stopCandidates(p, stops, endDate);
+    const { candidates } = stopCandidates(p, stops, endDate, excursions);
     if (candidates.length > 1) unsure.push(p);
     else {
       result.set(p.id, candidates[0] ?? null);
@@ -171,7 +185,7 @@ export function rematchStops(batch: string[], photos: PlacedPhoto[], stops: Stop
   }
   unsure.sort((a, b) => (a.takenAt ?? "9999").localeCompare(b.takenAt ?? "9999"));
   for (const p of unsure) {
-    const id = matchStop(p, stops, endDate, neighbours);
+    const id = matchStop(p, stops, endDate, neighbours, excursions);
     result.set(p.id, id);
     if (id && p.takenAt) neighbours.push({ takenAt: p.takenAt, stopId: id });
   }

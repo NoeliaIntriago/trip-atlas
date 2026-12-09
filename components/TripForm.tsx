@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { useActionState, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { deleteTrip, saveTrip, type SaveState } from "@/app/trips/actions";
 import { AtlasMap } from "@/components/AtlasMap";
 import { PhotoPicker } from "@/components/PhotoPicker";
@@ -12,9 +12,10 @@ import { DateField } from "@/components/ui/DateField";
 import { Icon } from "@/components/ui/Icon";
 import { Spinner } from "@/components/ui/Spinner";
 import { SubmitButton } from "@/components/ui/SubmitButton";
-import { departures, distance, formatDay, tripKm } from "@/lib/geo";
+import { findReturn, nightsAway, saveOrder } from "@/lib/excursions";
+import { departures, distance, formatDay, haversineKm, tripKm } from "@/lib/geo";
 import type { Home, Place, Trip, Units } from "@/lib/types";
-import { dateProblems, stopsSpan } from "@/lib/validation";
+import { dateProblems, excursionProblems, stopsSpan } from "@/lib/validation";
 
 type DraftStop = {
   key: string;
@@ -29,7 +30,13 @@ type DraftStop = {
   /** Only what was typed in. Empty means "use the next arrival" (or the return date). */
   departed_on: string;
   notes: string;
+  /** The excursion this stop is a place of; "" for bases and other stops. */
+  excursion_id: string;
+  /** Moved into its excursion from the route: removing it puts it back there. */
+  fromRoute?: boolean;
 };
+
+type DraftExcursion = { id: string; base_stop_id: string; left_on: string; back_on: string; name: string };
 
 let seq = 0;
 const newKey = () => `s${Date.now().toString(36)}${seq++}`;
@@ -74,8 +81,32 @@ export function TripForm({
       arrived_on: s.arrived_on ?? "",
       departed_on: s.departed_on ?? "",
       notes: s.notes ?? "",
+      excursion_id: s.excursion_id ?? "",
     })),
   );
+  const [excursions, setExcursions] = useState<DraftExcursion[]>(
+    (trip?.excursions ?? []).map((e) => ({
+      id: e.id,
+      base_stop_id: e.base_stop_id,
+      left_on: e.left_on ?? "",
+      back_on: e.back_on ?? "",
+      name: e.name ?? "",
+    })),
+  );
+  // Second visits merged into their base ({ removed: kept }), so their photos follow on save.
+  const [merge, setMerge] = useState<Record<string, string>>({});
+  // "No, fueron dos visitas" is remembered for this trip, on this device.
+  const noKey = `trip-atlas:two-visits:${trip?.id ?? "new"}`;
+  const [twoVisits, setTwoVisits] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    try {
+      setTwoVisits(new Set(JSON.parse(localStorage.getItem(noKey) ?? "[]")));
+    } catch {
+      /* nothing remembered */
+    }
+  }, [noKey]);
+  // The excursion whose name box or "Mover a otra base" is open.
+  const [naming, setNaming] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
   // Photos chosen in the box: they upload after the trip saves.
   const [photos, setPhotos] = useState<File[]>([]);
@@ -83,40 +114,186 @@ export function TripForm({
   const fe = state.fieldErrors ?? {};
   const err = (key?: string) => (key ? te(key as Parameters<typeof te>[0]) : "");
 
-  const addPlace = (p: Place) =>
+  const draft = (p: Place, patch: Partial<DraftStop> = {}): DraftStop => ({
+    key: newKey(),
+    // Made here so an excursion can point to a base saved in the same go.
+    id: crypto.randomUUID(),
+    place_name: p.name,
+    region: p.region,
+    country: p.country,
+    country_code: p.country_code,
+    lat: p.lat,
+    lng: p.lng,
+    arrived_on: "",
+    departed_on: "",
+    notes: "",
+    excursion_id: "",
+    ...patch,
+  });
+  const addPlace = (p: Place) => setStops((list) => [...list, draft(p)]);
+  const addToExcursion = (e: DraftExcursion, p: Place) =>
+    // On a day trip each place gets that day.
     setStops((list) => [
       ...list,
-      {
-        key: newKey(),
-        id: "",
-        place_name: p.name,
-        region: p.region,
-        country: p.country,
-        country_code: p.country_code,
-        lat: p.lat,
-        lng: p.lng,
-        arrived_on: "",
-        departed_on: "",
-        notes: "",
-      },
+      draft(p, {
+        excursion_id: e.id,
+        arrived_on: dated(e).left_on && dated(e).back_on === dated(e).left_on ? dated(e).left_on : "",
+      }),
     ]);
   const update = (key: string, patch: Partial<DraftStop>) =>
     setStops((list) => list.map((s) => (s.key === key ? { ...s, ...patch } : s)));
-  const move = (i: number, d: -1 | 1) =>
+  const changeExcursion = (id: string, patch: Partial<DraftExcursion>) =>
+    setExcursions((list) => list.map((e) => (e.id === id ? { ...e, ...patch } : e)));
+  // Up and down move a stop among its own: the main route, or its excursion's places.
+  const move = (key: string, d: -1 | 1) =>
     setStops((list) => {
-      const j = i + d;
-      if (j < 0 || j >= list.length) return list;
+      const i = list.findIndex((s) => s.key === key);
+      const group = list.map((s, k) => [s, k] as const).filter(([s]) => s.excursion_id === list[i].excursion_id);
+      const at = group.findIndex(([s]) => s.key === key);
+      const other = group[at + d];
+      if (!other) return list;
       const next = [...list];
-      [next[i], next[j]] = [next[j], next[i]];
+      [next[i], next[other[1]]] = [next[other[1]], next[i]];
       return next;
     });
-  const remove = (key: string) => setStops((list) => list.filter((s) => s.key !== key));
+  // Places of these excursions become normal stops right after their base.
+  const unwrap = (list: DraftStop[], ids: string[], baseKey: string) => {
+    const freed = list.filter((s) => ids.includes(s.excursion_id)).map((s) => ({ ...s, excursion_id: "" }));
+    const rest = list.filter((s) => !ids.includes(s.excursion_id));
+    const at = rest.findIndex((s) => s.key === baseKey);
+    return [...rest.slice(0, at + 1), ...freed, ...rest.slice(at + 1)];
+  };
+  // Removing a base keeps its excursions' places, as normal stops where it was.
+  const remove = (key: string) => {
+    const gone = stops.find((s) => s.key === key);
+    if (!gone) return;
+    const ids = excursions.filter((e) => e.base_stop_id === gone.id).map((e) => e.id);
+    setStops((list) => unwrap(list, ids, key).filter((s) => s.key !== key));
+    setExcursions((list) => list.filter((e) => !ids.includes(e.id)));
+  };
+  const newExcursion = (base: DraftStop) => {
+    const id = crypto.randomUUID();
+    setExcursions((list) => [...list, { id, base_stop_id: base.id, left_on: "", back_on: "", name: "" }]);
+    return id;
+  };
+  const toNormalStops = (e: DraftExcursion) => {
+    const base = stops.find((s) => s.id === e.base_stop_id);
+    if (base) setStops((list) => unwrap(list, [e.id], base.key));
+    setExcursions((list) => list.filter((x) => x.id !== e.id));
+  };
+  // Out of its excursion: a normal stop again, right after the base it left from.
+  const takeOut = (p: DraftStop) => {
+    // Moved in from the route: back to the spot it had there.
+    if (p.fromRoute) return update(p.key, { excursion_id: "", fromRoute: false });
+    const base = stops.find((s) => s.id === excursions.find((e) => e.id === p.excursion_id)?.base_stop_id);
+    setStops((list) => {
+      const rest = list.filter((s) => s.key !== p.key);
+      const at = base ? rest.findIndex((s) => s.key === base.key) + 1 : rest.length;
+      return [...rest.slice(0, at), { ...p, excursion_id: "" }, ...rest.slice(at)];
+    });
+  };
+  // Two excursions that were really one: the later one's places join the earlier one.
+  const joinExcursions = (keep: DraftExcursion, gone: DraftExcursion) => {
+    const a = dated(keep);
+    const b = dated(gone);
+    setStops((list) => list.map((s) => (s.excursion_id === gone.id ? { ...s, excursion_id: keep.id } : s)));
+    setExcursions((list) =>
+      list
+        .filter((x) => x.id !== gone.id)
+        .map((x) =>
+          x.id === keep.id && (keep.left_on || keep.back_on)
+            ? {
+                ...x,
+                left_on: [a.left_on, b.left_on].filter(Boolean).sort()[0] ?? "",
+                back_on: [a.back_on, b.back_on].filter(Boolean).sort().at(-1) ?? "",
+              }
+            : x,
+        ),
+    );
+  };
+  const deleteExcursion = (e: DraftExcursion) => {
+    setStops((list) => list.filter((s) => s.excursion_id !== e.id));
+    setExcursions((list) => list.filter((x) => x.id !== e.id));
+  };
 
-  // What each departure shows: the typed date, else the next arrival, else the return date.
-  const shownDepartures = departures(
-    stops.map((s) => ({ arrived_on: s.arrived_on || null, departed_on: s.departed_on || null })),
+  // Saved and shown in this order: each base, then its excursions with their places.
+  const ordered = saveOrder(stops, excursions);
+  const main = ordered.filter((s) => !s.excursion_id);
+  const placesOf = (id: string) => ordered.filter((s) => s.excursion_id === id);
+  // An excursion's days: the ones typed in, else the first and last day of its places.
+  const dated = (e: DraftExcursion): DraftExcursion => {
+    const days = placesOf(e.id)
+      .flatMap((p) => [p.arrived_on, p.departed_on])
+      .filter(Boolean)
+      .sort();
+    const left_on = e.left_on || days[0] || "";
+    return { ...e, left_on, back_on: e.back_on || (e.left_on ? "" : days.at(-1)) || left_on };
+  };
+  const excursionsOf = (base: DraftStop) =>
+    excursions
+      .filter((e) => e.base_stop_id === base.id)
+      .sort((a, b) => (dated(a).left_on || "9999").localeCompare(dated(b).left_on || "9999"));
+  const indexOf = (key: string) => ordered.findIndex((s) => s.key === key);
+
+  // What each departure shows: the typed date, else the next arrival, else the return date
+  // (inside an excursion: the next place's arrival, else the day back to the base).
+  const mainDepartures = departures(
+    main.map((s) => ({ arrived_on: s.arrived_on || null, departed_on: s.departed_on || null })),
     end || null,
   );
+  const shownDeparture = (s: DraftStop) => {
+    if (!s.excursion_id) return mainDepartures[main.indexOf(s)] || "";
+    const places = placesOf(s.excursion_id);
+    const e = excursions.find((x) => x.id === s.excursion_id);
+    return places[places.indexOf(s) + 1]?.arrived_on || e?.back_on || e?.left_on || "";
+  };
+
+  // "Volviste a Cuenca": offered when a stop repeats an earlier one with plain stops between.
+  const back = findReturn(main, twoVisits);
+  const offer = back && back.between.every((s) => !excursions.some((e) => e.base_stop_id === s.id)) ? back : null;
+  const makeExcursion = () => {
+    if (!offer) return;
+    const id = crypto.randomUUID();
+    const keys = new Set(offer.between.map((s) => s.key));
+    const last = offer.between[offer.between.length - 1];
+    setExcursions((list) => [
+      ...list,
+      {
+        id,
+        base_stop_id: offer.base.id,
+        left_on: offer.between[0].arrived_on || shownDeparture(offer.base),
+        back_on: offer.again.arrived_on || last.departed_on || "",
+        name: "",
+      },
+    ]);
+    setStops((list) =>
+      list
+        .filter((s) => s.key !== offer.again.key)
+        .map((s) =>
+          keys.has(s.key)
+            ? { ...s, excursion_id: id }
+            : s.key === offer.base.key
+              ? {
+                  // The base's stay now runs to when you left it the second time.
+                  ...s,
+                  departed_on: offer.again.departed_on || s.departed_on,
+                  notes: [s.notes, offer.again.notes].filter(Boolean).join("\n"),
+                }
+              : s,
+        ),
+    );
+    if (trip?.stops.some((s) => s.id === offer.again.id)) setMerge((m) => ({ ...m, [offer.again.id]: offer.base.id }));
+  };
+  const keepTwoVisits = () => {
+    if (!offer) return;
+    const next = new Set(twoVisits).add(`${offer.base.id}:${offer.again.id}`);
+    setTwoVisits(next);
+    try {
+      localStorage.setItem(noKey, JSON.stringify([...next]));
+    } catch {
+      /* private mode: asked again next time */
+    }
+  };
 
   // The trip's days, highlighted in every calendar (Ida alone is enough to start).
   const span = start ? { from: start, to: end && end >= start ? end : start } : undefined;
@@ -129,33 +306,45 @@ export function TripForm({
     end_date: end,
     is_public: isPublic,
     from_home: fromHome,
-    stops: stops.map(({ key: _key, ...s }) => s), // eslint-disable-line @typescript-eslint/no-unused-vars
+    stops: ordered.map(({ key: _key, fromRoute: _from, ...s }) => s), // eslint-disable-line @typescript-eslint/no-unused-vars
+    excursions: excursions.filter((e) => placesOf(e.id).length).map(dated),
+    merge,
   });
-  const dist = distance(tripKm({ stops, from_home: fromHome }, home), units);
+  const dist = distance(tripKm({ stops: ordered, from_home: fromHome }, home), units);
   const preview = [
     {
       id: "draft",
       title: name || t("previewTitle"),
       from_home: fromHome,
-      stops: stops.map((s) => ({
+      stops: ordered.map((s) => ({
         tripId: "draft",
         title: name || t("previewTitle"),
         place: s.place_name,
         lat: s.lat,
         lng: s.lng,
+        excursion_id: s.excursion_id,
       })),
     },
   ];
   // The greyed suggestion for a stop's Salida, never before its Llegada.
-  const suggestDeparture = (i: number) => {
-    const d = shownDepartures[i] || "";
-    const a = stops[i].arrived_on;
+  const suggestDeparture = (s: DraftStop) => {
+    const d = shownDeparture(s);
+    const a = s.arrived_on;
     return a && d && d < a ? a : d;
   };
 
   // Contradicting dates, checked as you type (and again on save).
-  const problems = dateProblems({ start_date: start, end_date: end, stops });
-  const live = problems.errors;
+  const problems = dateProblems({ start_date: start, end_date: end, stops: ordered });
+  const sent = excursions.filter((e) => placesOf(e.id).length).map(dated);
+  const outings = excursionProblems({ end_date: end, stops: ordered, excursions: sent });
+  const excursionMessage = (e: DraftExcursion) => {
+    const k = sent.findIndex((x) => x.id === e.id);
+    const key = (f: string) => `excursions.${k}.${f}`;
+    const error =
+      outings.errors[key("left_on")] ?? outings.errors[key("back_on")] ?? fe[key("left_on")] ?? fe[key("back_on")];
+    return error ? { error } : { warning: outings.warnings[key("left_on")] };
+  };
+  const live = { ...problems.errors, ...outings.errors };
   const stopError = (i: number) =>
     live[`stops.${i}.arrived_on`] ??
     live[`stops.${i}.departed_on`] ??
@@ -164,7 +353,7 @@ export function TripForm({
     fe[`stops.${i}.place_name`];
   const stopWarning = (i: number) => problems.warnings[`stops.${i}.arrived_on`];
   const outside = Object.values(live).includes("stopOutsideTrip");
-  const fit = outside ? stopsSpan(stops) : null;
+  const fit = outside ? stopsSpan(ordered) : null;
   const endError = live.end_date ?? fe.end_date;
 
   // Moving Ida past Vuelta moves Vuelta too, keeping the trip's length.
@@ -174,6 +363,327 @@ export function TripForm({
       setEnd(new Date(Date.parse(iso) + days * 86400000).toISOString().slice(0, 10));
     }
     setStart(iso);
+  };
+
+  // One stop's title row: number (or hollow dot inside an excursion), name, and its buttons.
+  const stopHead = (s: DraftStop, n?: number) => {
+    const group = s.excursion_id ? placesOf(s.excursion_id) : main;
+    const at = group.indexOf(s);
+    return (
+      <div className="flex items-start gap-3">
+        {n === undefined ? (
+          <span aria-hidden="true" className="mt-1 size-3.5 shrink-0 rounded-full border-3 border-pin bg-surface" />
+        ) : (
+          <span className="mt-0.5 grid size-[26px] shrink-0 place-items-center rounded-full bg-pin text-[13px] font-extrabold text-white">
+            {n + 1}
+          </span>
+        )}
+        <div className="min-w-0 flex-1">
+          <div className="font-bold">{s.place_name}</div>
+          <div className="text-[13px] text-soft">
+            {[s.region, s.country].filter(Boolean).join(", ")}
+            {n !== undefined && excursionsOf(s).length > 0 && ` · ${t("baseTag")}`}
+          </div>
+        </div>
+        <div className="flex gap-1.5">
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={() => move(s.key, -1)}
+            disabled={at === 0}
+            aria-label={t("moveEarlier", { place: s.place_name })}
+          >
+            <Icon name="up" size={16} />
+          </button>
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={() => move(s.key, 1)}
+            disabled={at === group.length - 1}
+            aria-label={t("moveLater", { place: s.place_name })}
+          >
+            <Icon name="down" size={16} />
+          </button>
+          {s.excursion_id && (
+            // Back to the main route; × deletes it from the trip.
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={() => takeOut(s)}
+              aria-label={t(s.fromRoute ? "backToRoute" : "takeOut", { place: s.place_name })}
+              title={t(s.fromRoute ? "backToRoute" : "takeOut", { place: s.place_name })}
+            >
+              <Icon name="undo" size={16} />
+            </button>
+          )}
+          {!s.fromRoute && (
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={() => remove(s.key)}
+              aria-label={t(s.excursion_id ? "deleteStop" : "remove", { place: s.place_name })}
+            >
+              <Icon name="x" size={16} />
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  // A stop's Llegada, Salida and note, with any date message under them.
+  const stopFields = (s: DraftStop) => {
+    const i = indexOf(s.key);
+    return (
+      <>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-[9.5rem_9.5rem_minmax(0,1fr)]">
+          <label className="field text-xs text-soft">
+            {t("arrived")}
+            <DateField
+              span={span}
+              label={t("arrivedAt", { place: s.place_name })}
+              value={s.arrived_on}
+              onChange={(v) => update(s.key, { arrived_on: v })}
+            />
+          </label>
+          <label className="field text-xs text-soft">
+            {t("departed")}
+            <DateField
+              span={span}
+              align="end"
+              label={t("departedFrom", { place: s.place_name })}
+              min={s.arrived_on || undefined}
+              value={s.departed_on || suggestDeparture(s)}
+              onChange={(v) => update(s.key, { departed_on: v })}
+              className={s.departed_on ? "" : "text-soft!"}
+            />
+          </label>
+          <label className="field col-span-2 text-xs text-soft sm:col-span-1">
+            {t("note")}
+            <input
+              id={`note-${s.key}`}
+              maxLength={2000}
+              placeholder={t("optional")}
+              value={s.notes}
+              onChange={(e) => update(s.key, { notes: e.target.value })}
+            />
+          </label>
+        </div>
+        {stopError(i) ? (
+          <p
+            data-date-error={(live[`stops.${i}.arrived_on`] ?? live[`stops.${i}.departed_on`]) ? "" : undefined}
+            className="text-[13px] text-danger"
+          >
+            {err(stopError(i))}
+          </p>
+        ) : (
+          stopWarning(i) && <p className="text-[13px] text-soft">{err(stopWarning(i))}</p>
+        )}
+      </>
+    );
+  };
+
+  // An excursion inside its base: dates, places, "Agregar parada" and "Más opciones".
+  const excursionBox = (e: DraftExcursion, base: DraftStop) => {
+    const places = placesOf(e.id);
+    const when = dated(e);
+    const nights = when.left_on ? nightsAway(when) : null;
+    const kind = nights === 0 ? t("excursionDay") : nights ? t("excursionNights", { count: nights }) : t("excursion");
+    const message = excursionMessage(e);
+    const otherBases = main.filter((m) => m.key !== base.key);
+    // The excursion before it from the same base; offered to join when they share a day.
+    const siblings = excursionsOf(base);
+    const before = siblings[siblings.indexOf(e) - 1];
+    const sameDay =
+      before &&
+      when.left_on &&
+      dated(before).left_on &&
+      dated(before).left_on <= when.back_on &&
+      dated(before).back_on >= when.left_on;
+    // Plain stops later on the route that may have been part of this excursion.
+    // Not the base itself again: coming back to it is the end of the excursion, not a place of it.
+    const later = main.slice(main.indexOf(base) + 1).filter((m) => !excursionsOf(m).length && haversineKm(m, base) > 3);
+    return (
+      <section
+        key={e.id}
+        aria-label={e.name || kind}
+        className="grid gap-3 rounded-[10px] border border-line bg-mist p-3 sm:ml-[38px]"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="flex items-center gap-2.5">
+            <span className="grid size-8 place-items-center rounded-full border-[1.5px] border-line bg-surface text-accent">
+              <Icon name="loop" size={16} />
+            </span>
+            <div>
+              <h4 className="font-extrabold">{e.name || kind}</h4>
+              <p className="text-[13px] text-soft">
+                {e.name ? `${kind} · ` : ""}
+                {nights ? t("sleepsAway", { place: base.place_name }) : t("backTo", { place: base.place_name })}
+              </p>
+            </div>
+          </div>
+          <details className="relative">
+            <summary className="icon-btn cursor-pointer list-none" aria-label={t("moreOptions")}>
+              <Icon name="more" size={16} />
+            </summary>
+            <div className="absolute right-0 z-20 mt-1 grid w-60 gap-0.5 rounded-lg border border-line bg-surface p-1.5 shadow-lg">
+              <button
+                type="button"
+                className="menu-item"
+                onClick={(ev) => {
+                  ev.currentTarget.closest("details")?.removeAttribute("open");
+                  setNaming(e.id);
+                  requestAnimationFrame(() => document.getElementById(`name-${e.id}`)?.focus());
+                }}
+              >
+                <Icon name="edit" size={16} />
+                {t("nameIt")}
+              </button>
+              {otherBases.length > 0 && (
+                <label className="menu-item">
+                  <Icon name="right" size={16} />
+                  <span className="sr-only">{t("moveToBase")}</span>
+                  <select
+                    className="min-w-0 flex-1 bg-transparent"
+                    value=""
+                    onChange={(ev) => {
+                      if (ev.target.value) changeExcursion(e.id, { base_stop_id: ev.target.value });
+                      ev.currentTarget.closest("details")?.removeAttribute("open");
+                    }}
+                  >
+                    <option value="">{t("moveToBase")}</option>
+                    {otherBases.map((m) => (
+                      <option key={m.key} value={m.id}>
+                        {m.place_name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              {before && (
+                <button type="button" className="menu-item" onClick={() => joinExcursions(before, e)}>
+                  <Icon name="up" size={16} />
+                  {t("joinPrevious")}
+                </button>
+              )}
+              <button type="button" className="menu-item" onClick={() => toNormalStops(e)}>
+                <Icon name="pin" size={16} />
+                {t("toNormalStops")}
+              </button>
+              <button
+                type="button"
+                className="menu-item text-danger"
+                onClick={() => {
+                  if (!places.length || window.confirm(t("deleteExcursionConfirm", { count: places.length })))
+                    deleteExcursion(e);
+                }}
+              >
+                <Icon name="trash" size={16} />
+                {t("deleteExcursion")}
+              </button>
+            </div>
+          </details>
+        </div>
+        {(naming === e.id || e.name) && (
+          <label className="field text-xs text-soft">
+            {t("excursionName")}
+            <input
+              id={`name-${e.id}`}
+              maxLength={120}
+              placeholder={t("excursionNamePlaceholder")}
+              value={e.name}
+              onChange={(ev) => changeExcursion(e.id, { name: ev.target.value })}
+              onBlur={() => setNaming("")}
+            />
+          </label>
+        )}
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-[9.5rem_9.5rem]">
+          <label className="field text-xs text-soft">
+            {t("departed")}
+            <DateField
+              span={span}
+              label={t("excursionLeft", { place: base.place_name })}
+              value={when.left_on}
+              className={e.left_on ? "" : "text-soft!"}
+              onChange={(v) =>
+                changeExcursion(e.id, { left_on: v, back_on: e.back_on && e.back_on >= v ? e.back_on : v })
+              }
+            />
+          </label>
+          <label className="field text-xs text-soft">
+            {t("excursionBack")}
+            <DateField
+              span={span}
+              align="end"
+              label={t("excursionBackTo", { place: base.place_name })}
+              min={when.left_on || undefined}
+              value={when.back_on}
+              className={e.back_on ? "" : "text-soft!"}
+              onChange={(v) => changeExcursion(e.id, { back_on: v })}
+            />
+          </label>
+        </div>
+        {sameDay ? (
+          <div data-date-error="" role="status" className="grid gap-2 rounded-lg bg-surface px-3 py-2.5">
+            <p className="text-[14px]">
+              {t("sameDayPrompt", {
+                places: placesOf(before.id)
+                  .map((p) => p.place_name)
+                  .join(", "),
+              })}
+            </p>
+            <button
+              type="button"
+              className="btn btn-sm btn-primary justify-self-start"
+              onClick={() => joinExcursions(before, e)}
+            >
+              <Icon name="loop" size={16} />
+              {t("joinYes")}
+            </button>
+          </div>
+        ) : message.error ? (
+          <p data-date-error="" className="text-[13px] text-danger">
+            {err(message.error)}
+          </p>
+        ) : (
+          message.warning && <p className="text-[13px] text-soft">{err(message.warning)}</p>
+        )}
+        {places.length > 0 && (
+          <ol className="grid gap-2">
+            {places.map((p) => (
+              <li key={p.key} className="grid gap-3 rounded-lg border border-line bg-surface p-3">
+                {stopHead(p)}
+                {stopFields(p)}
+              </li>
+            ))}
+          </ol>
+        )}
+        {later.length > 0 && (
+          <div className="grid gap-1.5">
+            <p className="text-[13px] font-semibold text-soft">{t("moveHere")}</p>
+            <div className="flex flex-wrap gap-1.5">
+              {later.map((m) => (
+                <button
+                  key={m.key}
+                  type="button"
+                  className="btn btn-sm btn-white"
+                  aria-label={t("moveHereStop", { place: m.place_name })}
+                  onClick={() => update(m.key, { excursion_id: e.id, fromRoute: true })}
+                >
+                  <Icon name="plus" size={14} />
+                  {m.place_name}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        <PlaceSearch
+          id={`add-${e.id}`}
+          label={places.length ? t("addToExcursion") : t("firstOfExcursion", { place: base.place_name })}
+          onPick={(pl) => addToExcursion(e, pl)}
+        />
+      </section>
+    );
   };
 
   // Saved with photos waiting: upload them here, then the trip opens.
@@ -319,89 +829,42 @@ export function TripForm({
               <p className="text-soft">{t("noPlaces")}</p>
             ) : (
               <ol className="grid gap-2">
-                {stops.map((s, i) => (
+                {main.map((s, n) => (
                   <li key={s.key} className="grid gap-3 rounded-lg border border-line bg-surface p-3">
-                    <div className="flex items-start gap-3">
-                      <span className="mt-0.5 grid size-[26px] shrink-0 place-items-center rounded-full bg-pin text-[13px] font-extrabold text-white">
-                        {i + 1}
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <div className="font-bold">{s.place_name}</div>
-                        <div className="text-[13px] text-soft">{[s.region, s.country].filter(Boolean).join(", ")}</div>
+                    {stopHead(s, n)}
+                    {stopFields(s)}
+                    {excursionsOf(s).map((e) => excursionBox(e, s))}
+                    <button
+                      type="button"
+                      className="btn btn-sm justify-self-start border-dashed"
+                      onClick={() => {
+                        const id = newExcursion(s);
+                        requestAnimationFrame(() => document.getElementById(`add-${id}`)?.focus());
+                      }}
+                    >
+                      <Icon name="loop" size={16} />
+                      {t("newExcursion", { place: s.place_name })}
+                    </button>
+                    {offer?.again.key === s.key && (
+                      <div role="status" className="grid gap-2.5 rounded-[10px] bg-mist-strong/60 px-4 py-3">
+                        <p className="text-[15px]">
+                          {t("returnPrompt", {
+                            place: offer.base.place_name,
+                            places: new Intl.ListFormat(locale, { type: "conjunction" }).format(
+                              offer.between.map((b) => b.place_name),
+                            ),
+                          })}
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          <button type="button" className="btn btn-sm btn-primary" onClick={makeExcursion}>
+                            <Icon name="loop" size={16} />
+                            {t("returnYes")}
+                          </button>
+                          <button type="button" className="btn btn-sm btn-white" onClick={keepTwoVisits}>
+                            {t("returnNo")}
+                          </button>
+                        </div>
                       </div>
-                      <div className="flex gap-1.5">
-                        <button
-                          type="button"
-                          className="icon-btn"
-                          onClick={() => move(i, -1)}
-                          disabled={i === 0}
-                          aria-label={t("moveEarlier", { place: s.place_name })}
-                        >
-                          <Icon name="up" size={16} />
-                        </button>
-                        <button
-                          type="button"
-                          className="icon-btn"
-                          onClick={() => move(i, 1)}
-                          disabled={i === stops.length - 1}
-                          aria-label={t("moveLater", { place: s.place_name })}
-                        >
-                          <Icon name="down" size={16} />
-                        </button>
-                        <button
-                          type="button"
-                          className="icon-btn"
-                          onClick={() => remove(s.key)}
-                          aria-label={t("remove", { place: s.place_name })}
-                        >
-                          <Icon name="x" size={16} />
-                        </button>
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-[9.5rem_9.5rem_minmax(0,1fr)]">
-                      <label className="field text-xs text-soft">
-                        {t("arrived")}
-                        <DateField
-                          span={span}
-                          label={t("arrivedAt", { place: s.place_name })}
-                          value={s.arrived_on}
-                          onChange={(v) => update(s.key, { arrived_on: v })}
-                        />
-                      </label>
-                      <label className="field text-xs text-soft">
-                        {t("departed")}
-                        <DateField
-                          span={span}
-                          align="end"
-                          label={t("departedFrom", { place: s.place_name })}
-                          min={s.arrived_on || undefined}
-                          value={s.departed_on || suggestDeparture(i)}
-                          onChange={(v) => update(s.key, { departed_on: v })}
-                          className={s.departed_on ? "" : "text-soft!"}
-                        />
-                      </label>
-                      <label className="field col-span-2 text-xs text-soft sm:col-span-1">
-                        {t("note")}
-                        <input
-                          id={`note-${s.key}`}
-                          maxLength={2000}
-                          placeholder={t("optional")}
-                          value={s.notes}
-                          onChange={(e) => update(s.key, { notes: e.target.value })}
-                        />
-                      </label>
-                    </div>
-                    {stopError(i) ? (
-                      <p
-                        data-date-error={
-                          (live[`stops.${i}.arrived_on`] ?? live[`stops.${i}.departed_on`]) ? "" : undefined
-                        }
-                        className="text-[13px] text-danger"
-                      >
-                        {err(stopError(i))}
-                      </p>
-                    ) : (
-                      stopWarning(i) && <p className="text-[13px] text-soft">{err(stopWarning(i))}</p>
                     )}
                   </li>
                 ))}

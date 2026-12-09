@@ -9,10 +9,13 @@ export function PlaceSearch({
   onPick,
   autoFocus,
   label,
+  id = "place-search",
 }: {
   onPick: (p: Place) => void;
   autoFocus?: boolean;
   label?: string;
+  /** The box's id; each search on a page needs its own. */
+  id?: string;
 }) {
   const t = useTranslations("search");
   const locale = useLocale();
@@ -66,7 +69,7 @@ export function PlaceSearch({
         {label ?? t("label")}
         <input
           ref={inputRef}
-          id="place-search"
+          id={id}
           role="combobox"
           aria-expanded={open && results.length > 0}
           aria-controls={listId}

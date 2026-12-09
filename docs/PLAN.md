@@ -114,6 +114,19 @@ Bring the canvas design into the app before adding features, so every later scre
 - Dates typed as dd/mm/aaaa whatever the device language, with a calendar of our own (react-day-picker): Spanish months, weeks from Monday, the trip's days highlighted, and Vuelta's calendar opening right after Ida is picked.
 - **Mi casa**: your city in Ajustes (stored to about 1 km, readable only by you). Trips have "Salí de casa y volví", on by default, so a one-place trip counts the way there and back. Migration `20261209000000_home.sql`.
 
+## Excursions (built 2026-12-08, uncommitted, in testing)
+
+Drawn in the canvas row "Excursiones desde una base". An excursion leaves a base stop and comes back to it, for a day or several nights; its places are stops that point to it.
+
+- **Data:** migration `20261213000000_excursions.sql` (run by the owner): `excursions` table (base stop, left_on, back_on, optional name) and `stops.excursion_id`. `save_trip(trip, stops, excursions)` saves them together; ids are made in the browser so a new base and its excursion save in one go. No excursions inside excursions. `trip.merge` ({removed stop: kept stop}) moves a merged stop's photos to the base.
+- **Route order:** each base, then its excursions (earliest first) with their places (`saveOrder`, `splitRoute`). Distance counts each excursion there and back; home legs use only the main route.
+- **Editor:** "Nueva excursión desde …" on every stop; Salida/Regreso (filled grey from the places' days when empty); "Agregar parada a esta excursión"; buttons to pull stops already on the route into an excursion (never the base itself). Places moved in that way go back to their spot with ↩; others have ↩ (out, after the base) and × (delete). "Más opciones": name, join with the excursion before, move to another base, turn into normal stops, delete. Same-day excursions from one base offer "Sí, unir en una excursión". A repeated stop (A → … → A) asks "Volviste a A. ¿… fueron una excursión?"; "No" is remembered per trip in localStorage.
+- **Dates:** coming back before leaving, or two excursions from one base on the same days, block saving; days outside the base's stay only warn.
+- **Trip page:** excursion box inside its base, places with hollow dots, photos, "Regreso a … el mismo día". Totals say "lugares". Postcards: "Cuenca (Ingapirca, Gualaceo) → …".
+- **Map:** every route is a gentle curve (`arc`/`arcPath` in `lib/route.ts`), excursions a dashed loop out of the base and back, excursion places hollow pins.
+- **Photos:** GPS still picks the nearest stop. Without GPS, on excursion days the excursion's places win over the base, and time neighbours decide which; the base covers the other days of its stay (`stayEnds`).
+- **Not built yet:** "Empezar desde fotos" suggesting excursions (with "Separar en paradas"); dragging stops into an excursion; a way to undo "No, fueron dos visitas".
+
 ## Invite-only
 
 Trip Atlas is for the owner and people they invite. To invite someone, add their email in Supabase → Table Editor → `invites`. Anyone else who tries to sign up sees "Este correo no tiene invitación".
@@ -126,8 +139,6 @@ There's no admin page: the Supabase dashboard is enough while sign-ups are close
 - A separate trip-planning screen. "Planear este viaje" reuses the trip editor.
 
 ## Still open
-
-- **Excursions from a base** (e.g. staying in Baños with a trip to the Amazon). They can last one day or several, so they need more thought before building. Today they can be entered as Baños → Puyo → Baños, which shows Baños twice.
 
 - Phone version of the date filter: a "Filtrar" button that opens a sheet. Not drawn yet.
 - Phone editor: departure dates per stop. Not drawn yet.

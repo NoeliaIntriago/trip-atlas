@@ -6,11 +6,20 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { GeoJSONSource, Map as MlMap } from "maplibre-gl";
 import { env } from "@/lib/env";
 import { journeyLegs } from "@/lib/geo";
+import { arc, arcPath, splitRoute } from "@/lib/route";
 import type { Home } from "@/lib/types";
 import { darkMapStyle } from "@/lib/dark-map-style";
 import { pageIsDark } from "@/lib/theme";
 
-export type MapStop = { tripId: string; title: string; place: string; lat: number; lng: number };
+export type MapStop = {
+  tripId: string;
+  title: string;
+  place: string;
+  lat: number;
+  lng: number;
+  /** A place of an excursion: hollow pin, reached by a dashed loop from its base. */
+  excursion_id?: string | null;
+};
 export type MapTrip = { id: string; title: string; stops: MapStop[]; from_home?: boolean };
 
 type Props = {
@@ -42,41 +51,36 @@ function useDarkPage(): boolean | null {
   return useSyncExternalStore(subscribeTheme, pageIsDark, () => null);
 }
 
+const line = (coordinates: [number, number][], properties = {}): GeoJSON.Feature => ({
+  type: "Feature",
+  geometry: { type: "LineString", coordinates },
+  properties,
+});
+
 function toGeoJSON(trips: MapTrip[], home: Home | null) {
   const stops: GeoJSON.Feature[] = [];
   const routes: GeoJSON.Feature[] = [];
+  const loops: GeoJSON.Feature[] = [];
   for (const t of trips) {
     t.stops.forEach((s, i) =>
       stops.push({
         type: "Feature",
         geometry: { type: "Point", coordinates: [s.lng, s.lat] },
-        properties: { tripId: t.id, title: t.title, place: s.place, first: i === 0 },
+        properties: { tripId: t.id, title: t.title, place: s.place, first: i === 0, side: !!s.excursion_id },
       }),
     );
-    if (t.stops.length > 1) {
-      routes.push({
-        type: "Feature",
-        geometry: { type: "LineString", coordinates: t.stops.map((s) => [s.lng, s.lat]) },
-        properties: { tripId: t.id },
-      });
-    }
+    // Curved, not ruler-straight: each leg bows a little, like a route drawn by hand.
+    const { main, loops: out } = splitRoute(t.stops);
+    if (main.length > 1) routes.push(line(arcPath(main), { tripId: t.id }));
+    for (const l of out) loops.push(line(arcPath([l.base, ...l.stops, l.base], 0.3), { tripId: t.id }));
   }
   // Dashed lines outside each trip's route: from home and back, or from the previous trip's end.
-  const journey: GeoJSON.Feature[] = journeyLegs(trips, home).map(([a, b]) => ({
-    type: "Feature",
-    geometry: {
-      type: "LineString",
-      coordinates: [
-        [a.lng, a.lat],
-        [b.lng, b.lat],
-      ],
-    },
-    properties: {},
-  }));
+  const journey = journeyLegs(trips, home).map(([a, b]) => line(arc(a, b, 0.12)));
   const showHome = home && trips.some((t) => t.stops.length && t.from_home !== false);
   return {
     stops: { type: "FeatureCollection", features: stops } as GeoJSON.FeatureCollection,
     routes: { type: "FeatureCollection", features: routes } as GeoJSON.FeatureCollection,
+    loops: { type: "FeatureCollection", features: loops } as GeoJSON.FeatureCollection,
     journey: { type: "FeatureCollection", features: journey } as GeoJSON.FeatureCollection,
     home: {
       type: "FeatureCollection",
@@ -138,6 +142,7 @@ export function AtlasMap({ trips, onTripClick, className = "h-[clamp(300px,48vw,
           const d = toGeoJSON([], null);
           map.addSource("journey", { type: "geojson", data: d.journey });
           map.addSource("routes", { type: "geojson", data: d.routes });
+          map.addSource("loops", { type: "geojson", data: d.loops });
           map.addSource("stops", { type: "geojson", data: d.stops });
           map.addSource("home", { type: "geojson", data: d.home });
           map.addLayer({
@@ -159,6 +164,13 @@ export function AtlasMap({ trips, onTripClick, className = "h-[clamp(300px,48vw,
             paint: { "line-color": dark ? ROUTE.dark : ROUTE.light, "line-width": 3 },
           });
           map.addLayer({
+            id: "loops",
+            type: "line",
+            source: "loops",
+            layout: { "line-cap": "round", "line-join": "round" },
+            paint: { "line-color": dark ? ROUTE.dark : ROUTE.light, "line-width": 2.5, "line-dasharray": [2, 1.6] },
+          });
+          map.addLayer({
             id: "home",
             type: "circle",
             source: "home",
@@ -174,10 +186,11 @@ export function AtlasMap({ trips, onTripClick, className = "h-[clamp(300px,48vw,
             type: "circle",
             source: "stops",
             paint: {
-              "circle-color": PIN,
-              "circle-radius": ["case", ["get", "first"], 7, 5],
-              "circle-stroke-color": "#ffffff",
-              "circle-stroke-width": 2,
+              // Excursion places are hollow: white inside, red ring.
+              "circle-color": ["case", ["get", "side"], "#ffffff", PIN],
+              "circle-radius": ["case", ["get", "first"], 7, ["get", "side"], 4.5, 5],
+              "circle-stroke-color": ["case", ["get", "side"], PIN, "#ffffff"],
+              "circle-stroke-width": ["case", ["get", "side"], 2.5, 2],
             },
           });
           mapRef.current = map;
@@ -230,6 +243,7 @@ export function AtlasMap({ trips, onTripClick, className = "h-[clamp(300px,48vw,
       const d = JSON.parse(key) as ReturnType<typeof toGeoJSON>;
       (map.getSource("journey") as GeoJSONSource | undefined)?.setData(d.journey);
       (map.getSource("routes") as GeoJSONSource | undefined)?.setData(d.routes);
+      (map.getSource("loops") as GeoJSONSource | undefined)?.setData(d.loops);
       (map.getSource("stops") as GeoJSONSource | undefined)?.setData(d.stops);
       (map.getSource("home") as GeoJSONSource | undefined)?.setData(d.home);
       const pts = [...d.stops.features, ...d.home.features].map((f) => (f.geometry as GeoJSON.Point).coordinates);

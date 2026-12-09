@@ -34,9 +34,13 @@ export async function saveTrip(_: SaveState, form: FormData): Promise<SaveState>
     return { error: known(parsed.error.issues[0]?.message ?? "invalid"), fieldErrors };
   }
 
-  const { stops, ...trip } = parsed.data;
+  const { stops, excursions, ...trip } = parsed.data;
   const supabase = await createClient();
-  const { data: id, error } = await supabase.rpc("save_trip", { p_trip: trip, p_stops: stops });
+  const { data: id, error } = await supabase.rpc("save_trip", {
+    p_trip: trip,
+    p_stops: stops,
+    p_excursions: excursions,
+  });
   if (error || !id) {
     console.error(`save_trip failed: ${error?.code} ${error?.message}`);
     return {
@@ -54,10 +58,14 @@ export async function saveTrip(_: SaveState, form: FormData): Promise<SaveState>
 export async function createTrip(raw: unknown): Promise<{ id: string } | { error: string }> {
   const parsed = tripSchema.safeParse(raw);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "invalid" };
-  const { stops, ...trip } = parsed.data;
+  const { stops, excursions, ...trip } = parsed.data;
   if (trip.id) return { error: "invalid" };
   const supabase = await createClient();
-  const { data: id, error } = await supabase.rpc("save_trip", { p_trip: trip, p_stops: stops });
+  const { data: id, error } = await supabase.rpc("save_trip", {
+    p_trip: trip,
+    p_stops: stops,
+    p_excursions: excursions,
+  });
   if (error || !id) {
     console.error(`create trip failed: ${error?.code} ${error?.message}`);
     return { error: error?.code === "28000" ? "sessionEnded" : "saveFailed" };

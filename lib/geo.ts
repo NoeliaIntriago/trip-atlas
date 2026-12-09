@@ -1,3 +1,4 @@
+import { routeKm, splitRoute, type RouteStop } from "./route";
 import type { Trip } from "./types";
 
 type Pt = { lat: number; lng: number };
@@ -26,20 +27,22 @@ export function sortTrips(trips: Trip[]): Trip[] {
     .sort((a, b) => (a.start_date ?? "9999").localeCompare(b.start_date ?? "9999"));
 }
 
-type LegTrip = { stops: Pt[]; from_home?: boolean };
+type LegTrip = { stops: RouteStop[]; from_home?: boolean };
 
 /**
  * The straight legs outside each trip's own route, oldest trip first:
  * a trip that left from home goes home → first stop and last stop → home;
- * any other trip continues from where the previous trip ended.
+ * any other trip continues from where the previous trip ended. Excursions start and end
+ * at their base, so only the main route's ends count.
  */
 export function journeyLegs(trips: LegTrip[], home: Pt | null): [Pt, Pt][] {
   const legs: [Pt, Pt][] = [];
   let lastEnd: Pt | null = null;
   for (const t of trips) {
-    if (!t.stops.length) continue;
-    const first = t.stops[0];
-    const last = t.stops[t.stops.length - 1];
+    const { main } = splitRoute(t.stops);
+    if (!main.length) continue;
+    const first = main[0];
+    const last = main[main.length - 1];
     if (home && t.from_home !== false) {
       legs.push([home, first], [last, home]);
     } else if (lastEnd) {
@@ -50,10 +53,10 @@ export function journeyLegs(trips: LegTrip[], home: Pt | null): [Pt, Pt][] {
   return legs;
 }
 
-/** One trip's distance: its route, plus there and back from home when it left from home. */
+/** One trip's distance: its route (each excursion there and back), plus to and from home when it left from home. */
 export function tripKm(trip: LegTrip, home: Pt | null): number {
   const legs = home && trip.from_home !== false ? journeyLegs([trip], home) : [];
-  return pathKm(trip.stops) + legs.reduce((km, [a, b]) => km + haversineKm(a, b), 0);
+  return routeKm(trip.stops) + legs.reduce((km, [a, b]) => km + haversineKm(a, b), 0);
 }
 
 export function atlasStats(trips: Trip[], home: Pt | null = null) {
@@ -61,7 +64,7 @@ export function atlasStats(trips: Trip[], home: Pt | null = null) {
   const countries = new Set(stops.map((s) => (s.country_code ?? s.country ?? "").trim().toLowerCase()).filter(Boolean));
   const days = trips.reduce((n, t) => n + (tripDays(t) ?? 0), 0);
   const km =
-    trips.reduce((n, t) => n + pathKm(t.stops), 0) +
+    trips.reduce((n, t) => n + routeKm(t.stops), 0) +
     journeyLegs(trips, home).reduce((n, [a, b]) => n + haversineKm(a, b), 0);
   return { trips: trips.length, places: stops.length, countries: countries.size, km: Math.round(km), days };
 }

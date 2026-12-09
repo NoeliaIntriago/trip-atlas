@@ -235,3 +235,97 @@ begin
   end;
   raise notice 'photo fingerprint checks passed';
 end $$;
+
+-- excursions: saved with the trip, private to the owner, never nested, gone with their base
+do $$
+declare
+  ana uuid := '11111111-1111-1111-1111-111111111111';
+  bo  uuid := '22222222-2222-2222-2222-222222222222';
+  t uuid;
+  base uuid := gen_random_uuid();
+  ex uuid := gen_random_uuid();
+  inga uuid := gen_random_uuid();
+  n int;
+  nested uuid := gen_random_uuid();
+begin
+  set local role authenticated;
+  perform set_config('request.jwt.claim.sub', ana::text, true);
+  t := public.save_trip(
+    '{"title":"Cuenca","start_date":"2026-10-31","end_date":"2026-11-03"}',
+    jsonb_build_array(
+      jsonb_build_object('id', base, 'place_name', 'Cuenca', 'lat', -2.9, 'lng', -79.0,
+                         'arrived_on', '2026-10-31', 'departed_on', '2026-11-03'),
+      jsonb_build_object('id', inga, 'place_name', 'Ingapirca', 'lat', -2.54, 'lng', -78.88, 'excursion_id', ex),
+      jsonb_build_object('place_name', 'Gualaceo', 'lat', -2.89, 'lng', -78.78, 'excursion_id', ex)),
+    jsonb_build_array(jsonb_build_object('id', ex, 'base_stop_id', base,
+                                         'left_on', '2026-11-01', 'back_on', '2026-11-01')));
+  assert (select count(*) from public.excursions where trip_id = t) = 1, 'excursion saved';
+  assert (select count(*) from public.stops where excursion_id = ex) = 2, 'excursion stops linked';
+
+  -- another person sees nothing of a private trip's excursions, and can't change them
+  perform set_config('request.jwt.claim.sub', bo::text, true);
+  assert (select count(*) from public.excursions where id = ex) = 0, 'bo cannot read ana''s excursion';
+  update public.excursions set name = 'x' where id = ex;
+  get diagnostics n = row_count;
+  assert n = 0, 'bo cannot change ana''s excursion';
+
+  -- no excursions inside excursions
+  perform set_config('request.jwt.claim.sub', ana::text, true);
+  begin
+    perform public.save_trip(
+      jsonb_build_object('id', t, 'title', 'Cuenca'),
+      jsonb_build_array(
+        jsonb_build_object('id', base, 'place_name', 'Cuenca', 'lat', -2.9, 'lng', -79.0),
+        jsonb_build_object('id', inga, 'place_name', 'Ingapirca', 'lat', -2.54, 'lng', -78.88, 'excursion_id', ex),
+        jsonb_build_object('place_name', 'Cañar', 'lat', -2.55, 'lng', -78.94, 'excursion_id', nested)),
+      jsonb_build_array(
+        jsonb_build_object('id', ex, 'base_stop_id', base),
+        jsonb_build_object('id', nested, 'base_stop_id', inga)));
+    assert false, 'an excursion from an excursion stop must fail';
+  exception when sqlstate '22023' then null;
+  end;
+
+  -- saving without the excursion turns its places into normal stops
+  perform public.save_trip(
+    jsonb_build_object('id', t, 'title', 'Cuenca'),
+    jsonb_build_array(
+      jsonb_build_object('id', base, 'place_name', 'Cuenca', 'lat', -2.9, 'lng', -79.0),
+      jsonb_build_object('id', inga, 'place_name', 'Ingapirca', 'lat', -2.54, 'lng', -78.88)));
+  assert (select count(*) from public.excursions where trip_id = t) = 0, 'excursion removed';
+  assert (select excursion_id from public.stops where id = inga) is null, 'its place became a normal stop';
+
+  -- removing the base removes its excursion
+  ex := gen_random_uuid();
+  perform public.save_trip(
+    jsonb_build_object('id', t, 'title', 'Cuenca'),
+    jsonb_build_array(
+      jsonb_build_object('id', base, 'place_name', 'Cuenca', 'lat', -2.9, 'lng', -79.0),
+      jsonb_build_object('id', inga, 'place_name', 'Ingapirca', 'lat', -2.54, 'lng', -78.88, 'excursion_id', ex)),
+    jsonb_build_array(jsonb_build_object('id', ex, 'base_stop_id', base)));
+  -- merging a second visit into the base moves its photos to the base
+  declare
+    again uuid := gen_random_uuid();
+    ph uuid;
+  begin
+    perform public.save_trip(
+      jsonb_build_object('id', t, 'title', 'Cuenca'),
+      jsonb_build_array(
+        jsonb_build_object('id', base, 'place_name', 'Cuenca', 'lat', -2.9, 'lng', -79.0),
+        jsonb_build_object('id', inga, 'place_name', 'Ingapirca', 'lat', -2.54, 'lng', -78.88, 'excursion_id', ex),
+        jsonb_build_object('id', again, 'place_name', 'Cuenca', 'lat', -2.9, 'lng', -79.0)),
+      jsonb_build_array(jsonb_build_object('id', ex, 'base_stop_id', base)));
+    insert into public.photos (trip_id, stop_id, storage_key)
+    values (t, again, 'u/' || ana || '/' || t || '/m.jpg') returning id into ph;
+    perform public.save_trip(
+      jsonb_build_object('id', t, 'title', 'Cuenca', 'merge', jsonb_build_object(again, base)),
+      jsonb_build_array(
+        jsonb_build_object('id', base, 'place_name', 'Cuenca', 'lat', -2.9, 'lng', -79.0),
+        jsonb_build_object('id', inga, 'place_name', 'Ingapirca', 'lat', -2.54, 'lng', -78.88, 'excursion_id', ex)),
+      jsonb_build_array(jsonb_build_object('id', ex, 'base_stop_id', base)));
+    assert (select stop_id from public.photos where id = ph) = base, 'merged stop''s photo moved to the base';
+  end;
+
+  delete from public.stops where id = base;
+  assert (select count(*) from public.excursions where id = ex) = 0, 'excursion goes with its base';
+  raise notice 'excursion checks passed';
+end $$;

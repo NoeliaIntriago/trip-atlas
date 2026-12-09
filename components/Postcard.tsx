@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Stamp, tripGradient } from "@/components/ui/Stamp";
+import { routeLabel } from "@/lib/route";
 import type { Trip } from "@/lib/types";
 
 /** A trip as a postcard: cover photo (or colour block) with a stamp, then dates, name, route and note. */
@@ -27,9 +28,7 @@ export function Postcard({ trip, dates, year, cover }: { trip: Trip; dates: stri
             {trip.title}
           </Link>
         </h3>
-        {trip.stops.length > 0 && (
-          <p className="text-[15px] font-semibold text-accent">{trip.stops.map((s) => s.place_name).join(" → ")}</p>
-        )}
+        {trip.stops.length > 0 && <p className="text-[15px] font-semibold text-accent">{routeLabel(trip.stops)}</p>}
         {trip.description && (
           <p className="mt-1 line-clamp-2 text-[15px] leading-normal text-body">{trip.description}</p>
         )}

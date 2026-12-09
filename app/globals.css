@@ -102,6 +102,14 @@ body {
     @apply inline-grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-mist text-ink transition-colors hover:bg-mist-strong disabled:cursor-default disabled:opacity-40;
   }
 
+  /* A row of a small menu (an excursion's "Más opciones") */
+  .menu-item {
+    @apply flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-md border-0 bg-transparent px-2.5 text-left text-[15px] font-medium text-ink hover:bg-mist;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
   .field {
     @apply grid gap-1.5 text-sm font-semibold;
   }

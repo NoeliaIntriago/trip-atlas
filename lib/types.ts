@@ -11,6 +11,18 @@ export type Stop = {
   arrived_on: string | null;
   departed_on: string | null;
   notes: string | null;
+  /** Set on the places of an excursion; null on bases and other stops. */
+  excursion_id: string | null;
+};
+
+/** Out from a base stop and back to it, for a day or several. Its places are stops. */
+export type Excursion = {
+  id: string;
+  trip_id: string;
+  base_stop_id: string;
+  left_on: string | null;
+  back_on: string | null;
+  name: string | null;
 };
 
 export type Trip = {
@@ -29,6 +41,7 @@ export type Trip = {
   cover_x: number;
   cover_y: number;
   stops: Stop[];
+  excursions: Excursion[];
 };
 
 /** A place returned by place search. */
@@ -44,7 +57,8 @@ export type Place = {
 
 export const TRIP_SELECT =
   "id,user_id,title,slug,description,start_date,end_date,is_public,from_home,cover_photo_id,cover_x,cover_y," +
-  "stops(id,trip_id,position,place_name,region,country,country_code,lat,lng,arrived_on,departed_on,notes)";
+  "stops(id,trip_id,position,place_name,region,country,country_code,lat,lng,arrived_on,departed_on,notes,excursion_id)," +
+  "excursions(id,trip_id,base_stop_id,left_on,back_on,name)";
 
 export type Units = "km" | "mi";
 

@@ -25,7 +25,9 @@ export async function POST(request: Request) {
     headObject(keys.thumb_key),
     supabase
       .from("trips")
-      .select("id,end_date,stops(id,position,lat,lng,arrived_on,departed_on)")
+      .select(
+        "id,end_date,stops(id,position,lat,lng,arrived_on,departed_on,excursion_id),excursions(id,left_on,back_on)",
+      )
       .eq("id", tripId)
       .eq("user_id", userId)
       .maybeSingle(),
@@ -66,6 +68,7 @@ export async function POST(request: Request) {
           trip.data.stops,
           trip.data.end_date,
           (placed.data ?? []).map((p) => ({ takenAt: p.taken_at as string, stopId: p.stop_id as string })),
+          trip.data.excursions,
         );
   const { error } = await supabase.from("photos").insert({
     id: photoId,

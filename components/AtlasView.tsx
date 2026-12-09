@@ -43,7 +43,14 @@ export function AtlasView({
     id: trip.id,
     title: trip.title,
     from_home: trip.from_home,
-    stops: trip.stops.map((s) => ({ tripId: trip.id, title: trip.title, place: s.place_name, lat: s.lat, lng: s.lng })),
+    stops: trip.stops.map((s) => ({
+      tripId: trip.id,
+      title: trip.title,
+      place: s.place_name,
+      lat: s.lat,
+      lng: s.lng,
+      excursion_id: s.excursion_id,
+    })),
   }));
 
   // A new filter or sort starts the wall again from the top.
