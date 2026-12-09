@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { finishSchema, matchStop, photoKeys } from "@/lib/photos";
+import { finishSchema, matchStop, photoKeys, rematchStops } from "@/lib/photos";
 import { exifTime } from "@/lib/prepare-photo";
 
 // Baños, then Quito; trip ends the 14th.
@@ -32,6 +32,74 @@ describe("matchStop", () => {
     expect(matchStop({ lat: null, lng: null, takenAt: "2026-03-12T18:00:00" }, [...stops].reverse(), END)).toBe(
       "quito",
     );
+  });
+});
+
+// Cuenca, a day out to Ingapirca, Gualaceo and Chordeleg on the 1st, then back to Cuenca.
+const CUENCA = { lat: -2.9, lng: -79.005 };
+const day = [
+  { id: "cuenca1", position: 0, ...CUENCA, arrived_on: "2026-10-31", departed_on: "2026-11-01" },
+  { id: "ingapirca", position: 1, lat: -2.5426, lng: -78.8752, arrived_on: "2026-11-01", departed_on: null },
+  { id: "gualaceo", position: 2, lat: -2.8925, lng: -78.7769, arrived_on: "2026-11-01", departed_on: null },
+  { id: "chordeleg", position: 3, lat: -2.9196, lng: -78.7734, arrived_on: "2026-11-01", departed_on: null },
+  { id: "cuenca2", position: 4, ...CUENCA, arrived_on: "2026-11-01", departed_on: "2026-11-03" },
+];
+const seen = [
+  { takenAt: "2026-10-31T20:00:00", stopId: "cuenca1" },
+  { takenAt: "2026-11-01T10:30:00", stopId: "ingapirca" },
+  { takenAt: "2026-11-01T11:30:00", stopId: "ingapirca" },
+  { takenAt: "2026-11-01T15:00:00", stopId: "gualaceo" },
+  { takenAt: "2026-11-02T10:00:00", stopId: "cuenca2" },
+];
+
+describe("matchStop on a day with several stops", () => {
+  it("puts a photo without location between its neighbours in time", () => {
+    const at = (t: string) => matchStop({ lat: null, lng: null, takenAt: t }, day, "2026-11-03", seen);
+    expect(at("2026-11-01T11:00:00")).toBe("ingapirca");
+    expect(at("2026-11-01T16:00:00")).toBe("gualaceo"); // after Gualaceo, nothing later that day but Cuenca
+    expect(at("2026-11-01T07:00:00")).toBe("cuenca1"); // before leaving
+  });
+  it("tells a place visited twice apart by time", () => {
+    const at = (t: string) => matchStop({ ...CUENCA, takenAt: t }, day, "2026-11-03", seen);
+    expect(at("2026-11-01T07:00:00")).toBe("cuenca1");
+    expect(at("2026-11-01T20:00:00")).toBe("cuenca2");
+  });
+  it("without neighbours, keeps the old rule", () => {
+    expect(matchStop({ lat: null, lng: null, takenAt: "2026-11-01T11:00:00" }, day, "2026-11-03")).toBe("cuenca2");
+    expect(matchStop({ ...CUENCA, takenAt: "2026-11-01T20:00:00" }, day, "2026-11-03")).toBe("cuenca1");
+  });
+});
+
+describe("rematchStops", () => {
+  it("places a whole day's batch by its own photos' times", () => {
+    const P = (id: string, takenAt: string, where: { lat: number; lng: number } | null) => ({
+      id,
+      stopId: null,
+      takenAt,
+      lat: where?.lat ?? null,
+      lng: where?.lng ?? null,
+    });
+    const inga = { lat: -2.5426, lng: -78.8752 };
+    const photos = [
+      P("morning", "2026-11-01T07:00:00", CUENCA),
+      P("inga1", "2026-11-01T10:30:00", inga),
+      P("noGps", "2026-11-01T11:00:00", null),
+      P("inga2", "2026-11-01T11:30:00", inga),
+      P("evening", "2026-11-01T20:00:00", CUENCA),
+    ];
+    const r = rematchStops(
+      photos.map((p) => p.id),
+      photos,
+      day,
+      "2026-11-03",
+    );
+    expect(Object.fromEntries(r)).toEqual({
+      morning: "cuenca1",
+      inga1: "ingapirca",
+      noGps: "ingapirca",
+      inga2: "ingapirca",
+      evening: "cuenca2",
+    });
   });
 });
 

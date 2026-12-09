@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { deleteTrip, saveTrip, type SaveState } from "@/app/trips/actions";
 import { AtlasMap } from "@/components/AtlasMap";
+import { PhotoPicker } from "@/components/PhotoPicker";
 import { PhotoUploader } from "@/components/PhotoUploader";
 import { PlaceSearch } from "@/components/PlaceSearch";
 import { DateField } from "@/components/ui/DateField";
@@ -49,7 +50,7 @@ export function TripForm({
   const t = useTranslations("editor");
   const te = useTranslations("errors");
   const tc = useTranslations("common");
-  const tp = useTranslations("photos");
+  const tf = useTranslations("fromPhotos");
   const locale = useLocale();
   const [state, action, pending] = useActionState<SaveState, FormData>(saveTrip, {});
   const [name, setName] = useState(trip?.title ?? "");
@@ -76,8 +77,9 @@ export function TripForm({
     })),
   );
   const [confirmDelete, setConfirmDelete] = useState(false);
-  // Photos uploading in the box: saving would leave the page and cut them off.
-  const [uploading, setUploading] = useState(false);
+  // Photos chosen in the box: they upload after the trip saves.
+  const [photos, setPhotos] = useState<File[]>([]);
+  const saveButton = useRef<HTMLButtonElement>(null);
   const fe = state.fieldErrors ?? {};
   const err = (key?: string) => (key ? te(key as Parameters<typeof te>[0]) : "");
 
@@ -174,15 +176,26 @@ export function TripForm({
     setStart(iso);
   };
 
+  // Saved with photos waiting: upload them here, then the trip opens.
+  if (state.savedId) {
+    return (
+      <>
+        <p className="mb-1.5 text-[15px] text-soft">{name}</p>
+        <h1 className="mb-6 text-[clamp(32px,5vw,44px)] leading-none font-extrabold tracking-[-0.03em]">
+          {tf("uploadingTitle")}
+        </h1>
+        <PhotoUploader tripId={state.savedId} initialFiles={photos} />
+      </>
+    );
+  }
+
   return (
     <form
       action={action}
       onSubmit={(e) => {
+        // Only Save needs these checks; "Sí, eliminar" is a button of this form too.
+        if ((e.nativeEvent as SubmitEvent).submitter !== saveButton.current) return;
         // Don't send dates that contradict each other; their messages are already showing.
-        if (uploading) {
-          e.preventDefault();
-          return;
-        }
         if (Object.keys(live).length) {
           e.preventDefault();
           document.querySelector("[data-date-error]")?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -197,6 +210,7 @@ export function TripForm({
       }}
     >
       <input type="hidden" name="payload" value={payload} />
+      {photos.length > 0 && <input type="hidden" name="withPhotos" value="1" />}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-[clamp(34px,4.5vw,44px)] leading-none font-extrabold tracking-[-0.03em]">{title}</h1>
         <div className="flex flex-wrap gap-2.5">
@@ -205,13 +219,14 @@ export function TripForm({
             {tc("cancel")}
           </Link>
           <button
+            ref={saveButton}
             type="submit"
             className="btn btn-primary"
-            disabled={pending || uploading}
-            aria-busy={pending || uploading || undefined}
+            disabled={pending}
+            aria-busy={pending || undefined}
           >
-            {pending || uploading ? <Spinner /> : <Icon name="save" />}
-            {pending ? t("saving") : uploading ? t("waitPhotos") : t("save")}
+            {pending ? <Spinner /> : <Icon name="save" />}
+            {pending ? t("saving") : photos.length ? t("saveWithPhotos", { count: photos.length }) : t("save")}
           </button>
         </div>
       </div>
@@ -432,21 +447,9 @@ export function TripForm({
             {t("summary", { count: stops.length })}
             {dist > 0 ? ` · ${t("summaryDist", { n: dist.toLocaleString(locale), units })}` : ""}
           </p>
-          {trip ? (
-            <div className="mt-2">
-              <PhotoUploader variant="box" tripId={trip.id} photoCount={photoCount} onBusyChange={setUploading} />
-            </div>
-          ) : (
-            <div className="mt-2 flex flex-col items-start gap-2.5 rounded-[10px] border-2 border-dashed border-line p-5">
-              <div className="flex items-center gap-2.5">
-                <span className="text-accent">
-                  <Icon name="camera" size={24} />
-                </span>
-                <strong>{tp("editorTitle")}</strong>
-              </div>
-              <span className="text-sm text-soft">{tp("editorNew")}</span>
-            </div>
-          )}
+          <div className="mt-2">
+            <PhotoPicker files={photos} onChange={setPhotos} photoCount={photoCount} />
+          </div>
           {trip && (
             <div className="mt-4">
               {confirmDelete ? (
@@ -454,9 +457,7 @@ export function TripForm({
                   <span>{t("deleteConfirm")}</span>
                   <SubmitButton
                     icon="trash"
-                    formAction={deleteTrip}
-                    name="id"
-                    value={trip.id}
+                    formAction={deleteTrip.bind(null, trip.id)}
                     className="btn btn-sm btn-danger"
                   >
                     {t("deleteYes")}

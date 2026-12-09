@@ -7,7 +7,7 @@ import { setTripPublic } from "@/app/trips/actions";
 import { AppHeader } from "@/components/AppHeader";
 import { AtlasMap } from "@/components/AtlasMap";
 import { CoverPhoto } from "@/components/CoverPhoto";
-import { StopPhotos, TripPhotosProvider } from "@/components/TripPhotos";
+import { DragHint, NoStopPhotos, PhotoDropZone, StopPhotos, TripPhotosProvider } from "@/components/TripPhotos";
 import { Icon } from "@/components/ui/Icon";
 import { Stamp, tripGradient } from "@/components/ui/Stamp";
 import { SubmitButton } from "@/components/ui/SubmitButton";
@@ -131,11 +131,13 @@ export default async function TripPage({ params, searchParams }: Params) {
         tripId={trip.id}
         tripTitle={trip.title}
         coverId={trip.cover_photo_id}
+        canEdit // the trip was loaded for its owner only
       >
         <main className="mx-auto flex max-w-[1240px] flex-wrap gap-10 px-4 pt-7 pb-16 sm:px-8">
           <div className="grid min-w-0 flex-[3_1_560px] content-start gap-5">
             {trip.description && <p className="max-w-[70ch] text-lg leading-relaxed">{trip.description}</p>}
             <h2 className="sr-only">{t("route")}</h2>
+            <DragHint stopCount={trip.stops.length} />
             <ol className="grid gap-5">
               {trip.stops.map((s, i) => {
                 const from = formatDay(s.arrived_on, locale);
@@ -146,7 +148,7 @@ export default async function TripPage({ params, searchParams }: Params) {
                     <span className="grid size-7 place-items-center rounded-full bg-pin text-sm font-extrabold text-white">
                       {i + 1}
                     </span>
-                    <div className="grid gap-1.5 border-b border-line pb-5">
+                    <PhotoDropZone stopId={s.id} className="grid gap-1.5 border-b border-line pb-5">
                       <div className="flex flex-wrap justify-between gap-3">
                         <h3 className="text-xl font-extrabold">{s.place_name}</h3>
                         {when && <span className="text-sm whitespace-nowrap text-soft">{when}</span>}
@@ -156,17 +158,12 @@ export default async function TripPage({ params, searchParams }: Params) {
                       )}
                       {s.notes && <p className="text-[15px] leading-normal text-body">{s.notes}</p>}
                       <StopPhotos stopId={s.id} name={s.place_name} />
-                    </div>
+                    </PhotoDropZone>
                   </li>
                 );
               })}
             </ol>
-            {photos.some((p) => !p.stopId) && (
-              <section className="grid gap-2.5">
-                <h3 className="text-xl font-extrabold">{tp("noStop")}</h3>
-                <StopPhotos stopId={null} name={tp("noStop")} />
-              </section>
-            )}
+            <NoStopPhotos />
           </div>
 
           <aside className="grid flex-[2_1_340px] content-start gap-4">

@@ -9,7 +9,12 @@ import { createClient } from "@/lib/supabase/server";
 import { tripSchema } from "@/lib/validation";
 
 /** error and fieldErrors hold keys under "errors" in messages/*.json. */
-export type SaveState = { error?: string; fieldErrors?: Record<string, string> };
+export type SaveState = {
+  error?: string;
+  fieldErrors?: Record<string, string>;
+  /** Set instead of leaving the page when photos are waiting to upload. */
+  savedId?: string;
+};
 
 export async function saveTrip(_: SaveState, form: FormData): Promise<SaveState> {
   let raw: unknown;
@@ -40,7 +45,25 @@ export async function saveTrip(_: SaveState, form: FormData): Promise<SaveState>
   }
   revalidatePath("/atlas");
   revalidatePath(`/trips/${id}`);
+  // Photos chosen in the editor upload next, on the same page.
+  if (form.get("withPhotos") === "1") return { savedId: id as string };
   redirect(`/trips/${id}`);
+}
+
+/** Creates a trip from suggested stops (no redirect: its photos upload next). */
+export async function createTrip(raw: unknown): Promise<{ id: string } | { error: string }> {
+  const parsed = tripSchema.safeParse(raw);
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "invalid" };
+  const { stops, ...trip } = parsed.data;
+  if (trip.id) return { error: "invalid" };
+  const supabase = await createClient();
+  const { data: id, error } = await supabase.rpc("save_trip", { p_trip: trip, p_stops: stops });
+  if (error || !id) {
+    console.error(`create trip failed: ${error?.code} ${error?.message}`);
+    return { error: error?.code === "28000" ? "sessionEnded" : "saveFailed" };
+  }
+  revalidatePath("/atlas");
+  return { id: id as string };
 }
 
 /** "Hacer público" / "Hacer privado" from the trip page. */
@@ -59,13 +82,16 @@ export async function setTripPublic(form: FormData) {
   redirect(`/trips/${id.data}`);
 }
 
-export async function deleteTrip(form: FormData) {
-  const id = z.uuid().safeParse(form.get("id"));
-  if (!id.success) return;
+export async function deleteTrip(tripId: string) {
+  const id = z.uuid().safeParse(tripId);
+  if (!id.success) redirect("/atlas");
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();
   const userId = claims?.claims?.sub as string | undefined;
-  if (!userId) return;
+  if (!userId) {
+    console.error("delete trip: no session");
+    redirect(`/trips/${id.data}/edit?error=delete`);
+  }
   const { data: deleted, error } = await supabase
     .from("trips")
     .delete()

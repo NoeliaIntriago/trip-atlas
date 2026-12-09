@@ -12,7 +12,7 @@ Each phase ends with a commit that passes CI. Where a phase changes the database
 | 1     | Sign-in, trips with stops, map, timeline, ES/EN   | Done                      |
 | 2     | New look (B · Muro de postales) and profile setup | Built, waiting for review |
 | 3     | Photos (Cloudflare R2)                            | Done                      |
-| 4     | Stops suggested from photos                       | After 3                   |
+| 4     | Stops suggested from photos                       | Done                      |
 | 5     | Sharing, favourites, want-to-go, collages         | After 4                   |
 | 6     | Launch                                            | Last                      |
 
@@ -62,7 +62,9 @@ Bring the canvas design into the app before adding features, so every later scre
 **Status**
 
 - Done: uploads ("Agregar fotos" page, from the trip page and the editor's "Fotos del viaje" box). Photos are resized to 2048 px plus a 480 px thumbnail, HEIC is converted, the date and GPS are read, and each photo is put on its stop. Deleting a trip deletes its files. Limit: 2 GB per person.
-- The same photo (by a fingerprint of the file) is skipped if the trip already has it. Saving the trip waits while the editor box is uploading.
+- Moving photos: drag a photo to another stop (or "Sin parada") on the trip page, owner only; "Foto movida a … · Deshacer" follows each move. The viewer's "Parada" menu does the same on phones. Not in the editor, which saves only with "Guardar cambios".
+- Placing photos: the nearest stop by GPS (within 30 km), else the stops of that day. When several fit (a day with many stops, or a place visited twice), a photo goes between its neighbours in time; each batch is placed again once all of it is in.
+- The same photo (by a fingerprint of the file) is skipped if the trip already has it. Photos chosen in the editor box wait there (each with a remove button) and upload when the trip is saved, new trips included; then the trip opens.
 - Done: photos under each stop on the trip page (four, "+N", "Ver las N fotos"), a "Sin parada" group, thumbnails in the editor box, and the viewer (arrows, swipe, Esc, thumbnail strip) with "Parada", "Usar de portada" and "Eliminar". The cover shows on the trip page and the postcard. "Ajustar portada" frames it in the trip header by dragging (or arrow keys); the header grows taller on wide screens. Postcards keep the photo centred.
 - Photo links last up to two hours and stay the same within an hour, so the browser caches them.
 - Photo locations are stored rounded to about 100 m. Public pages (phase 5) should still not show photo locations, since photos taken at home would reveal it.
@@ -79,13 +81,19 @@ Bring the canvas design into the app before adding features, so every later scre
 
 ## 4. Stops suggested from photos
 
-- Drop photos onto a trip that has no stops. The app reads GPS and dates (EXIF) and suggests the stops.
-- Each suggested stop can be kept or dropped. A stop close to another gets a "Unir con …" button.
-- Photos without a location can be selected and moved with "Mover a" (a stop is suggested from the date), or dragged onto a stop.
-- The trip name gets a suggestion chip ("Perú, marzo de 2026"). It never overwrites what you typed.
-- The trip dates come from the first and last photo.
+**Status: done.** "Empezar desde fotos" from the new-trip page, at /trips/new/photos.
+
+- Photos are read on the device (date and GPS); nothing uploads until the trip is created.
+- Photos within 10 km of each other become one stop (a place visited twice stays one stop), in the order first visited, named after the town by a reverse lookup with the location rounded to about 1 km. Names can be edited.
+- Stops can be kept or dropped. Stops closer than 40 km get "Unir con …".
+- Any photo can be dragged to another stop or to "Sin parada", or selected and moved with "Mover a" (phones, keyboard); the stop of the photo's day is suggested. Each stop's dates follow the photos it holds.
+- The trip name gets a suggestion chip ("Perú, marzo de 2026") that never overwrites what you typed; if the name is left empty, the suggestion is used.
+- Trip dates come from the first and last photo; each stop's dates from its photos.
+- Creating the trip then uploads every photo to its stop (dropped stops' photos stay in the trip without a stop).
 
 ## 5. Sharing and lists
+
+- The public trip page renders the photo components with `canEdit={false}`: no dragging photos between stops, and no "Parada", "Usar de portada" or "Eliminar" in the viewer.
 
 - **Public trip page** at `/u/<username>/<trip-slug>`, with a link preview.
 - Public pages never show your home: no home dot, no dashed lines to it, and distances without the legs from home.

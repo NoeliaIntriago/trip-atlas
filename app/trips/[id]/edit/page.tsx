@@ -51,6 +51,7 @@ export default async function EditTripPage({
           tripId={trip.id}
           tripTitle={trip.title}
           coverId={trip.cover_photo_id}
+          canEdit // the trip was loaded for its owner only
         >
           <TripForm trip={trip} title={t("editTrip")} units={profile.units} home={home} photoCount={photos.length} />
         </TripPhotosProvider>

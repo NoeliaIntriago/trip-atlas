@@ -41,7 +41,8 @@ export function findTiff(bytes: Uint8Array): number {
   return -1;
 }
 
-async function readMeta(file: File) {
+/** Date and GPS from a photo file, without decoding the image. */
+export async function readMeta(file: File) {
   const none = { takenAt: null, lat: null, lng: null };
   try {
     const exifr = (await import("exifr")).default;
@@ -130,4 +131,32 @@ export function putFile(url: string, blob: Blob, onProgress: (p: number) => void
     signal.addEventListener("abort", () => xhr.abort(), { once: true });
     xhr.send(blob);
   });
+}
+
+/** A small preview (168 px wide) as an object URL, made on the device; null if it can't be read.
+ *  HEIC (iPhone) needs the converter outside Safari. Revoke the URL when done. */
+export async function previewUrl(file: File): Promise<string | null> {
+  try {
+    let bitmap: ImageBitmap;
+    try {
+      bitmap = await createImageBitmap(file, {
+        imageOrientation: "from-image",
+        resizeWidth: 168,
+        resizeQuality: "medium",
+      });
+    } catch {
+      if (!/\.(heic|heif)$/i.test(file.name) && !/hei[cf]/.test(file.type)) return null;
+      const { heicTo } = await import("heic-to/next");
+      bitmap = await heicTo({ blob: file, type: "bitmap", options: { resizeWidth: 168, resizeQuality: "medium" } });
+    }
+    const canvas = document.createElement("canvas");
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+    canvas.getContext("2d")?.drawImage(bitmap, 0, 0);
+    bitmap.close();
+    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/jpeg", 0.7));
+    return blob ? URL.createObjectURL(blob) : null;
+  } catch {
+    return null;
+  }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parsePhoton } from "@/lib/geocode";
+import { parsePhoton, parsePhotonReverse } from "@/lib/geocode";
 
 describe("parsePhoton", () => {
   it("maps features to places and skips duplicates and junk", () => {
@@ -35,5 +35,34 @@ describe("parsePhoton", () => {
   it("handles bad input", () => {
     expect(parsePhoton(null)).toEqual([]);
     expect(parsePhoton({ features: "nope" as unknown })).toEqual([]);
+  });
+});
+
+describe("parsePhotonReverse", () => {
+  it("prefers the town over a restaurant or street name", () => {
+    const place = parsePhotonReverse({
+      features: [
+        {
+          geometry: { coordinates: [-78.42, -1.39] },
+          properties: {
+            type: "house",
+            name: "Convoy",
+            city: "Baños",
+            state: "Tungurahua",
+            country: "Ecuador",
+            countrycode: "ec",
+          },
+        },
+      ],
+    });
+    expect(place).toEqual({ name: "Baños", region: "Tungurahua", country: "Ecuador", country_code: "EC" });
+  });
+  it("uses the name when the result is the town itself, and handles nothing found", () => {
+    expect(
+      parsePhotonReverse({
+        features: [{ geometry: { coordinates: [0, 0] }, properties: { type: "city", name: "Cusco", country: "Perú" } }],
+      })?.name,
+    ).toBe("Cusco");
+    expect(parsePhotonReverse({ features: [] })).toBeNull();
   });
 });

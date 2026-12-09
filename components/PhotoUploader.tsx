@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import { AllPhotos } from "@/components/TripPhotos";
 import { Icon } from "@/components/ui/Icon";
 import { MAX_INPUT_BYTES } from "@/lib/photos";
 import { preparePhoto, putFile } from "@/lib/prepare-photo";
@@ -36,25 +35,23 @@ async function fingerprint(file: File) {
 }
 
 /**
- * "page": the full "Agregar fotos" screen. "box": the editor's "Fotos del viaje" box, which
- * uploads in place so you never leave the editor (and its unsaved changes).
+ * The "Agregar fotos" screen. With initialFiles (photos chosen on an earlier screen: the editor,
+ * or suggested stops) it only shows their progress, and goes to the trip once all are in.
  */
 export function PhotoUploader({
   tripId,
   used = 0,
   quota = 0,
-  variant = "page",
-  photoCount = 0,
-  onBusyChange,
+  initialFiles,
+  stopFor,
 }: {
   tripId: string;
   used?: number;
   quota?: number;
-  variant?: "page" | "box";
-  /** Photos the trip already has (shown in the box). */
-  photoCount?: number;
-  /** Told when uploads start and finish (the editor holds its Save button meanwhile). */
-  onBusyChange?: (busy: boolean) => void;
+  /** Photos to start uploading right away (picked on an earlier screen). */
+  initialFiles?: File[];
+  /** The stop chosen for a photo (null: no stop); undefined lets the server pick by GPS or date. */
+  stopFor?: (file: File) => string | null | undefined;
 }) {
   const t = useTranslations("photos");
   const locale = useLocale();
@@ -79,18 +76,31 @@ export function PhotoUploader({
   const settled = items.filter((it) => it.status === "done" || it.status === "skipped").length;
   const failed = items.filter((it) => it.status === "error").length;
 
-  useEffect(() => onBusyChange?.(busy), [busy, onBusyChange]);
-
-  // In the editor's box: once a batch finishes, reload the trip's photos so the new ones join
-  // the thumbnails, and drop them from the progress list.
-  const [refreshed, setRefreshed] = useState(0);
-  if (variant === "box" && !busy && done > refreshed) {
-    setRefreshed(done);
-    setItems((list) => list.filter((it) => it.status !== "done"));
-  }
+  // Photos handed over: once every one is in, show the trip.
+  const handoff = !!initialFiles?.length;
+  const allIn = handoff && items.length > 0 && !busy && settled === items.length;
+  // Photos placed by the server upload in parallel, each matched without knowing the others:
+  // once a batch is in, place them again together (then the trip opens, if handed over).
+  const toRecheck = useRef<string[]>([]);
   useEffect(() => {
-    if (refreshed) router.refresh();
-  }, [refreshed, router]);
+    if (busy) return;
+    const photoIds = toRecheck.current.splice(0);
+    const after = () => {
+      router.refresh();
+      if (allIn) router.push(`/trips/${tripId}`);
+    };
+    if (!photoIds.length) {
+      if (allIn) after();
+      return;
+    }
+    fetch("/api/photos/rematch", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ tripId, photoIds }),
+    })
+      .catch(() => null) // the first placing stands
+      .finally(after);
+  }, [busy, allIn, router, tripId]);
 
   // Leaving mid-upload loses the rest: ask first.
   useEffect(() => {
@@ -154,6 +164,7 @@ export function PhotoUploader({
           tripId,
           photoId,
           sourceHash,
+          stopId: stopFor?.(file),
           width: photo.width,
           height: photo.height,
           takenAt: photo.takenAt,
@@ -162,6 +173,7 @@ export function PhotoUploader({
         }),
       });
       if (!finish.ok) throw new UploadError((await finish.json().catch(() => ({}))).error ?? "server");
+      if (stopFor?.(file) === undefined) toRecheck.current.push(photoId);
       update(id, { status: "done" });
       files.current.delete(id);
     } catch (e) {
@@ -203,6 +215,14 @@ export function PhotoUploader({
       setItems((list) => list.map((it) => (left.includes(it.id) ? { ...it, status: "error", error: "quota" } : it)));
     }
   }
+
+  // Photos handed over from an earlier screen start once, on arrival.
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current || !initialFiles?.length) return;
+    started.current = true;
+    add(initialFiles);
+  });
 
   function add(list: FileList | File[]) {
     const fresh: Item[] = [];
@@ -267,7 +287,7 @@ export function PhotoUploader({
   const retryable = !busy && failed > 0 && items.some((it) => it.status === "error" && files.current.has(it.id));
 
   const list = (
-    <ul className={variant === "page" ? "mt-3" : "w-full"}>
+    <ul className="mt-3">
       {items.map((it) => {
         const pct =
           it.status === "done" || it.status === "saving" || it.status === "skipped"
@@ -313,16 +333,16 @@ export function PhotoUploader({
       })}
     </ul>
   );
-  const fixButtons = (small: boolean) => (
+  const fixButtons = (
     <>
       {busy && (
-        <button type="button" className={`btn ${small ? "btn-sm" : ""}`} onClick={cancelRest}>
+        <button type="button" className="btn" onClick={cancelRest}>
           <Icon name="x" />
           {t("cancelRest")}
         </button>
       )}
       {retryable && (
-        <button type="button" className={`btn ${small ? "btn-sm" : ""}`} onClick={retry}>
+        <button type="button" className="btn" onClick={retry}>
           <Icon name="refresh" />
           {t("retry")}
         </button>
@@ -330,65 +350,38 @@ export function PhotoUploader({
     </>
   );
 
-  if (variant === "box") {
-    return (
-      <div
-        {...drop}
-        className={`flex flex-col items-start gap-2.5 rounded-[10px] border-2 border-dashed p-5 ${
-          dragging ? "bg-accent-soft border-accent" : "border-line"
-        }`}
-      >
-        <div className="flex flex-wrap items-center gap-2.5">
-          <span className="text-accent">
-            <Icon name="camera" size={24} />
-          </span>
-          <strong>{t("editorTitle")}</strong>
-          <span className="text-sm text-soft">{t("count", { count: photoCount + done })}</span>
-        </div>
-        <span className="text-sm text-soft">{t("editorHint")}</span>
-        {photoCount > 0 && <AllPhotos />}
-        <label className="btn btn-sm relative has-focus-visible:outline-3 has-focus-visible:outline-accent">
-          <Icon name="upload" />
-          {t("choose")}
-          {fileInput}
-        </label>
-        {items.length > 0 && (
-          <div className="grid w-full gap-2.5" aria-live="polite">
-            <span className="text-sm text-soft">{t("ready", { done: settled, total: items.length })}</span>
-            {list}
-            {(busy || retryable) && <div className="flex flex-wrap gap-2">{fixButtons(true)}</div>}
-          </div>
-        )}
-      </div>
-    );
-  }
-
   return (
     <div className="flex flex-wrap gap-8">
-      <div className="flex min-w-0 flex-[1_1_460px] flex-col gap-4">
-        <label
-          {...drop}
-          className={`relative flex cursor-pointer flex-col items-center gap-2.5 rounded-xl border-2 border-dashed border-accent px-6 py-10 text-center has-focus-visible:outline-3 has-focus-visible:outline-accent ${
-            dragging ? "bg-accent-soft" : "bg-mist"
-          }`}
-        >
-          <span className="text-accent">
-            <Icon name="upload" size={36} />
-          </span>
-          <strong className="text-xl">{t("drop")}</strong>
-          <span className="text-[15px] text-soft">{t("dropHint")}</span>
-          {fileInput}
-        </label>
-        <p className="text-sm text-soft">{t("explain")}</p>
-        <p className="text-sm text-soft">{usedText}</p>
-      </div>
+      {!handoff && (
+        <div className="flex min-w-0 flex-[1_1_460px] flex-col gap-4">
+          <label
+            {...drop}
+            className={`relative flex cursor-pointer flex-col items-center gap-2.5 rounded-xl border-2 border-dashed border-accent px-6 py-10 text-center has-focus-visible:outline-3 has-focus-visible:outline-accent ${
+              dragging ? "bg-accent-soft" : "bg-mist"
+            }`}
+          >
+            <span className="text-accent">
+              <Icon name="upload" size={36} />
+            </span>
+            <strong className="text-xl">{t("drop")}</strong>
+            <span className="text-[15px] text-soft">{t("dropHint")}</span>
+            {fileInput}
+          </label>
+          <p className="text-sm text-soft">{t("explain")}</p>
+          <p className="text-sm text-soft">{usedText}</p>
+        </div>
+      )}
 
       <div className="min-w-0 flex-[1_1_460px]" aria-live="polite">
         {items.length > 0 && (
           <>
             <div className="flex items-baseline justify-between gap-3">
               <h2 className="text-[22px] font-extrabold">
-                {busy ? t("uploading", { count: items.length }) : t("uploaded", { count: done })}
+                {busy
+                  ? t("uploading", { count: items.length })
+                  : allIn
+                    ? t("openingTrip")
+                    : t("uploaded", { count: done })}
               </h2>
               <span className="text-sm text-soft">{t("ready", { done: settled, total: items.length })}</span>
             </div>
@@ -412,7 +405,7 @@ export function PhotoUploader({
               </div>
             ) : (
               <div className="mt-4 flex flex-wrap gap-2.5">
-                {fixButtons(false)}
+                {fixButtons}
                 <Link
                   href={`/trips/${tripId}`}
                   className="btn btn-primary"

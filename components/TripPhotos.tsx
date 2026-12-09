@@ -9,7 +9,17 @@ import { Spinner } from "@/components/ui/Spinner";
 import type { TripPhoto } from "@/lib/trip-photos";
 
 type StopRef = { id: string; name: string };
-type Ctx = { photos: TripPhoto[]; open: (photoId: string) => void; stopName: (id: string | null) => string };
+type Ctx = {
+  photos: TripPhoto[];
+  open: (photoId: string) => void;
+  stopName: (id: string | null) => string;
+  /** The trip's owner: may move, delete and choose the cover (never on a public page). */
+  canEdit: boolean;
+  /** The photo being dragged to another stop, if any. */
+  dragging: string | null;
+  setDragging: (id: string | null) => void;
+  move: (photoId: string, stopId: string | null) => void;
+};
 const PhotosContext = createContext<Ctx | null>(null);
 const usePhotos = () => {
   const c = useContext(PhotosContext);
@@ -24,6 +34,7 @@ export function TripPhotosProvider({
   tripId,
   tripTitle,
   coverId,
+  canEdit,
   children,
 }: {
   photos: TripPhoto[];
@@ -31,22 +42,79 @@ export function TripPhotosProvider({
   tripId: string;
   tripTitle: string;
   coverId: string | null;
+  /** Only for the trip's owner. A public page passes false: no dragging, no editing in the viewer. */
+  canEdit: boolean;
   children: React.ReactNode;
 }) {
   const t = useTranslations("photos");
   const [openId, setOpenId] = useState<string | null>(null);
+  const [dragging, setDragging] = useState<string | null>(null);
+  // After a move: "Foto movida a … · Deshacer", or that it failed.
+  const [notice, setNotice] = useState<{ photoId: string; from: string | null; to: string | null } | "failed" | null>(
+    null,
+  );
+  const [, startMove] = useTransition();
+  // Photos dragged to another stop show there at once; the saved list replaces them.
+  const [moves, setMoves] = useState<Record<string, string | null>>({});
+  const [base, setBase] = useState(photos);
+  if (base !== photos) {
+    setBase(photos);
+    setMoves({});
+  }
+  const shown = photos.map((p) => (p.id in moves ? { ...p, stopId: moves[p.id] } : p));
   const stopName = (id: string | null) => stops.find((s) => s.id === id)?.name ?? t("noStop");
+  const move = (photoId: string, stopId: string | null, undoing = false) => {
+    if (!canEdit) return;
+    const from = shown.find((p) => p.id === photoId)?.stopId ?? null;
+    setNotice(null);
+    setMoves((m) => ({ ...m, [photoId]: stopId }));
+    startMove(async () => {
+      const r = await setPhotoStop(photoId, stopId);
+      if (!r.ok) {
+        setMoves((m) => {
+          const next = { ...m };
+          delete next[photoId];
+          return next;
+        });
+        setNotice("failed");
+      } else if (!undoing) setNotice({ photoId, from, to: stopId });
+    });
+  };
+  useEffect(() => {
+    if (!notice) return;
+    const id = setTimeout(() => setNotice(null), 6000);
+    return () => clearTimeout(id);
+  }, [notice]);
   return (
-    <PhotosContext.Provider value={{ photos, open: setOpenId, stopName }}>
+    <PhotosContext.Provider value={{ photos: shown, open: setOpenId, stopName, canEdit, dragging, setDragging, move }}>
       {children}
+      <div aria-live="polite" className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2">
+        {notice === "failed" ? (
+          <p role="alert" className="rounded-lg bg-ink px-4 py-3 text-[15px] font-semibold text-surface shadow-lg">
+            {t("moveFailed")}
+          </p>
+        ) : notice ? (
+          <p className="flex items-center gap-3 rounded-lg bg-ink py-2 pr-2 pl-4 text-[15px] font-semibold whitespace-nowrap text-surface shadow-lg">
+            {t("moved", { place: stopName(notice.to) })}
+            <button
+              type="button"
+              className="text-accent-soft min-h-9 cursor-pointer rounded-md px-3 font-bold underline-offset-2 hover:underline"
+              onClick={() => move(notice.photoId, notice.from, true)}
+            >
+              {t("undo")}
+            </button>
+          </p>
+        ) : null}
+      </div>
       {openId && (
         <PhotoViewer
-          photos={photos}
+          photos={shown}
           startId={openId}
           stops={stops}
           tripId={tripId}
           tripTitle={tripTitle}
           coverId={coverId}
+          canEdit={canEdit}
           stopName={stopName}
           onClose={() => setOpenId(null)}
         />
@@ -66,12 +134,20 @@ function Thumb({
   className?: string;
   children?: React.ReactNode;
 }) {
-  const { open } = usePhotos();
+  const { open, setDragging, canEdit } = usePhotos();
   return (
     <button
       type="button"
       aria-label={label}
       onClick={() => open(photo.id)}
+      draggable={canEdit}
+      onDragStart={(e) => {
+        if (!canEdit) return;
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", photo.id);
+        setDragging(photo.id);
+      }}
+      onDragEnd={() => setDragging(null)}
       className={`relative block cursor-zoom-in overflow-hidden rounded bg-mist focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent ${className}`}
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- signed R2 links, already resized */}
@@ -118,6 +194,68 @@ export function StopPhotos({ stopId, name }: { stopId: string | null; name: stri
   );
 }
 
+/** A stop (or, with null, "Sin parada") that takes a photo dragged from another stop. */
+export function PhotoDropZone({
+  stopId,
+  className = "",
+  children,
+}: {
+  stopId: string | null;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  const { dragging, setDragging, move, photos, canEdit } = usePhotos();
+  const [over, setOver] = useState(false);
+  const from = photos.find((p) => p.id === dragging)?.stopId;
+  const takes = canEdit && dragging !== null && from !== stopId;
+  return (
+    <div
+      className={`${className} ${
+        takes && over ? "bg-accent-soft rounded-lg outline-2 outline-offset-4 outline-accent outline-dashed" : ""
+      }`}
+      onDragOver={(e) => {
+        if (!takes) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+        setOver(true);
+      }}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) setOver(false);
+      }}
+      onDrop={(e) => {
+        e.preventDefault();
+        setOver(false);
+        if (takes) move(dragging!, stopId);
+        setDragging(null);
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
+/** "Sin parada" on the trip page: its photos, and a place to drop one while dragging. */
+export function NoStopPhotos() {
+  const t = useTranslations("photos");
+  const { photos, dragging } = usePhotos();
+  const has = photos.some((p) => !p.stopId);
+  if (!has && !dragging) return null;
+  return (
+    <PhotoDropZone stopId={null} className="grid gap-2.5">
+      <h3 className="text-xl font-extrabold">{t("noStop")}</h3>
+      {has ? <StopPhotos stopId={null} name={t("noStop")} /> : <p className="text-sm text-soft">{t("dropNoStop")}</p>}
+    </PhotoDropZone>
+  );
+}
+
+/** "Arrastra una foto…": shown when there's somewhere to move photos to. */
+export function DragHint({ stopCount }: { stopCount: number }) {
+  const t = useTranslations("photos");
+  const { photos, canEdit } = usePhotos();
+  if (!canEdit || !photos.length || stopCount < 2) return null;
+  return <p className="text-sm text-soft">{t("dragHint")}</p>;
+}
+
 /** Every photo as small thumbnails (the editor's "Fotos del viaje" box). */
 export function AllPhotos() {
   const t = useTranslations("photos");
@@ -152,6 +290,7 @@ function PhotoViewer({
   tripId,
   tripTitle,
   coverId,
+  canEdit,
   stopName,
   onClose,
 }: {
@@ -161,6 +300,7 @@ function PhotoViewer({
   tripId: string;
   tripTitle: string;
   coverId: string | null;
+  canEdit: boolean;
   stopName: (id: string | null) => string;
   onClose: () => void;
 }) {
@@ -279,7 +419,7 @@ function PhotoViewer({
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {confirmDelete ? (
+          {!canEdit ? null : confirmDelete ? (
             <>
               <span className="text-sm font-semibold">{t("deleteConfirm")}</span>
               <button type="button" className={pill} onClick={() => setConfirmDelete(false)} disabled={pending}>

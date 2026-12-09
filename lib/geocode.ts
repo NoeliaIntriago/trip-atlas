@@ -38,3 +38,23 @@ export function parsePhoton(json: unknown): Place[] {
   }
   return out;
 }
+
+/**
+ * The town or city at a point, from a Photon reverse lookup. Reverse results are often a
+ * restaurant or a street, so the town is preferred over the feature's own name.
+ */
+export function parsePhotonReverse(json: unknown): Omit<Place, "lat" | "lng" | "label"> | null {
+  const f = (json as { features?: (PhotonFeature & { properties: { county?: string; district?: string } })[] })
+    ?.features?.[0];
+  if (!f) return null;
+  const p = f.properties ?? {};
+  const town = ["city", "town", "village", "locality"].includes(p.type ?? "") ? p.name : undefined;
+  const name = town ?? p.city ?? p.county ?? p.district ?? p.name;
+  if (!name) return null;
+  return {
+    name,
+    region: p.state && p.state !== name ? p.state : null,
+    country: p.country ?? null,
+    country_code: p.countrycode?.toUpperCase().slice(0, 2) ?? null,
+  };
+}
