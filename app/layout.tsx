@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { NextIntlClientProvider } from "next-intl";
 import { Suspense } from "react";
+import { BackToTop } from "@/components/BackToTop";
 import { NavProgress } from "@/components/NavProgress";
 import { cookies } from "next/headers";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -38,7 +39,10 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <Suspense>
           <NavProgress />
         </Suspense>
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider>
+          {children}
+          <BackToTop />
+        </NextIntlClientProvider>
       </body>
     </html>
   );

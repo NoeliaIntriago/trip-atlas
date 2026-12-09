@@ -20,7 +20,8 @@
     "signOut": "Sign out",
     "back": "Back",
     "loading": "Loading…",
-    "pickDate": "Pick a date"
+    "pickDate": "Pick a date",
+    "backToTop": "Back to top"
   },
   "home": {
     "title": "Every trip you've taken, on one map.",
