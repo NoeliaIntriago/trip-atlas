@@ -6,6 +6,8 @@ import { z } from "zod";
 import { setTripPublic } from "@/app/trips/actions";
 import { AppHeader } from "@/components/AppHeader";
 import { AtlasMap } from "@/components/AtlasMap";
+import { CoverPhoto } from "@/components/CoverPhoto";
+import { StopPhotos, TripPhotosProvider } from "@/components/TripPhotos";
 import { Icon } from "@/components/ui/Icon";
 import { Stamp, tripGradient } from "@/components/ui/Stamp";
 import { SubmitButton } from "@/components/ui/SubmitButton";
@@ -21,6 +23,7 @@ import {
   tripKm,
 } from "@/lib/geo";
 import { requireProfile } from "@/lib/profile";
+import { loadTripPhotos } from "@/lib/trip-photos";
 import { TRIP_SELECT, type Trip } from "@/lib/types";
 
 type Params = { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string }> };
@@ -47,7 +50,9 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function TripPage({ params, searchParams }: Params) {
   const { id } = await params;
   const { error } = await searchParams;
-  const { trip, profile, email, home } = await loadTrip(id);
+  const { trip, profile, email, home, supabase } = await loadTrip(id);
+  const photos = await loadTripPhotos(supabase, trip);
+  const cover = photos.find((p) => p.id === trip.cover_photo_id);
   const [t, tp, locale] = await Promise.all([getTranslations("trip"), getTranslations("photos"), getLocale()]);
 
   const days = tripDays(trip);
@@ -73,7 +78,21 @@ export default async function TripPage({ params, searchParams }: Params) {
   return (
     <>
       <AppHeader profile={profile} email={email} />
-      <section className="relative h-[320px]" style={{ background: tripGradient(trip.id) }}>
+      <section
+        // With a photo, taller on wide screens so the strip shows more than a band of it.
+        className={`relative ${cover ? "h-[clamp(320px,30vw,480px)]" : "h-[320px]"}`}
+        style={{ background: tripGradient(trip.id) }}
+      >
+        {cover && (
+          <CoverPhoto
+            tripId={trip.id}
+            src={cover.src}
+            width={cover.width}
+            height={cover.height}
+            x={trip.cover_x}
+            y={trip.cover_y}
+          />
+        )}
         <div className="absolute top-5 right-4 sm:right-8">
           <Stamp code={code} year={year} size={64} />
         </div>
@@ -106,85 +125,100 @@ export default async function TripPage({ params, searchParams }: Params) {
         </div>
       </section>
 
-      <main className="mx-auto flex max-w-[1240px] flex-wrap gap-10 px-4 pt-7 pb-16 sm:px-8">
-        <div className="grid min-w-0 flex-[3_1_560px] content-start gap-5">
-          {trip.description && <p className="max-w-[70ch] text-lg leading-relaxed">{trip.description}</p>}
-          <h2 className="sr-only">{t("route")}</h2>
-          <ol className="grid gap-5">
-            {trip.stops.map((s, i) => {
-              const from = formatDay(s.arrived_on, locale);
-              const to = formatDay(leave[i], locale);
-              const when = from && to && from !== to ? t("stopDates", { from, to }) : from || to;
-              return (
-                <li key={s.id} className="grid grid-cols-[28px_minmax(0,1fr)] gap-3.5">
-                  <span className="grid size-7 place-items-center rounded-full bg-pin text-sm font-extrabold text-white">
-                    {i + 1}
-                  </span>
-                  <div className="grid gap-1.5 border-b border-line pb-5">
-                    <div className="flex flex-wrap justify-between gap-3">
-                      <h3 className="text-xl font-extrabold">{s.place_name}</h3>
-                      {when && <span className="text-sm whitespace-nowrap text-soft">{when}</span>}
+      <TripPhotosProvider
+        photos={photos}
+        stops={trip.stops.map((s) => ({ id: s.id, name: s.place_name }))}
+        tripId={trip.id}
+        tripTitle={trip.title}
+        coverId={trip.cover_photo_id}
+      >
+        <main className="mx-auto flex max-w-[1240px] flex-wrap gap-10 px-4 pt-7 pb-16 sm:px-8">
+          <div className="grid min-w-0 flex-[3_1_560px] content-start gap-5">
+            {trip.description && <p className="max-w-[70ch] text-lg leading-relaxed">{trip.description}</p>}
+            <h2 className="sr-only">{t("route")}</h2>
+            <ol className="grid gap-5">
+              {trip.stops.map((s, i) => {
+                const from = formatDay(s.arrived_on, locale);
+                const to = formatDay(leave[i], locale);
+                const when = from && to && from !== to ? t("stopDates", { from, to }) : from || to;
+                return (
+                  <li key={s.id} className="grid grid-cols-[28px_minmax(0,1fr)] gap-3.5">
+                    <span className="grid size-7 place-items-center rounded-full bg-pin text-sm font-extrabold text-white">
+                      {i + 1}
+                    </span>
+                    <div className="grid gap-1.5 border-b border-line pb-5">
+                      <div className="flex flex-wrap justify-between gap-3">
+                        <h3 className="text-xl font-extrabold">{s.place_name}</h3>
+                        {when && <span className="text-sm whitespace-nowrap text-soft">{when}</span>}
+                      </div>
+                      {(s.region || s.country) && (
+                        <p className="text-sm text-soft">{[s.region, s.country].filter(Boolean).join(", ")}</p>
+                      )}
+                      {s.notes && <p className="text-[15px] leading-normal text-body">{s.notes}</p>}
+                      <StopPhotos stopId={s.id} name={s.place_name} />
                     </div>
-                    {(s.region || s.country) && (
-                      <p className="text-sm text-soft">{[s.region, s.country].filter(Boolean).join(", ")}</p>
-                    )}
-                    {s.notes && <p className="text-[15px] leading-normal text-body">{s.notes}</p>}
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
+                  </li>
+                );
+              })}
+            </ol>
+            {photos.some((p) => !p.stopId) && (
+              <section className="grid gap-2.5">
+                <h3 className="text-xl font-extrabold">{tp("noStop")}</h3>
+                <StopPhotos stopId={null} name={tp("noStop")} />
+              </section>
+            )}
+          </div>
 
-        <aside className="grid flex-[2_1_340px] content-start gap-4">
-          <div className="overflow-hidden rounded-[10px] border border-line">
-            <AtlasMap
-              className="h-[300px]"
-              home={home}
-              trips={[
-                {
-                  id: trip.id,
-                  title: trip.title,
-                  from_home: trip.from_home,
-                  stops: trip.stops.map((s) => ({
-                    tripId: trip.id,
+          <aside className="grid flex-[2_1_340px] content-start gap-4">
+            <div className="overflow-hidden rounded-[10px] border border-line">
+              <AtlasMap
+                className="h-[300px]"
+                home={home}
+                trips={[
+                  {
+                    id: trip.id,
                     title: trip.title,
-                    place: s.place_name,
-                    lat: s.lat,
-                    lng: s.lng,
-                  })),
-                },
-              ]}
-            />
-          </div>
-          <ul aria-label={t("totals")} className="grid grid-cols-3 gap-3">
-            {totals.map(([n, label]) => (
-              <li key={label} className="rounded-lg bg-mist p-3.5">
-                <div className="text-[26px] font-extrabold">{n.toLocaleString(locale)}</div>
-                <div className="text-sm text-soft">{label}</div>
-              </li>
-            ))}
-          </ul>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="flex items-center gap-2 text-sm text-soft">
-              <Icon name={trip.is_public ? "globe" : "lock"} size={16} />
-              {trip.is_public ? t("publicLine") : t("privateLine")}
-            </p>
-            <form action={setTripPublic}>
-              <input type="hidden" name="id" value={trip.id} />
-              <input type="hidden" name="public" value={trip.is_public ? "0" : "1"} />
-              <SubmitButton icon={trip.is_public ? "lock" : "globe"} className="btn btn-sm">
-                {trip.is_public ? t("makePrivate") : t("makePublic")}
-              </SubmitButton>
-            </form>
-          </div>
-          {error === "public" && (
-            <p role="alert" className="text-sm text-danger">
-              {t("toggleFailed")}
-            </p>
-          )}
-        </aside>
-      </main>
+                    from_home: trip.from_home,
+                    stops: trip.stops.map((s) => ({
+                      tripId: trip.id,
+                      title: trip.title,
+                      place: s.place_name,
+                      lat: s.lat,
+                      lng: s.lng,
+                    })),
+                  },
+                ]}
+              />
+            </div>
+            <ul aria-label={t("totals")} className="grid grid-cols-3 gap-3">
+              {totals.map(([n, label]) => (
+                <li key={label} className="rounded-lg bg-mist p-3.5">
+                  <div className="text-[26px] font-extrabold">{n.toLocaleString(locale)}</div>
+                  <div className="text-sm text-soft">{label}</div>
+                </li>
+              ))}
+            </ul>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="flex items-center gap-2 text-sm text-soft">
+                <Icon name={trip.is_public ? "globe" : "lock"} size={16} />
+                {trip.is_public ? t("publicLine") : t("privateLine")}
+              </p>
+              <form action={setTripPublic}>
+                <input type="hidden" name="id" value={trip.id} />
+                <input type="hidden" name="public" value={trip.is_public ? "0" : "1"} />
+                <SubmitButton icon={trip.is_public ? "lock" : "globe"} className="btn btn-sm">
+                  {trip.is_public ? t("makePrivate") : t("makePublic")}
+                </SubmitButton>
+              </form>
+            </div>
+            {error === "public" && (
+              <p role="alert" className="text-sm text-danger">
+                {t("toggleFailed")}
+              </p>
+            )}
+          </aside>
+        </main>
+      </TripPhotosProvider>
     </>
   );
 }

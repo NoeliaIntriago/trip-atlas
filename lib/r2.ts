@@ -32,13 +32,21 @@ export async function signUpload(key: string, seconds = 900) {
   return signed.url;
 }
 
-/** A link to view one file, valid for `seconds`. Always served as a JPEG image. */
-export async function signView(key: string, seconds = 3600) {
+/**
+ * A link to view one file, always served as a JPEG. Links are signed from the start of the
+ * current hour and last two hours, so the same photo keeps the same link for an hour and the
+ * browser can cache it, while every link still stops working within two hours.
+ */
+export async function signView(key: string) {
   const { base, client } = config();
+  const hour = new Date(Math.floor(Date.now() / 3_600_000) * 3_600_000);
   const url = new URL(objectUrl(base, key));
-  url.searchParams.set("X-Amz-Expires", String(seconds));
+  url.searchParams.set("X-Amz-Expires", "7200");
   url.searchParams.set("response-content-type", "image/jpeg");
-  const signed = await client.sign(new Request(url), { aws: { signQuery: true } });
+  url.searchParams.set("response-cache-control", "private, max-age=3600");
+  const signed = await client.sign(new Request(url), {
+    aws: { signQuery: true, datetime: hour.toISOString().replace(/[:-]|\.\d{3}/g, "") },
+  });
   return signed.url;
 }
 

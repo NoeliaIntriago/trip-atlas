@@ -15,7 +15,16 @@ type Preset = "all" | "thisYear" | "last12" | number | "custom";
 const PAGE = 24;
 
 /** The map and the trip postcards, with the date filter and sort shared by both. */
-export function AtlasView({ trips, home }: { trips: Trip[]; home: Home | null }) {
+export function AtlasView({
+  trips,
+  home,
+  covers = {},
+}: {
+  trips: Trip[];
+  home: Home | null;
+  /** Cover photo links by trip id. */
+  covers?: Record<string, string>;
+}) {
   const t = useTranslations("atlas");
   const tt = useTranslations("trip");
   const locale = useLocale();
@@ -164,6 +173,7 @@ export function AtlasView({ trips, home }: { trips: Trip[]; home: Home | null })
                 <Postcard
                   key={trip.id}
                   trip={trip}
+                  cover={covers[trip.id]}
                   dates={datesOf(trip)}
                   year={parseDay(trip.start_date)?.getFullYear().toString()}
                 />

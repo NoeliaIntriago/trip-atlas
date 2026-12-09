@@ -7,6 +7,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Stamp } from "@/components/ui/Stamp";
 import { atlasStats, distance, sortTrips } from "@/lib/geo";
 import { requireProfile } from "@/lib/profile";
+import { coverThumbs } from "@/lib/trip-photos";
 import { TRIP_SELECT, type Trip } from "@/lib/types";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -20,6 +21,7 @@ export default async function AtlasPage() {
   const { data, error } = await supabase.from("trips").select(TRIP_SELECT).eq("user_id", userId);
   if (error) console.error(`load trips failed: ${error.code} ${error.message}`);
   const trips = sortTrips((data ?? []) as unknown as Trip[]);
+  const covers = await coverThumbs(supabase, trips);
   const stats = atlasStats(trips, home);
   const figures: [number, string][] = [
     [stats.trips, t("stats.trips", { count: stats.trips })],
@@ -57,7 +59,7 @@ export default async function AtlasPage() {
       ) : trips.length === 0 ? (
         <EmptyAtlas t={t} addLabel={tn("addTrip")} />
       ) : (
-        <AtlasView trips={trips} home={home} />
+        <AtlasView trips={trips} home={home} covers={covers} />
       )}
     </>
   );

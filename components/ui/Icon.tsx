@@ -10,6 +10,7 @@ const PATHS = {
   x: <path d="M6 6l12 12M18 6L6 18" />,
   left: <path d="M15 18l-6-6 6-6" />,
   right: <path d="M5 12h14M13 6l6 6-6 6" />,
+  chevron: <path d="M9 6l6 6-6 6" />,
   up: <path d="M12 19V5M6 11l6-6 6 6" />,
   down: <path d="M12 5v14M6 13l6 6 6-6" />,
   check: <path d="M5 12.5l4.5 4.5L19 7" />,
@@ -68,6 +69,9 @@ const PATHS = {
   send: <path d="M4 12l16-8-6 16-2.5-6.5z" />,
   refresh: <path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" />,
   upload: <path d="M12 16V4M7 9l5-5 5 5M4 20h16" />,
+  image: (
+    <path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM4 16l5-5 4 4 3-3 4 4M15.5 8.5h.01" />
+  ),
   skip: <path d="M5 6l8 6-8 6zM15 6v12" />,
   map: <path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14" />,
   sun: (

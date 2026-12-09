@@ -24,6 +24,10 @@ export type Trip = {
   is_public: boolean;
   /** Left from home and came back: the way there and back counts in the distance. */
   from_home: boolean;
+  cover_photo_id: string | null;
+  /** Point of the cover kept in view in the trip header, percent from left / top. */
+  cover_x: number;
+  cover_y: number;
   stops: Stop[];
 };
 
@@ -39,7 +43,7 @@ export type Place = {
 };
 
 export const TRIP_SELECT =
-  "id,user_id,title,slug,description,start_date,end_date,is_public,from_home," +
+  "id,user_id,title,slug,description,start_date,end_date,is_public,from_home,cover_photo_id,cover_x,cover_y," +
   "stops(id,trip_id,position,place_name,region,country,country_code,lat,lng,arrived_on,departed_on,notes)";
 
 export type Units = "km" | "mi";

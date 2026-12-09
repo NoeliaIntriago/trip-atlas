@@ -2,12 +2,16 @@ import Link from "next/link";
 import { Stamp, tripGradient } from "@/components/ui/Stamp";
 import type { Trip } from "@/lib/types";
 
-/** A trip as a postcard: colour block with a stamp, then dates, name, route and note. */
-export function Postcard({ trip, dates, year }: { trip: Trip; dates: string; year?: string }) {
+/** A trip as a postcard: cover photo (or colour block) with a stamp, then dates, name, route and note. */
+export function Postcard({ trip, dates, year, cover }: { trip: Trip; dates: string; year?: string; cover?: string }) {
   const code = trip.stops.find((s) => s.country_code)?.country_code ?? "?";
   return (
     <article id={`trip-${trip.id}`} className="postcard relative scroll-mt-5 transition-shadow">
-      <div className="relative h-[200px]" style={{ background: tripGradient(trip.id) }}>
+      <div className="relative h-[200px] overflow-hidden" style={{ background: tripGradient(trip.id) }}>
+        {cover && (
+          // eslint-disable-next-line @next/next/no-img-element -- signed R2 link, already resized
+          <img src={cover} alt="" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" />
+        )}
         <div className="absolute top-3 right-3">
           <Stamp code={code} year={year} />
         </div>

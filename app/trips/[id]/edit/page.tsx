@@ -4,6 +4,8 @@ import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { AppHeader } from "@/components/AppHeader";
 import { TripForm } from "@/components/TripForm";
+import { TripPhotosProvider } from "@/components/TripPhotos";
+import { loadTripPhotos } from "@/lib/trip-photos";
 import { sortTrips } from "@/lib/geo";
 import { requireProfile } from "@/lib/profile";
 import { TRIP_SELECT, type Trip } from "@/lib/types";
@@ -31,7 +33,7 @@ export default async function EditTripPage({
   const [t, te, photos] = await Promise.all([
     getTranslations("meta"),
     getTranslations("editor"),
-    supabase.from("photos").select("id", { count: "exact", head: true }).eq("trip_id", id),
+    loadTripPhotos(supabase, trip),
   ]);
 
   return (
@@ -43,7 +45,15 @@ export default async function EditTripPage({
             {te("deleteFailed")}
           </p>
         )}
-        <TripForm trip={trip} title={t("editTrip")} units={profile.units} home={home} photoCount={photos.count ?? 0} />
+        <TripPhotosProvider
+          photos={photos}
+          stops={trip.stops.map((s) => ({ id: s.id, name: s.place_name }))}
+          tripId={trip.id}
+          tripTitle={trip.title}
+          coverId={trip.cover_photo_id}
+        >
+          <TripForm trip={trip} title={t("editTrip")} units={profile.units} home={home} photoCount={photos.length} />
+        </TripPhotosProvider>
       </main>
     </>
   );

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { AllPhotos } from "@/components/TripPhotos";
 import { Icon } from "@/components/ui/Icon";
 import { MAX_INPUT_BYTES } from "@/lib/photos";
 import { preparePhoto, putFile } from "@/lib/prepare-photo";
@@ -79,6 +80,17 @@ export function PhotoUploader({
   const failed = items.filter((it) => it.status === "error").length;
 
   useEffect(() => onBusyChange?.(busy), [busy, onBusyChange]);
+
+  // In the editor's box: once a batch finishes, reload the trip's photos so the new ones join
+  // the thumbnails, and drop them from the progress list.
+  const [refreshed, setRefreshed] = useState(0);
+  if (variant === "box" && !busy && done > refreshed) {
+    setRefreshed(done);
+    setItems((list) => list.filter((it) => it.status !== "done"));
+  }
+  useEffect(() => {
+    if (refreshed) router.refresh();
+  }, [refreshed, router]);
 
   // Leaving mid-upload loses the rest: ask first.
   useEffect(() => {
@@ -334,6 +346,7 @@ export function PhotoUploader({
           <span className="text-sm text-soft">{t("count", { count: photoCount + done })}</span>
         </div>
         <span className="text-sm text-soft">{t("editorHint")}</span>
+        {photoCount > 0 && <AllPhotos />}
         <label className="btn btn-sm relative has-focus-visible:outline-3 has-focus-visible:outline-accent">
           <Icon name="upload" />
           {t("choose")}

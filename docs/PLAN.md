@@ -11,7 +11,7 @@ Each phase ends with a commit that passes CI. Where a phase changes the database
 | ----- | ------------------------------------------------- | ------------------------- |
 | 1     | Sign-in, trips with stops, map, timeline, ES/EN   | Done                      |
 | 2     | New look (B · Muro de postales) and profile setup | Built, waiting for review |
-| 3     | Photos (Cloudflare R2)                            | In progress: uploads done |
+| 3     | Photos (Cloudflare R2)                            | Done                      |
 | 4     | Stops suggested from photos                       | After 3                   |
 | 5     | Sharing, favourites, want-to-go, collages         | After 4                   |
 | 6     | Launch                                            | Last                      |
@@ -63,7 +63,8 @@ Bring the canvas design into the app before adding features, so every later scre
 
 - Done: uploads ("Agregar fotos" page, from the trip page and the editor's "Fotos del viaje" box). Photos are resized to 2048 px plus a 480 px thumbnail, HEIC is converted, the date and GPS are read, and each photo is put on its stop. Deleting a trip deletes its files. Limit: 2 GB per person.
 - The same photo (by a fingerprint of the file) is skipped if the trip already has it. Saving the trip waits while the editor box is uploading.
-- Next: showing photos on the trip page and in the editor, deleting them, and the viewer; then moving a photo to another stop and choosing the cover.
+- Done: photos under each stop on the trip page (four, "+N", "Ver las N fotos"), a "Sin parada" group, thumbnails in the editor box, and the viewer (arrows, swipe, Esc, thumbnail strip) with "Parada", "Usar de portada" and "Eliminar". The cover shows on the trip page and the postcard. "Ajustar portada" frames it in the trip header by dragging (or arrow keys); the header grows taller on wide screens. Postcards keep the photo centred.
+- Photo links last up to two hours and stay the same within an hour, so the browser caches them.
 - Photo locations are stored rounded to about 100 m. Public pages (phase 5) should still not show photo locations, since photos taken at home would reveal it.
 - Known gap: the per-person limit is checked by the server, but a signed-in person calling the database directly could get around it. Closing that needs the Supabase secret key on the server; fine while sign-up is invite-only.
 
