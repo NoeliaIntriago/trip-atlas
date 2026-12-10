@@ -143,3 +143,44 @@ export function tripNameSuggestion(countries: string[], from: string | null, to:
   const text = [place, when].filter(Boolean).join(", ");
   return text ? text[0].toUpperCase() + text.slice(1) : null;
 }
+
+/** A suggested excursion: photos leave a stop and come back to it later. */
+export type Outing = {
+  /** Stable while the photos stay put: the base and its places. */
+  id: string;
+  base: string;
+  places: string[];
+  /** The day of the first photo away, and the day of the first photo back at the base. */
+  from: string | null;
+  to: string | null;
+};
+
+/**
+ * Excursions in the photos' time order: stop A, then other stops, then A again, where those
+ * other stops show up nowhere else on the trip. Cuenca → Ingapirca → Gualaceo → Cuenca gives
+ * one excursion from Cuenca; Cuenca → Ingapirca → Guayaquil gives none.
+ */
+export function findExcursions(visits: { stop: string; takenAt: string }[]): Outing[] {
+  const runs: { stop: string; at: string }[] = [];
+  for (const v of [...visits].sort((a, b) => a.takenAt.localeCompare(b.takenAt)))
+    if (runs[runs.length - 1]?.stop !== v.stop) runs.push({ stop: v.stop, at: v.takenAt });
+  const out: Outing[] = [];
+  let i = 0;
+  while (i < runs.length) {
+    const base = runs[i].stop;
+    const j = runs.findIndex((r, k) => k > i + 1 && r.stop === base);
+    if (j < 0) {
+      i++;
+      continue;
+    }
+    const places = [...new Set(runs.slice(i + 1, j).map((r) => r.stop))];
+    const elsewhere = [...runs.slice(0, i), ...runs.slice(j + 1)].some((r) => places.includes(r.stop));
+    if (elsewhere) {
+      i++;
+      continue;
+    }
+    out.push({ id: `${base}:${places.join(",")}`, base, places, from: day(runs[i + 1].at), to: day(runs[j].at) });
+    i = j;
+  }
+  return out;
+}

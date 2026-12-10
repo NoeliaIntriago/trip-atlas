@@ -94,3 +94,56 @@ describe("tripNameSuggestion", () => {
     expect(tripNameSuggestion([], null, null, "es")).toBeNull();
   });
 });
+
+describe("findExcursions", async () => {
+  const { findExcursions } = await import("@/lib/photo-stops");
+  const v = (stop: string, takenAt: string) => ({ stop, takenAt });
+  it("finds a day out from a base and back", () => {
+    const out = findExcursions([
+      v("cuenca", "2026-10-31T18:00"),
+      v("inga", "2026-11-01T10:00"),
+      v("guala", "2026-11-01T14:00"),
+      v("chorde", "2026-11-01T16:00"),
+      v("cuenca", "2026-11-01T20:00"),
+      v("cuenca", "2026-11-02T09:00"),
+    ]);
+    expect(out).toEqual([
+      {
+        id: "cuenca:inga,guala,chorde",
+        base: "cuenca",
+        places: ["inga", "guala", "chorde"],
+        from: "2026-11-01",
+        to: "2026-11-01",
+      },
+    ]);
+  });
+  it("finds several excursions from one base, and nights away", () => {
+    const out = findExcursions([
+      v("banos", "2026-03-10T10:00"),
+      v("puyo", "2026-03-11T10:00"),
+      v("banos", "2026-03-11T19:00"),
+      v("tena", "2026-03-12T12:00"),
+      v("tena", "2026-03-13T12:00"),
+      v("banos", "2026-03-14T18:00"),
+    ]);
+    expect(out.map((o) => [o.base, o.places, o.from, o.to])).toEqual([
+      ["banos", ["puyo"], "2026-03-11", "2026-03-11"],
+      ["banos", ["tena"], "2026-03-12", "2026-03-14"],
+    ]);
+  });
+  it("suggests nothing when you don't come back", () => {
+    expect(
+      findExcursions([v("cuenca", "2026-11-01T09:00"), v("inga", "2026-11-01T12:00"), v("gye", "2026-11-02T12:00")]),
+    ).toEqual([]);
+  });
+  it("suggests nothing when a place in between is visited again later", () => {
+    expect(
+      findExcursions([
+        v("a", "2026-01-01T01:00"),
+        v("b", "2026-01-01T02:00"),
+        v("a", "2026-01-01T03:00"),
+        v("b", "2026-01-01T04:00"),
+      ]),
+    ).toEqual([]);
+  });
+});

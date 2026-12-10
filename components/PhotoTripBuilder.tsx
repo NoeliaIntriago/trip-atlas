@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { createTrip } from "@/app/trips/actions";
 import { AtlasMap } from "@/components/AtlasMap";
 import { PhotoUploader } from "@/components/PhotoUploader";
@@ -10,6 +10,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Spinner } from "@/components/ui/Spinner";
 import { formatDay } from "@/lib/geo";
 import {
+  findExcursions,
   inVisitOrder,
   mergeInto,
   nearStops,
@@ -18,10 +19,12 @@ import {
   suggestStops,
   tripNameSuggestion,
   type Cluster,
+  type Outing,
   type ReadPhoto,
 } from "@/lib/photo-stops";
 import { previewUrl, readMeta } from "@/lib/prepare-photo";
-import type { Home } from "@/lib/types";
+import { PlaceSearch } from "@/components/PlaceSearch";
+import type { Home, Place } from "@/lib/types";
 
 type PlaceName = { name: string; region: string | null; country: string | null; country_code: string | null };
 type Phase = "pick" | "reading" | "review" | "uploading";
@@ -54,6 +57,10 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
   const dragKeys = useRef<string[]>([]);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [moveTo, setMoveTo] = useState("");
+  // Stops added by hand (a place your photos have no location for, like Cuenca).
+  const [added, setAdded] = useState<Set<string>>(new Set());
+  // Suggested excursions turned back into plain stops ("Separar en paradas").
+  const [separated, setSeparated] = useState<Set<string>>(new Set());
   const [title, setTitle] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [tripId, setTripId] = useState<string | null>(null);
@@ -103,9 +110,7 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
     }
   }
 
-  const ordered = useMemo(() => inVisitOrder(clusters), [clusters]);
   const near = useMemo(() => nearStops(clusters), [clusters]);
-  const keptStops = ordered.filter((c) => kept.has(c.id));
   const nameOf = (id: string) => names[id]?.name ?? (id in names ? t("unnamed") : t("lookingUp"));
   // Where each photo is now: moved by hand, else its suggested stop, else no stop.
   const homeOf = useMemo(() => {
@@ -130,6 +135,9 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
   };
   // Stops with the days of the photos they hold now.
   const current = (c: Cluster): Cluster => ({ ...c, ...daysOf(keysIn(c.id)) });
+  // In order of the photos they hold now, so a stop added by hand finds its place once it has some.
+  const ordered = inVisitOrder(clusters.map(current));
+  const keptStops = ordered.filter((c) => kept.has(c.id));
   const span = photosSpan(photos);
   const suggestion = tripNameSuggestion(
     keptStops.map((c) => names[c.id]?.country ?? ""),
@@ -137,6 +145,18 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
     span.to,
     locale,
   );
+  // Excursions in the photos as they are now: out from a stop and back to it.
+  const outings: Outing[] = findExcursions(
+    byTime.flatMap((k) => {
+      const stop = stopOf(k);
+      const at = takenOf(k);
+      return stop && at && kept.has(stop) ? [{ stop, takenAt: at }] : [];
+    }),
+  ).filter((o) => !separated.has(o.id));
+  const outingOf = (id: string) => outings.find((o) => o.places.includes(id));
+  // Stops of one excursion (with its base) are meant to be close: no "Unir con …" between them.
+  const together = (a: string, b: string) =>
+    outings.some((o) => [o.base, ...o.places].includes(a) && [o.base, ...o.places].includes(b));
   // Dates may come with a time ("2026-03-21T11:00:00"): only the day is shown.
   const dayLabel = (d: string | null) => (d ? formatDay(d.slice(0, 10), locale) || "—" : "—");
   const range = (c: { from: string | null; to: string | null }) =>
@@ -249,6 +269,20 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
     );
   };
 
+  // "¿Falta una parada?": a stop with no photos yet; "Mover a" fills it.
+  function addStop(p: Place) {
+    const id = crypto.randomUUID();
+    setClusters((cs) => [...cs, { id, lat: p.lat, lng: p.lng, keys: [], from: null, to: null }]);
+    setNames((n) => ({
+      ...n,
+      [id]: { name: p.name, region: p.region, country: p.country, country_code: p.country_code },
+    }));
+    setKept((k) => new Set(k).add(id));
+    setAdded((a) => new Set(a).add(id));
+    // Photos already selected are offered this stop first.
+    setMoveTo(id);
+  }
+
   function merge(from: string, into: string) {
     setClusters((cs) => mergeInto(cs, from, into, photos));
     setMoved((m) => Object.fromEntries(Object.entries(m).map(([k, v]) => [k, v === from ? into : v])));
@@ -265,14 +299,36 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
     const name = title.trim() || suggestion || "";
     if (!name) return setError(t("needTitle"));
     if (keptStops.some((c) => !names[c.id])) return setError(t("needNames"));
+    // Each base, then its excursions' places, as the editor saves them.
+    const excursions = outings.map((o) => ({
+      id: crypto.randomUUID(),
+      base_stop_id: o.base,
+      left_on: o.from ?? "",
+      back_on: o.to ?? "",
+      key: o.id,
+    }));
+    const route = keptStops
+      .filter((c) => !outingOf(c.id))
+      .flatMap((c) => [
+        { c, excursion_id: "" },
+        ...outings
+          .filter((o) => o.base === c.id)
+          .flatMap((o) =>
+            keptStops
+              .filter((p) => o.places.includes(p.id))
+              .map((p) => ({ c: p, excursion_id: excursions.find((e) => e.key === o.id)!.id })),
+          ),
+      ]);
     const payload = {
       title: name,
       start_date: span.from ?? "",
       end_date: span.to ?? "",
-      stops: keptStops.map((c) => {
+      excursions: excursions.map(({ key: _key, ...e }) => e), // eslint-disable-line @typescript-eslint/no-unused-vars
+      stops: route.map(({ c, excursion_id }) => {
         const days = daysOf(keysIn(c.id));
         return {
           id: c.id,
+          excursion_id,
           place_name: names[c.id]!.name,
           region: names[c.id]!.region,
           country: names[c.id]!.country,
@@ -299,6 +355,67 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
     const id = stopOf(k);
     stopOfFile.set(files.current.get(k)!, id && kept.has(id) ? id : null);
   }
+
+  // One suggested stop: keep it or not, its name, its photos, and "Unir con …".
+  const card = (c: Cluster) => {
+    const keys = keysIn(c.id);
+    const isKept = kept.has(c.id);
+    const other = near[c.id] && !together(c.id, near[c.id]) ? near[c.id] : undefined;
+    return (
+      <li
+        key={c.id}
+        {...dropZone(c.id)}
+        className={`grid grid-cols-[28px_minmax(0,1fr)_auto] items-start gap-3.5 rounded-[10px] border bg-surface p-4 ${
+          dropOver === c.id ? "bg-accent-soft border-accent ring-2 ring-accent" : "border-line"
+        } ${isKept ? "" : "opacity-60"}`}
+      >
+        <input
+          type="checkbox"
+          aria-label={t("keep", { place: nameOf(c.id) })}
+          checked={isKept}
+          onChange={(e) =>
+            setKept((s) => {
+              const next = new Set(s);
+              if (e.target.checked) next.add(c.id);
+              else next.delete(c.id);
+              return next;
+            })
+          }
+          className="mt-1 size-[22px] accent-accent"
+        />
+        <div className="grid min-w-0 gap-2">
+          <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+            {names[c.id] ? (
+              <input
+                aria-label={t("stopName")}
+                value={names[c.id]!.name}
+                maxLength={160}
+                onChange={(e) => setNames((n) => ({ ...n, [c.id]: { ...n[c.id]!, name: e.target.value } }))}
+                className="min-w-0 rounded border-b border-transparent bg-transparent text-lg font-bold hover:border-line focus:border-accent focus:outline-none"
+                style={{ width: `${Math.max(4, names[c.id]!.name.length + 1)}ch` }}
+              />
+            ) : (
+              <strong className="text-lg">{nameOf(c.id)}</strong>
+            )}
+            <span className="text-sm text-soft">
+              {keys.length ? `${range(current(c))} · ${tp("count", { count: keys.length })}` : t("emptyStop")}
+            </span>
+          </div>
+          {keys.length > 0 && tiles(keys, c.id, nameOf(c.id))}
+          {other && (
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="text-sm text-[light-dark(#8a5a00,#f2bd3a)]">{t("near", { place: nameOf(other) })}</span>
+              <button type="button" className="btn btn-sm" onClick={() => merge(c.id, other)}>
+                <Icon name="link" />
+                {t("merge", { place: nameOf(other) })}
+              </button>
+            </div>
+          )}
+        </div>
+        <span className="text-[13px] whitespace-nowrap text-soft">{added.has(c.id) ? t("byHand") : t("byGps")}</span>
+      </li>
+    );
+  };
 
   if (phase === "uploading" && tripId) {
     return (
@@ -394,68 +511,59 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
       <div className="flex flex-wrap gap-8">
         <ul className="flex min-w-0 flex-[3_1_560px] flex-col gap-2.5">
           <li className="text-sm text-soft">{t("moveHint")}</li>
-          {ordered.map((c) => {
-            const keys = keysIn(c.id);
-            const isKept = kept.has(c.id);
-            const other = near[c.id];
-            return (
-              <li
-                key={c.id}
-                {...dropZone(c.id)}
-                className={`grid grid-cols-[28px_minmax(0,1fr)_auto] items-start gap-3.5 rounded-[10px] border bg-surface p-4 ${
-                  dropOver === c.id ? "bg-accent-soft border-accent ring-2 ring-accent" : "border-line"
-                } ${isKept ? "" : "opacity-60"}`}
-              >
-                <input
-                  type="checkbox"
-                  aria-label={t("keep", { place: nameOf(c.id) })}
-                  checked={isKept}
-                  onChange={(e) =>
-                    setKept((s) => {
-                      const next = new Set(s);
-                      if (e.target.checked) next.add(c.id);
-                      else next.delete(c.id);
-                      return next;
-                    })
-                  }
-                  className="mt-1 size-[22px] accent-accent"
-                />
-                <div className="grid min-w-0 gap-2">
-                  <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-                    {names[c.id] ? (
-                      <input
-                        aria-label={t("stopName")}
-                        value={names[c.id]!.name}
-                        maxLength={160}
-                        onChange={(e) => setNames((n) => ({ ...n, [c.id]: { ...n[c.id]!, name: e.target.value } }))}
-                        className="min-w-0 rounded border-b border-transparent bg-transparent text-lg font-bold hover:border-line focus:border-accent focus:outline-none"
-                        style={{ width: `${Math.max(4, names[c.id]!.name.length + 1)}ch` }}
-                      />
-                    ) : (
-                      <strong className="text-lg">{nameOf(c.id)}</strong>
-                    )}
-                    <span className="text-sm text-soft">
-                      {keys.length ? `${range(current(c))} · ${tp("count", { count: keys.length })}` : t("emptyStop")}
-                    </span>
-                  </div>
-                  {keys.length > 0 && tiles(keys, c.id, nameOf(c.id))}
-                  {other && (
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="text-sm text-[light-dark(#8a5a00,#f2bd3a)]">
-                        {t("near", { place: nameOf(other) })}
-                      </span>
-                      <button type="button" className="btn btn-sm" onClick={() => merge(c.id, other)}>
-                        <Icon name="link" />
-                        {t("merge", { place: nameOf(other) })}
-                      </button>
-                    </div>
-                  )}
-                </div>
-                <span className="text-[13px] whitespace-nowrap text-soft">{t("byGps")}</span>
-              </li>
-            );
-          })}
+          {ordered
+            .filter((c) => !outingOf(c.id))
+            .map((c) => (
+              <Fragment key={c.id}>
+                {card(c)}
+                {outings
+                  .filter((o) => o.base === c.id)
+                  .map((o) => {
+                    const count = o.places.reduce((n, id) => n + keysIn(id).length, 0);
+                    return (
+                      <li
+                        key={o.id}
+                        className="grid gap-2.5 rounded-[10px] border border-line bg-mist p-3 sm:ml-[42px]"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2.5">
+                          <div className="flex items-center gap-2.5">
+                            <span className="grid size-8 place-items-center rounded-full border-[1.5px] border-line bg-surface text-accent">
+                              <Icon name="loop" size={16} />
+                            </span>
+                            <div>
+                              <strong className="block">{t("excursionFrom", { place: nameOf(o.base) })}</strong>
+                              <span className="text-sm text-soft">
+                                {[
+                                  range({ from: o.from, to: o.to }),
+                                  o.places.map(nameOf).join(", "),
+                                  tp("count", { count }),
+                                ].join(" · ")}
+                              </span>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-white"
+                            onClick={() => setSeparated((s) => new Set(s).add(o.id))}
+                          >
+                            <Icon name="pin" size={16} />
+                            {t("separate")}
+                          </button>
+                        </div>
+                        <p className="text-[13px] text-soft">{t("excursionWhy", { place: nameOf(o.base) })}</p>
+                        <ul className="grid gap-2">
+                          {ordered.filter((p) => o.places.includes(p.id)).map((p) => card(p))}
+                        </ul>
+                      </li>
+                    );
+                  })}
+              </Fragment>
+            ))}
 
+          <li className="grid gap-1.5 rounded-[10px] border border-dashed border-line p-4">
+            <PlaceSearch id="add-stop" label={t("missingStop")} onPick={addStop} />
+            <span className="text-[13px] text-soft">{t("missingStopHint")}</span>
+          </li>
           {(noStop.length > 0 || dropOver !== null) && (
             <li
               {...dropZone("none")}
@@ -523,13 +631,22 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
                   id: "draft",
                   title: title || suggestion || "",
                   from_home: true,
-                  stops: keptStops.map((c) => ({
-                    tripId: "draft",
-                    title: "",
-                    place: nameOf(c.id),
-                    lat: c.lat,
-                    lng: c.lng,
-                  })),
+                  stops: keptStops
+                    .filter((c) => !outingOf(c.id))
+                    .flatMap((c) => [
+                      c,
+                      ...outings
+                        .filter((o) => o.base === c.id)
+                        .flatMap((o) => keptStops.filter((p) => o.places.includes(p.id))),
+                    ])
+                    .map((c) => ({
+                      tripId: "draft",
+                      title: "",
+                      place: nameOf(c.id),
+                      lat: c.lat,
+                      lng: c.lng,
+                      excursion_id: outingOf(c.id)?.id ?? null,
+                    })),
                 },
               ]}
             />
@@ -572,6 +689,8 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
                 setClusters([]);
                 setNames({});
                 setMoved({});
+                setSeparated(new Set());
+                setAdded(new Set());
                 setExpanded(new Set());
                 setSelected(new Set());
                 files.current.clear();

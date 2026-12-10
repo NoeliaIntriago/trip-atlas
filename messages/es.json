@@ -254,7 +254,9 @@
     "moveHereStop": "Pasar {place} a esta excursión",
     "takeOut": "Sacar {place} de la excursión (vuelve a la ruta)",
     "deleteStop": "Eliminar {place} del viaje",
-    "backToRoute": "Devolver {place} a la ruta"
+    "backToRoute": "Devolver {place} a la ruta",
+    "twoVisitsChosen": "Marcaste que fueron dos visitas, no una excursión.",
+    "askAgain": "Cambiar"
   },
   "search": {
     "label": "Agregar un lugar",
@@ -400,6 +402,12 @@
     "moveHint": "¿Una foto quedó en la parada equivocada? Arrástrala a otra, o selecciónala y usa «Mover a».",
     "noStopHint": "Fotos sin ubicación o que sacaste de una parada. Se quedan en el viaje, sin parada.",
     "emptyStop": "Sin fotos",
-    "clearSelection": "Quitar selección"
+    "clearSelection": "Quitar selección",
+    "excursionFrom": "Excursión desde {place}",
+    "separate": "Separar en paradas",
+    "excursionWhy": "Las fotos salen de {place} y vuelven: por eso la sugerimos como excursión.",
+    "missingStop": "¿Falta una parada?",
+    "missingStopHint": "Búscala y agrégala; luego mueve sus fotos con «Mover a» o arrastrándolas. Se ordena sola según las fechas de sus fotos.",
+    "byHand": "Agregada a mano"
   }
 }

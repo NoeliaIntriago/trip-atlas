@@ -254,7 +254,9 @@
     "moveHereStop": "Move {place} into this excursion",
     "takeOut": "Take {place} out of the excursion (back to the route)",
     "deleteStop": "Delete {place} from the trip",
-    "backToRoute": "Put {place} back on the route"
+    "backToRoute": "Put {place} back on the route",
+    "twoVisitsChosen": "You said these were two visits, not an excursion.",
+    "askAgain": "Change"
   },
   "search": {
     "label": "Add a place",
@@ -400,6 +402,12 @@
     "moveHint": "Is a photo in the wrong stop? Drag it to another, or select it and use \"Move to\".",
     "noStopHint": "Photos with no location, or that you took out of a stop. They stay in the trip, with no stop.",
     "emptyStop": "No photos",
-    "clearSelection": "Clear selection"
+    "clearSelection": "Clear selection",
+    "excursionFrom": "Excursion from {place}",
+    "separate": "Split into stops",
+    "excursionWhy": "The photos leave {place} and come back, so we suggest it as an excursion.",
+    "missingStop": "Missing a stop?",
+    "missingStopHint": "Search for it and add it, then move its photos with “Move to” or by dragging. It takes its place from its photos’ dates.",
+    "byHand": "Added by hand"
   }
 }

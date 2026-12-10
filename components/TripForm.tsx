@@ -288,15 +288,21 @@ export function TripForm({
     );
     if (trip?.stops.some((s) => s.id === offer.again.id)) setMerge((m) => ({ ...m, [offer.again.id]: offer.base.id }));
   };
-  const keepTwoVisits = () => {
-    if (!offer) return;
-    const next = new Set(twoVisits).add(`${offer.base.id}:${offer.again.id}`);
+  const rememberTwoVisits = (next: Set<string>) => {
     setTwoVisits(next);
     try {
       localStorage.setItem(noKey, JSON.stringify([...next]));
     } catch {
       /* private mode: asked again next time */
     }
+  };
+  const keepTwoVisits = () => offer && rememberTwoVisits(new Set(twoVisits).add(`${offer.base.id}:${offer.again.id}`));
+  // "No, fueron dos visitas" answered for this stop: offer to take it back.
+  const answeredNo = (s: DraftStop) => [...twoVisits].find((pair) => pair.endsWith(`:${s.id}`));
+  const askAgain = (pair: string) => {
+    const next = new Set(twoVisits);
+    next.delete(pair);
+    rememberTwoVisits(next);
   };
 
   // The trip's days, highlighted in every calendar (Ida alone is enough to start).
@@ -859,6 +865,18 @@ export function TripForm({
                         <Icon name="loop" size={16} />
                         {t("newExcursion", { place: s.place_name })}
                       </button>
+                      {answeredNo(s) && offer?.again.key !== s.key && (
+                        <p className="flex flex-wrap items-center gap-x-2 text-[13px] text-soft">
+                          {t("twoVisitsChosen")}
+                          <button
+                            type="button"
+                            className="cursor-pointer border-0 bg-transparent p-0 font-semibold text-accent underline"
+                            onClick={() => askAgain(answeredNo(s)!)}
+                          >
+                            {t("askAgain")}
+                          </button>
+                        </p>
+                      )}
                       {offer?.again.key === s.key && (
                         <div role="status" className="grid gap-2.5 rounded-[10px] bg-mist-strong/60 px-4 py-3">
                           <p className="text-[15px]">

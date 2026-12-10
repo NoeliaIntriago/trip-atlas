@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { flushSync } from "react-dom";
 import { AtlasMap, flashCard, type MapTrip } from "@/components/AtlasMap";
 import { Postcard } from "@/components/Postcard";
@@ -32,6 +32,16 @@ export function AtlasView({
   const [range, setRange] = useState<MonthRange>({});
   const [newestFirst, setNewestFirst] = useState(true);
   const [limit, setLimit] = useState(PAGE);
+  // The postcard under the pointer (or keyboard): its trip comes forward on the map.
+  const [cardFocus, setCardFocus] = useState<string | null>(null);
+  // The trip under the pointer on the map: its postcard gets an outline.
+  const [mapHover, setMapHover] = useState<string | null>(null);
+  useEffect(() => {
+    if (!mapHover) return;
+    const el = document.getElementById(`trip-${mapHover}`);
+    el?.classList.add("ring-2", "ring-accent");
+    return () => el?.classList.remove("ring-2", "ring-accent");
+  }, [mapHover]);
 
   const years = useMemo(() => tripYears(trips), [trips]);
   const shown = useMemo(() => {
@@ -100,7 +110,7 @@ export function AtlasView({
     <>
       {/* Edge to edge, like the trip page's banner. */}
       <section className="border-y border-line">
-        <AtlasMap trips={mapTrips} onTripClick={openCard} home={home} />
+        <AtlasMap trips={mapTrips} onTripClick={openCard} home={home} focus={cardFocus} onTripHover={setMapHover} />
       </section>
 
       <main className="mx-auto max-w-[1240px] px-4 pt-7 pb-16 sm:px-8">
@@ -177,13 +187,21 @@ export function AtlasView({
           <>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {visible.map((trip) => (
-                <Postcard
+                <div
                   key={trip.id}
-                  trip={trip}
-                  cover={covers[trip.id]}
-                  dates={datesOf(trip)}
-                  year={parseDay(trip.start_date)?.getFullYear().toString()}
-                />
+                  className="grid"
+                  onMouseEnter={() => setCardFocus(trip.id)}
+                  onMouseLeave={() => setCardFocus((f) => (f === trip.id ? null : f))}
+                  onFocus={() => setCardFocus(trip.id)}
+                  onBlur={() => setCardFocus((f) => (f === trip.id ? null : f))}
+                >
+                  <Postcard
+                    trip={trip}
+                    cover={covers[trip.id]}
+                    dates={datesOf(trip)}
+                    year={parseDay(trip.start_date)?.getFullYear().toString()}
+                  />
+                </div>
               ))}
             </div>
             {more > 0 && (

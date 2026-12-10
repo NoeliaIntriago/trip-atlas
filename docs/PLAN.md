@@ -125,7 +125,13 @@ Drawn in the canvas row "Excursiones desde una base". An excursion leaves a base
 - **Trip page:** excursion box inside its base, places with hollow dots, photos, "Regreso a … el mismo día". Totals say "lugares". Postcards: "Cuenca (Ingapirca, Gualaceo) → …".
 - **Map:** every route is a gentle curve (`arc`/`arcPath` in `lib/route.ts`), excursions a dashed loop out of the base and back, excursion places hollow pins.
 - **Photos:** GPS still picks the nearest stop. Without GPS, on excursion days the excursion's places win over the base, and time neighbours decide which; the base covers the other days of its stay (`stayEnds`).
-- **Not built yet:** "Empezar desde fotos" suggesting excursions (with "Separar en paradas"); dragging stops into an excursion; a way to undo "No, fueron dos visitas".
+- **From photos:** when the photos (in time order) leave a stop and come back to it, and the stops in between appear nowhere else, the review screen suggests "Excursión desde …" inside that base, with "Separar en paradas" (`findExcursions`). The trip is created with the excursion. "¿Falta una parada?" adds a stop by search (for places your photos have no location for); its photos are moved in with "Mover a", and it takes its place in the list from their dates.
+- **Undo "No":** a repeated stop answered "No, fueron dos visitas" shows "Marcaste que fueron dos visitas · Cambiar".
+- **Not built yet:** dragging stops into an excursion.
+
+## Atlas focus
+
+Hovering a postcard (or tabbing to it) brings its trip forward on the map: full colour, thicker, on top, other trips and home legs faded. Hovering a route, loop or pin on the map does the same and outlines its postcard; clicking a route now opens its card too, like pins.
 
 ## Invite-only
 

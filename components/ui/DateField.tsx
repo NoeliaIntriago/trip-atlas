@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { DayPicker, type Matcher } from "react-day-picker";
 import { enUS, es } from "react-day-picker/locale";
 import "react-day-picker/style.css";
@@ -86,10 +86,44 @@ export function DateField({
     setText(format(value));
   }
 
-  const type = (raw: string) => {
-    // Digits only; the slashes appear by themselves as you type.
-    const d = raw.replace(/\D/g, "").slice(0, 8);
-    const next = d.slice(0, 2) + (d.length > 2 ? "/" + d.slice(2, 4) : "") + (d.length > 4 ? "/" + d.slice(4) : "");
+  const input = useRef<HTMLInputElement>(null);
+  // Where the cursor goes after the text is tidied: after this many digits.
+  const caret = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    const el = input.current;
+    if (caret.current === null || !el || document.activeElement !== el) return;
+    let seen = 0;
+    let pos = 0;
+    while (pos < text.length && seen < caret.current) if (/\d/.test(text[pos++])) seen++;
+    caret.current = null;
+    el.setSelectionRange(pos, pos);
+  }, [text]);
+
+  const type = (raw: string, cursor: number | null) => {
+    // Digits only; the slashes appear by themselves as you type. Once a slash is there, each
+    // part keeps its own digits, so changing the day never pushes digits into the month.
+    const digits = (t: string) => t.replace(/\D/g, "");
+    const parts = raw.split("/").map(digits);
+    // Typing into a full part replaces the digit after the cursor, like overwriting.
+    if (cursor !== null && parts.length >= 3) {
+      const before = raw.slice(0, cursor).split("/");
+      const i = Math.min(before.length - 1, 2);
+      const at = digits(before[before.length - 1]).length;
+      const max = i === 2 ? 4 : 2;
+      if (parts[i].length > max && at < parts[i].length) parts[i] = parts[i].slice(0, at) + parts[i].slice(at + 1);
+    }
+    let next: string;
+    if (parts.length >= 3)
+      next = `${parts[0].slice(0, 2)}/${parts[1].slice(0, 2)}/${parts.slice(2).join("").slice(0, 4)}`;
+    else if (parts.length === 2) {
+      const rest = parts[1].slice(0, 6);
+      next = `${parts[0].slice(0, 2)}/${rest.slice(0, 2)}${rest.length > 2 ? "/" + rest.slice(2) : ""}`;
+    } else {
+      const d = parts[0].slice(0, 8);
+      next = d.slice(0, 2) + (d.length > 2 ? "/" + d.slice(2, 4) : "") + (d.length > 4 ? "/" + d.slice(4) : "");
+    }
+    if (next === "//") next = "";
+    caret.current = cursor === null ? null : digits(raw.slice(0, cursor)).length;
     setText(next);
     if (!next) onChange("");
     else {
@@ -128,6 +162,7 @@ export function DateField({
   return (
     <span ref={box} className="relative block">
       <input
+        ref={input}
         id={id}
         type="text"
         inputMode="numeric"
@@ -135,7 +170,7 @@ export function DateField({
         placeholder={monthFirst ? "mm/dd/yyyy" : "dd/mm/aaaa"}
         aria-label={label}
         value={text}
-        onChange={(e) => type(e.target.value)}
+        onChange={(e) => type(e.target.value, e.target.selectionStart)}
         onBlur={() => setText(format(value))} // an unfinished or impossible date goes back to the saved one
         className={`pr-10! tabular-nums ${className}`}
       />

@@ -3,7 +3,7 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { GeoJSONSource, Map as MlMap } from "maplibre-gl";
+import type { ExpressionSpecification, GeoJSONSource, Map as MlMap } from "maplibre-gl";
 import { env } from "@/lib/env";
 import { journeyLegs } from "@/lib/geo";
 import { arc, arcPath, splitRoute } from "@/lib/route";
@@ -29,6 +29,10 @@ type Props = {
   className?: string;
   /** Your home: drawn as a blue dot, with dashed lines to and from trips that left from it. */
   home?: Home | null;
+  /** A trip to bring forward, the others faded (its postcard is hovered). */
+  focus?: string | null;
+  /** Called with the trip under the pointer on the map (null when none). */
+  onTripHover?: (tripId: string | null) => void;
 };
 
 const PIN = "#e63946";
@@ -99,7 +103,14 @@ export function flashCard(tripId: string) {
   setTimeout(() => el.classList.remove("ring-3", "ring-accent"), 1600);
 }
 
-export function AtlasMap({ trips, onTripClick, className = "h-[clamp(300px,48vw,540px)]", home = null }: Props) {
+export function AtlasMap({
+  trips,
+  onTripClick,
+  className = "h-[clamp(300px,48vw,540px)]",
+  home = null,
+  focus = null,
+  onTripHover,
+}: Props) {
   const t = useTranslations("atlas");
   const box = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MlMap | null>(null);
@@ -109,9 +120,19 @@ export function AtlasMap({ trips, onTripClick, className = "h-[clamp(300px,48vw,
   const clickable = Boolean(onTripClick);
   // The map's click handler is set up once; it reads the latest callback from here.
   const onTripRef = useRef(onTripClick);
+  const onHoverRef = useRef(onTripHover);
   useEffect(() => {
     onTripRef.current = onTripClick;
+    onHoverRef.current = onTripHover;
   });
+  // With several trips, the one under the pointer comes forward.
+  const [hovered, setHovered] = useState<string | null>(null);
+  const several = trips.length > 1;
+  const severalRef = useRef(several);
+  useEffect(() => {
+    severalRef.current = several;
+  });
+  const focused = several ? (focus ?? hovered) : null;
   const data = toGeoJSON(trips, home);
   const key = JSON.stringify(data);
 
@@ -170,6 +191,14 @@ export function AtlasMap({ trips, onTripClick, className = "h-[clamp(300px,48vw,
             layout: { "line-cap": "round", "line-join": "round" },
             paint: { "line-color": dark ? ROUTE.dark : ROUTE.light, "line-width": 2.5, "line-dasharray": [2, 1.6] },
           });
+          // Wide, invisible copies of the lines, so a route is easy to point at.
+          for (const id of ["routes", "loops"])
+            map.addLayer({
+              id: `${id}-hit`,
+              type: "line",
+              source: id,
+              paint: { "line-color": "#000000", "line-opacity": 0, "line-width": 16 },
+            });
           map.addLayer({
             id: "home",
             type: "circle",
@@ -199,7 +228,6 @@ export function AtlasMap({ trips, onTripClick, className = "h-[clamp(300px,48vw,
 
         map.on("mouseenter", "stops", (e) => {
           if (!map) return;
-          map.getCanvas().style.cursor = clickable ? "pointer" : "";
           const f = e.features?.[0];
           if (!f || f.geometry.type !== "Point") return;
           const el = document.createElement("div");
@@ -214,14 +242,30 @@ export function AtlasMap({ trips, onTripClick, className = "h-[clamp(300px,48vw,
             .setDOMContent(el)
             .addTo(map);
         });
-        map.on("mouseleave", "stops", () => {
-          if (map) map.getCanvas().style.cursor = "";
-          popup.remove();
+        map.on("mouseleave", "stops", () => popup.remove());
+        // The trip under the pointer: a pin first, else a route or excursion loop.
+        const tripAt = (point: { x: number; y: number }) => {
+          if (!map?.getLayer("stops")) return null;
+          const f = map.queryRenderedFeatures([point.x, point.y], { layers: ["stops", "routes-hit", "loops-hit"] })[0];
+          const id = f?.properties?.tripId;
+          return typeof id === "string" ? id : null;
+        };
+        map.on("mousemove", (e) => {
+          if (!map) return;
+          const id = tripAt(e.point);
+          if (clickable) map.getCanvas().style.cursor = id ? "pointer" : "";
+          if (!severalRef.current) return;
+          setHovered(id);
+          onHoverRef.current?.(id);
+        });
+        map.getCanvas().addEventListener("mouseleave", () => {
+          setHovered(null);
+          onHoverRef.current?.(null);
         });
         if (clickable) {
-          map.on("click", "stops", (e) => {
-            const id = e.features?.[0]?.properties?.tripId;
-            if (typeof id === "string") onTripRef.current?.(id);
+          map.on("click", (e) => {
+            const id = tripAt(e.point);
+            if (id) onTripRef.current?.(id);
           });
         }
         map.on("error", (e) => console.warn("map:", e.error?.message));
@@ -260,6 +304,25 @@ export function AtlasMap({ trips, onTripClick, className = "h-[clamp(300px,48vw,
     };
     if (ready && mapRef.current) apply(mapRef.current);
   }, [key, ready]);
+
+  // Bring the focused trip forward: full colour, thicker, drawn on top; the rest faded.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map) return;
+    const mine: ExpressionSpecification = ["==", ["get", "tripId"], focused ?? ""];
+    const pick = (on: number, off: number, all: number) =>
+      focused ? (["case", mine, on, off] as ExpressionSpecification) : all;
+    map.setPaintProperty("routes", "line-opacity", pick(1, 0.25, 1));
+    map.setPaintProperty("routes", "line-width", pick(5, 3, 3));
+    map.setPaintProperty("loops", "line-opacity", pick(1, 0.25, 1));
+    map.setPaintProperty("loops", "line-width", pick(3.5, 2.5, 2.5));
+    map.setPaintProperty("stops", "circle-opacity", pick(1, 0.25, 1));
+    map.setPaintProperty("stops", "circle-stroke-opacity", pick(1, 0.25, 1));
+    map.setPaintProperty("journey", "line-opacity", focused ? 0.12 : 0.45);
+    map.setLayoutProperty("routes", "line-sort-key", pick(1, 0, 0));
+    map.setLayoutProperty("loops", "line-sort-key", pick(1, 0, 0));
+    map.setLayoutProperty("stops", "circle-sort-key", pick(1, 0, 0));
+  }, [focused, ready]);
 
   if (failed) {
     return (
