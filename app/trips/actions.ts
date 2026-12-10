@@ -1,5 +1,6 @@
 "use server";
 
+import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -74,19 +75,21 @@ export async function createTrip(raw: unknown): Promise<{ id: string } | { error
   return { id: id as string };
 }
 
-/** "Hacer público" / "Hacer privado" from the trip page. */
-export async function setTripPublic(form: FormData) {
-  const id = z.uuid().safeParse(form.get("id"));
+/**
+ * "Compartir con enlace" (a new secret link), "Crear un enlace nuevo" (the old one stops
+ * working) and "Dejar de compartir" (no link), from the trip page.
+ */
+export async function setShareLink(tripId: string, share: boolean) {
+  const id = z.uuid().safeParse(tripId);
   if (!id.success) return;
-  const makePublic = form.get("public") === "1";
   const supabase = await createClient();
-  const { error } = await supabase.from("trips").update({ is_public: makePublic }).eq("id", id.data);
+  const token = share ? randomBytes(16).toString("base64url") : null;
+  const { error } = await supabase.from("trips").update({ share_token: token }).eq("id", id.data);
   if (error) {
-    console.error(`set public failed: ${error.code} ${error.message}`);
-    redirect(`/trips/${id.data}?error=public`);
+    console.error(`share link failed: ${error.code} ${error.message}`);
+    redirect(`/trips/${id.data}?error=share`);
   }
   revalidatePath(`/trips/${id.data}`);
-  revalidatePath("/atlas");
   redirect(`/trips/${id.data}`);
 }
 

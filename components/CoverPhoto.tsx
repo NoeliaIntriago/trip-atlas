@@ -20,8 +20,11 @@ export function CoverPhoto({
   height,
   x,
   y,
+  canEdit = true,
 }: {
   tripId: string;
+  /** False on public pages: the photo only, no "Ajustar portada". */
+  canEdit?: boolean;
   src: string;
   width: number | null;
   height: number | null;
@@ -78,7 +81,7 @@ export function CoverPhoto({
       <div ref={frame} className="absolute inset-0">
         {img(shown, "size-full")}
       </div>
-      {!adjusting ? (
+      {!canEdit ? null : !adjusting ? (
         <button
           type="button"
           onClick={() => setAdjusting(true)}

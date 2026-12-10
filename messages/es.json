@@ -170,11 +170,7 @@
     "daysLabel": "{count, plural, one {día} other {días}}",
     "stopsLabel": "{count, plural, one {parada} other {paradas}}",
     "distLabel": "{units, select, mi {millas} other {km}}",
-    "privateLine": "Privado. Solo tú puedes ver este viaje.",
-    "publicLine": "Público. Cualquiera con el enlace puede verlo.",
-    "makePublic": "Hacer público",
-    "makePrivate": "Hacer privado",
-    "toggleFailed": "No se pudo cambiar. Inténtalo de nuevo.",
+    "privateLine": "Privado. Solo tú lo ves.",
     "stopDates": "{from} – {to}",
     "excursionDay": "Excursión de un día",
     "excursionNights": "{count, plural, one {Excursión de # noche} other {Excursión de # noches}}",
@@ -186,7 +182,23 @@
     "places": "lugares",
     "excursionNote": "{count, plural, one {Incluye # excursión. Los kilómetros cuentan la vuelta a la base.} other {Incluye # excursiones. Los kilómetros cuentan cada vuelta a la base.}}",
     "noDate": "Sin fecha",
-    "backTo": "Regreso a {place}"
+    "backTo": "Regreso a {place}",
+    "byline": "Un viaje de {name}",
+    "shareLabel": "Enlace para compartir",
+    "copyLink": "Copiar enlace",
+    "copied": "Enlace copiado",
+    "share": "Compartir",
+    "openPublic": "Ver como visitante",
+    "openOwn": "Abrir en mi atlas",
+    "signIn": "Iniciar sesión",
+    "sharedLine": "Privado · compartido con enlace.",
+    "shareByLink": "Compartir con enlace",
+    "shareHint": "Quien tenga este enlace puede ver el viaje, sin iniciar sesión. No aparece en ningún otro lado.",
+    "newLink": "Crear un enlace nuevo",
+    "newLinkConfirm": "El enlace actual dejará de funcionar. ¿Crear uno nuevo?",
+    "stopSharing": "Dejar de compartir",
+    "stopSharingConfirm": "El enlace dejará de funcionar y el viaje quedará solo para ti. ¿Dejar de compartir?",
+    "shareFailed": "No se pudo cambiar el enlace. Inténtalo de nuevo."
   },
   "editor": {
     "name": "Nombre del viaje",
@@ -206,7 +218,6 @@
     "moveEarlier": "Mover {place} antes",
     "moveLater": "Mover {place} después",
     "remove": "Quitar {place}",
-    "public": "Público: cualquiera con el enlace puede ver este viaje",
     "save": "Guardar viaje",
     "saving": "Guardando…",
     "summary": "{count, plural, one {# lugar} other {# lugares}}",
@@ -408,6 +419,9 @@
     "excursionWhy": "Las fotos salen de {place} y vuelven: por eso la sugerimos como excursión.",
     "missingStop": "¿Falta una parada?",
     "missingStopHint": "Búscala y agrégala; luego mueve sus fotos con «Mover a» o arrastrándolas. Se ordena sola según las fechas de sus fotos.",
-    "byHand": "Agregada a mano"
+    "byHand": "Agregada a mano",
+    "split": "Separar",
+    "splitStop": "Separar {place} en los lugares de sus fotos",
+    "splitHint": "Las fotos de esta parada son de lugares a más de 2 km entre sí. Sepáralas si fueron lugares distintos."
   }
 }

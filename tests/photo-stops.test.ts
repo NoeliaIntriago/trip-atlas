@@ -147,3 +147,27 @@ describe("findExcursions", async () => {
     ).toEqual([]);
   });
 });
+
+describe("splitCluster", async () => {
+  const { splitCluster, suggestStops } = await import("@/lib/photo-stops");
+  const p = (key: string, lat: number, lng: number, takenAt: string) => ({ key, lat, lng, takenAt });
+  const photos = [
+    p("g1", -2.892, -78.777, "2026-11-01T14:00"),
+    p("g2", -2.893, -78.778, "2026-11-01T14:30"),
+    p("c1", -2.921, -78.773, "2026-11-01T16:00"),
+  ];
+  it("splits two towns a few km apart that were grouped as one stop", () => {
+    const [one] = suggestStops(photos, () => "x").clusters;
+    expect(one.keys).toHaveLength(3);
+    let n = 0;
+    const parts = splitCluster(one, photos, () => `new${n++}`);
+    expect(parts.map((c) => [c.id, c.keys])).toEqual([
+      ["x", ["g1", "g2"]],
+      ["new0", ["c1"]],
+    ]);
+  });
+  it("gives one part when the photos are all in one place", () => {
+    const [one] = suggestStops(photos.slice(0, 2), () => "x").clusters;
+    expect(splitCluster(one, photos)).toHaveLength(1);
+  });
+});

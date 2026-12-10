@@ -65,7 +65,8 @@ export function TripForm({
   const [description, setDescription] = useState(trip?.description ?? "");
   const [start, setStart] = useState(trip?.start_date ?? "");
   const [end, setEnd] = useState(trip?.end_date ?? "");
-  const [isPublic, setIsPublic] = useState(trip?.is_public ?? false);
+  // Sharing is set on the trip page ("Compartir con enlace"); saving keeps whatever it was.
+  const isPublic = trip?.is_public ?? false;
   const [fromHome, setFromHome] = useState(trip?.from_home ?? true);
   // After Ida is picked in the calendar, Vuelta's calendar opens next.
   const [endOpen, setEndOpen] = useState(false);
@@ -921,17 +922,6 @@ export function TripForm({
               </label>
               {fe.stops && <p className="text-sm text-danger">{err(fe.stops)}</p>}
             </fieldset>
-
-            <label className="flex min-h-11 items-center gap-3">
-              <input
-                id="public"
-                type="checkbox"
-                className="size-5 accent-accent"
-                checked={isPublic}
-                onChange={(e) => setIsPublic(e.target.checked)}
-              />
-              <span>{t("public")}</span>
-            </label>
           </div>
 
           <aside className="grid content-start gap-3 lg:sticky lg:top-5 lg:self-start">

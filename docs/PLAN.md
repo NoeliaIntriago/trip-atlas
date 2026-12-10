@@ -95,9 +95,10 @@ Bring the canvas design into the app before adding features, so every later scre
 
 - The public trip page renders the photo components with `canEdit={false}`: no dragging photos between stops, and no "Parada", "Usar de portada" or "Eliminar" in the viewer.
 
-- **Public trip page** at `/u/<username>/<trip-slug>`, with a link preview.
+- **Compartir con enlace** (built 2026-12-10, replaces "Hacer público"): a trip stays private and gets a secret link `/v/<token>` (`trips.share_token`, migration `20261214000000_share_links.sql`). Anyone with it can see the trip, signed in or not; it's listed nowhere and asked not to be indexed. "Crear un enlace nuevo" turns the old link off, "Dejar de compartir" removes it. The page is read through `get_shared_trip(token)`, which returns only what the page shows (no home, no photo places, not the token). The page is `TripView` with `owner={false}`: "Un viaje de {name}", no editing, no cover adjusting, no home. Renaming a trip doesn't break its link. Trips that were "public" got a secret link instead.
+- **Público** (listed on a public profile) stays for later: `trips.is_public` and the page at `/u/<username>/<trip-slug>` exist, but nothing sets it now.
 - Public pages never show your home: no home dot, no dashed lines to it, and distances without the legs from home.
-- **Public profile** at `/u/<username>`: public trips only, favourites first.
+- **Public profile** at `/u/<username>`: public trips only, favourites first. Not built yet.
 - **Favourites**: a star on each postcard, a "★ Favoritos" filter on the atlas, a "Favorito" button on the trip page. Database: `trips.is_favorite boolean`.
 - **Por visitar**: places you want to go, shown as hollow pins on the map. "Planear este viaje" opens the normal trip editor with the place as the first stop and its note as the description. Saving moves it to your atlas. Database: a `wishlist` table.
 - **Collages**: "Crear collage" on the trip page. Pick 3 to 9 photos (or "Elegir por mí") and a layout (Cuadrícula, Una grande, Postal, Tira), in 1:1, 4:5 or 9:16. Download a JPG. It's made in the browser and nothing is stored.
@@ -127,6 +128,7 @@ Drawn in the canvas row "Excursiones desde una base". An excursion leaves a base
 - **Photos:** GPS still picks the nearest stop. Without GPS, on excursion days the excursion's places win over the base, and time neighbours decide which; the base covers the other days of its stay (`stayEnds`).
 - **From photos:** when the photos (in time order) leave a stop and come back to it, and the stops in between appear nowhere else, the review screen suggests "Excursión desde …" inside that base, with "Separar en paradas" (`findExcursions`). The trip is created with the excursion. "¿Falta una parada?" adds a stop by search (for places your photos have no location for); its photos are moved in with "Mover a", and it takes its place in the list from their dates.
 - **Undo "No":** a repeated stop answered "No, fueron dos visitas" shows "Marcaste que fueron dos visitas · Cambiar".
+- **"Separar"** on a suggested stop whose photos are more than 2 km apart regroups them at 2 km (`splitCluster`), e.g. Gualaceo and Chordeleg grouped as one.
 - **Not built yet:** dragging stops into an excursion.
 
 ## Atlas focus

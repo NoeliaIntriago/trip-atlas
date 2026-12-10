@@ -170,11 +170,7 @@
     "daysLabel": "{count, plural, one {day} other {days}}",
     "stopsLabel": "{count, plural, one {stop} other {stops}}",
     "distLabel": "{units, select, mi {miles} other {km}}",
-    "privateLine": "Private. Only you can see this trip.",
-    "publicLine": "Public. Anyone with the link can see it.",
-    "makePublic": "Make public",
-    "makePrivate": "Make private",
-    "toggleFailed": "Couldn't change it. Try again.",
+    "privateLine": "Private. Only you can see it.",
     "stopDates": "{from} – {to}",
     "excursionDay": "Day trip",
     "excursionNights": "{count, plural, one {Trip of # night} other {Trip of # nights}}",
@@ -186,7 +182,23 @@
     "places": "places",
     "excursionNote": "{count, plural, one {Includes # excursion. The distance counts the way back to the base.} other {Includes # excursions. The distance counts each way back to the base.}}",
     "noDate": "No date",
-    "backTo": "Back to {place}"
+    "backTo": "Back to {place}",
+    "byline": "A trip by {name}",
+    "shareLabel": "Link to share",
+    "copyLink": "Copy link",
+    "copied": "Link copied",
+    "share": "Share",
+    "openPublic": "View as a visitor",
+    "openOwn": "Open in my atlas",
+    "signIn": "Sign in",
+    "sharedLine": "Private · shared by link.",
+    "shareByLink": "Share with a link",
+    "shareHint": "Anyone with this link can see the trip, without signing in. It isn’t listed anywhere else.",
+    "newLink": "Make a new link",
+    "newLinkConfirm": "The current link will stop working. Make a new one?",
+    "stopSharing": "Stop sharing",
+    "stopSharingConfirm": "The link will stop working and the trip will be yours alone. Stop sharing?",
+    "shareFailed": "Couldn’t change the link. Please try again."
   },
   "editor": {
     "name": "Trip name",
@@ -206,7 +218,6 @@
     "moveEarlier": "Move {place} earlier",
     "moveLater": "Move {place} later",
     "remove": "Remove {place}",
-    "public": "Public: anyone with the link can see this trip",
     "save": "Save trip",
     "saving": "Saving…",
     "summary": "{count, plural, one {# place} other {# places}}",
@@ -408,6 +419,9 @@
     "excursionWhy": "The photos leave {place} and come back, so we suggest it as an excursion.",
     "missingStop": "Missing a stop?",
     "missingStopHint": "Search for it and add it, then move its photos with “Move to” or by dragging. It takes its place from its photos’ dates.",
-    "byHand": "Added by hand"
+    "byHand": "Added by hand",
+    "split": "Split",
+    "splitStop": "Split {place} into the places of its photos",
+    "splitHint": "This stop’s photos are from places more than 2 km apart. Split them if they were different places."
   }
 }

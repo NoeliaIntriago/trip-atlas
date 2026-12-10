@@ -34,6 +34,8 @@ export type Trip = {
   start_date: string | null;
   end_date: string | null;
   is_public: boolean;
+  /** The secret part of its "Compartir con enlace" link; null when not shared. */
+  share_token: string | null;
   /** Left from home and came back: the way there and back counts in the distance. */
   from_home: boolean;
   cover_photo_id: string | null;
@@ -56,7 +58,7 @@ export type Place = {
 };
 
 export const TRIP_SELECT =
-  "id,user_id,title,slug,description,start_date,end_date,is_public,from_home,cover_photo_id,cover_x,cover_y," +
+  "id,user_id,title,slug,description,start_date,end_date,is_public,share_token,from_home,cover_photo_id,cover_x,cover_y," +
   "stops(id,trip_id,position,place_name,region,country,country_code,lat,lng,arrived_on,departed_on,notes,excursion_id)," +
   "excursions(id,trip_id,base_stop_id,left_on,back_on,name)";
 

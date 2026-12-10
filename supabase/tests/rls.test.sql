@@ -329,3 +329,37 @@ begin
   assert (select count(*) from public.excursions where id = ex) = 0, 'excursion goes with its base';
   raise notice 'excursion checks passed';
 end $$;
+
+-- sharing by link: only the right token opens a private trip, and photo places never leave
+do $$
+declare
+  ana uuid := '11111111-1111-1111-1111-111111111111';
+  t uuid;
+  tok text := 'abcdefghijklmnopqrstuv';
+  r jsonb;
+begin
+  set local role authenticated;
+  perform set_config('request.jwt.claim.sub', ana::text, true);
+  t := public.save_trip('{"title":"Compartido"}', '[{"place_name":"Cuenca","lat":-2.9,"lng":-79.0}]');
+  update public.trips set share_token = tok where id = t;
+  insert into public.photos (trip_id, storage_key, lat, lng) values (t, 'u/' || ana || '/' || t || '/s.jpg', -2.9, -79.0);
+
+  set local role anon;
+  perform set_config('request.jwt.claim.sub', '', true);
+  assert (select count(*) from public.trips where id = t) = 0, 'anon cannot read the private trip directly';
+  r := public.get_shared_trip(tok);
+  assert r -> 'trip' ->> 'title' = 'Compartido', 'the right token opens it';
+  assert jsonb_array_length(r -> 'stops') = 1, 'with its stops';
+  assert not (r -> 'trip') ? 'share_token', 'the token itself is not sent back';
+  assert not (r -> 'photos' -> 0) ? 'lat', 'photo places are not sent';
+  assert public.get_shared_trip('abcdefghijklmnopqrstuX') is null, 'a wrong token opens nothing';
+  assert public.get_shared_trip('short') is null, 'a short token opens nothing';
+  assert public.get_shared_trip(null) is null, 'no token opens nothing';
+
+  set local role authenticated;
+  perform set_config('request.jwt.claim.sub', ana::text, true);
+  update public.trips set share_token = null where id = t;
+  set local role anon;
+  assert public.get_shared_trip(tok) is null, 'unsharing turns the link off';
+  raise notice 'share link checks passed';
+end $$;

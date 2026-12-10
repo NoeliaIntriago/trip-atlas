@@ -25,6 +25,23 @@ export async function loadTripPhotos(supabase: SupabaseClient, trip: Pick<Trip, 
     console.error(`load photos failed: ${error.code} ${error.message}`);
     return [];
   }
+  return signPhotos(data, trip);
+}
+
+/** A photo row as stored: never its place, which pages don't need. */
+export type PhotoRow = {
+  id: string;
+  stop_id: string | null;
+  taken_at: string | null;
+  width: number | null;
+  height: number | null;
+  storage_key: string;
+  thumb_key: string | null;
+  created_at: string;
+};
+
+/** Photo rows in route order, with fresh links to show them. */
+export async function signPhotos(data: PhotoRow[], trip: Pick<Trip, "stops">) {
   const position = new Map(trip.stops.map((s) => [s.id, s.position]));
   const rank = (stopId: string | null) => (stopId && position.has(stopId) ? position.get(stopId)! : 1e9);
   const rows = [...data].sort(

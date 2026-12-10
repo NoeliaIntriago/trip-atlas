@@ -12,6 +12,7 @@ import { formatDay } from "@/lib/geo";
 import {
   findExcursions,
   inVisitOrder,
+  splitCluster,
   mergeInto,
   nearStops,
   photosSpan,
@@ -70,6 +71,19 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
   const thumbList = useRef<string[]>([]);
   useEffect(() => () => thumbList.current.forEach((u) => URL.revokeObjectURL(u)), []);
 
+  // Names for the stops, one lookup at a time.
+  async function lookUp(list: Cluster[]) {
+    for (const c of list) {
+      try {
+        const res = await fetch(`/api/geocode/reverse?lat=${c.lat}&lng=${c.lng}&lang=${locale}`);
+        const { place } = res.ok ? await res.json() : { place: null };
+        setNames((n) => ({ ...n, [c.id]: place }));
+      } catch {
+        setNames((n) => ({ ...n, [c.id]: null }));
+      }
+    }
+  }
+
   async function read(list: FileList | File[]) {
     const picked = Array.from(list).filter(isPhoto);
     if (!picked.length) return;
@@ -90,16 +104,7 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
     setKept(new Set(clusters.map((c) => c.id)));
     setPhase("review");
 
-    // Names for the stops, one lookup at a time.
-    for (const c of clusters) {
-      try {
-        const res = await fetch(`/api/geocode/reverse?lat=${c.lat}&lng=${c.lng}&lang=${locale}`);
-        const { place } = res.ok ? await res.json() : { place: null };
-        setNames((n) => ({ ...n, [c.id]: place }));
-      } catch {
-        setNames((n) => ({ ...n, [c.id]: null }));
-      }
-    }
+    await lookUp(clusters);
     // Previews last: they take longest (iPhone photos especially).
     for (const p of read) {
       const url = await previewUrl(files.current.get(p.key)!);
@@ -283,6 +288,21 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
     setMoveTo(id);
   }
 
+  // "Separar": a stop that holds two places close together becomes one stop for each.
+  const canSplit = (c: Cluster) => !added.has(c.id) && splitCluster(c, photos, () => "").length > 1;
+  function split(c: Cluster) {
+    const parts = splitCluster(c, photos);
+    if (parts.length < 2) return;
+    setClusters((cs) => cs.flatMap((x) => (x.id === c.id ? parts : [x])));
+    if (kept.has(c.id)) setKept((k) => new Set([...k, ...parts.map((p) => p.id)]));
+    setNames((n) => {
+      const next = { ...n };
+      for (const p of parts) delete next[p.id];
+      return next;
+    });
+    lookUp(parts);
+  }
+
   function merge(from: string, into: string) {
     setClusters((cs) => mergeInto(cs, from, into, photos));
     setMoved((m) => Object.fromEntries(Object.entries(m).map(([k, v]) => [k, v === from ? into : v])));
@@ -400,6 +420,18 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
             <span className="text-sm text-soft">
               {keys.length ? `${range(current(c))} · ${tp("count", { count: keys.length })}` : t("emptyStop")}
             </span>
+            {canSplit(c) && (
+              <button
+                type="button"
+                className="btn btn-sm min-h-8 px-3 text-[13px]"
+                title={t("splitHint")}
+                aria-label={t("splitStop", { place: nameOf(c.id) })}
+                onClick={() => split(c)}
+              >
+                <Icon name="pin" size={14} />
+                {t("split")}
+              </button>
+            )}
           </div>
           {keys.length > 0 && tiles(keys, c.id, nameOf(c.id))}
           {other && (

@@ -35,7 +35,11 @@ function span(keys: string[], photos: Map<string, ReadPhoto>) {
  * within CLUSTER_KM, or starts a new one. Places visited twice stay one stop.
  * Photos without a location are returned apart.
  */
-export function suggestStops(list: ReadPhoto[], makeId: () => string = () => crypto.randomUUID()) {
+export function suggestStops(
+  list: ReadPhoto[],
+  makeId: () => string = () => crypto.randomUUID(),
+  radiusKm: number = CLUSTER_KM,
+) {
   const photos = new Map(list.map((p) => [p.key, p]));
   const located = list.filter((p) => p.lat !== null && p.lng !== null).sort(byTime);
   const groups: { id: string; lat: number; lng: number; keys: string[] }[] = [];
@@ -45,7 +49,7 @@ export function suggestStops(list: ReadPhoto[], makeId: () => string = () => cry
     let bestKm = Infinity;
     for (const g of groups) {
       const km = haversineKm(here, g);
-      if (km <= CLUSTER_KM && km < bestKm) [best, bestKm] = [g, km];
+      if (km <= radiusKm && km < bestKm) [best, bestKm] = [g, km];
     }
     if (best) {
       const n = best.keys.length;
@@ -183,4 +187,17 @@ export function findExcursions(visits: { stop: string; takenAt: string }[]): Out
     i = j;
   }
   return out;
+}
+
+/** Photos this close together stay one place when a stop is split. */
+export const SPLIT_KM = 2;
+
+/**
+ * "Separar": one stop's photos grouped again, closer (two towns next to each other, like
+ * Gualaceo and Chordeleg). The first part keeps the stop's id. One part means it can't be split.
+ */
+export function splitCluster(c: Cluster, photos: ReadPhoto[], makeId: () => string = () => crypto.randomUUID()) {
+  const mine = photos.filter((p) => c.keys.includes(p.key));
+  let first = true;
+  return suggestStops(mine, () => (first ? ((first = false), c.id) : makeId()), SPLIT_KM).clusters;
 }
