@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
+import { Spinner } from "@/components/ui/Spinner";
 import { MAX_INPUT_BYTES } from "@/lib/photos";
 import { preparePhoto, putFile } from "@/lib/prepare-photo";
 
@@ -36,7 +37,7 @@ async function fingerprint(file: File) {
 
 /**
  * The "Agregar fotos" screen. With initialFiles (photos chosen on an earlier screen: the editor,
- * or suggested stops) it only shows their progress, and goes to the trip once all are in.
+ * or suggested stops) it only shows their progress, and "Listo" opens the trip once all are in.
  */
 export function PhotoUploader({
   tripId,
@@ -58,7 +59,8 @@ export function PhotoUploader({
   const router = useRouter();
   const [items, setItems] = useState<Item[]>([]);
   const [dragging, setDragging] = useState(false);
-  const [confirmLeave, setConfirmLeave] = useState(false);
+  // Placing the new photos in their stops, after the last upload.
+  const [placing, setPlacing] = useState(false);
   const files = useRef(new Map<string, File>());
   const aborts = useRef(new Map<string, AbortController>());
   const queue = useRef<string[]>([]);
@@ -76,31 +78,28 @@ export function PhotoUploader({
   const settled = items.filter((it) => it.status === "done" || it.status === "skipped").length;
   const failed = items.filter((it) => it.status === "error").length;
 
-  // Photos handed over: once every one is in, show the trip.
+  // Photos handed over from an earlier screen: the drop area is hidden, and the end says so.
   const handoff = !!initialFiles?.length;
-  const allIn = handoff && items.length > 0 && !busy && settled === items.length;
+  const allIn = items.length > 0 && !busy && !placing && settled === items.length;
   // Photos placed by the server upload in parallel, each matched without knowing the others:
-  // once a batch is in, place them again together (then the trip opens, if handed over).
+  // once a batch is in, place them again together. The trip opens only when you press Listo.
   const toRecheck = useRef<string[]>([]);
   useEffect(() => {
     if (busy) return;
     const photoIds = toRecheck.current.splice(0);
-    const after = () => {
-      router.refresh();
-      if (allIn) router.push(`/trips/${tripId}`);
-    };
-    if (!photoIds.length) {
-      if (allIn) after();
-      return;
-    }
+    if (!photoIds.length) return;
+    setPlacing(true);
     fetch("/api/photos/rematch", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ tripId, photoIds }),
     })
       .catch(() => null) // the first placing stands
-      .finally(after);
-  }, [busy, allIn, router, tripId]);
+      .finally(() => {
+        setPlacing(false);
+        router.refresh();
+      });
+  }, [busy, router, tripId]);
 
   // Leaving mid-upload loses the rest: ask first.
   useEffect(() => {
@@ -335,8 +334,8 @@ export function PhotoUploader({
   );
   const fixButtons = (
     <>
-      {busy && (
-        <button type="button" className="btn" onClick={cancelRest}>
+      {(busy || placing) && (
+        <button type="button" className="btn" onClick={cancelRest} disabled={placing}>
           <Icon name="x" />
           {t("cancelRest")}
         </button>
@@ -379,49 +378,35 @@ export function PhotoUploader({
               <h2 className="text-[22px] font-extrabold">
                 {busy
                   ? t("uploading", { count: items.length })
-                  : allIn
-                    ? t("openingTrip")
-                    : t("uploaded", { count: done })}
+                  : placing
+                    ? t("placing")
+                    : allIn
+                      ? t("allUploaded", { count: done })
+                      : t("uploaded", { count: done })}
               </h2>
               <span className="text-sm text-soft">{t("ready", { done: settled, total: items.length })}</span>
             </div>
             {list}
-            {busy && confirmLeave ? (
-              <div role="alert" className="mt-4 flex flex-wrap items-center gap-2.5">
-                <span className="text-[15px] font-semibold">{t("leaveConfirm")}</span>
-                <button type="button" className="btn" onClick={() => setConfirmLeave(false)}>
-                  {t("keepWaiting")}
+            {allIn && handoff && (
+              <p role="status" className="mt-4 text-[15px] text-body">
+                {t("finishedHint")}
+              </p>
+            )}
+            <div className="mt-4 flex flex-wrap gap-2.5">
+              {fixButtons}
+              {busy || placing ? (
+                // Listo waits for the uploads; leaving the page meanwhile still asks first.
+                <button type="button" className="btn btn-primary" disabled aria-busy="true">
+                  <Spinner />
+                  {t("done")}
                 </button>
-                <Link
-                  href={`/trips/${tripId}`}
-                  className="btn btn-danger"
-                  onClick={() => {
-                    cancelRest();
-                    router.refresh();
-                  }}
-                >
-                  {t("leaveAnyway")}
-                </Link>
-              </div>
-            ) : (
-              <div className="mt-4 flex flex-wrap gap-2.5">
-                {fixButtons}
-                <Link
-                  href={`/trips/${tripId}`}
-                  className="btn btn-primary"
-                  onClick={(e) => {
-                    if (busy) {
-                      e.preventDefault();
-                      e.stopPropagation(); // tells the page-loading bar we're staying
-                      setConfirmLeave(true);
-                    } else router.refresh();
-                  }}
-                >
+              ) : (
+                <Link href={`/trips/${tripId}`} className="btn btn-primary" onClick={() => router.refresh()}>
                   <Icon name="check" />
                   {t("done")}
                 </Link>
-              </div>
-            )}
+              )}
+            </div>
           </>
         )}
       </div>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useActionState, useEffect, useRef, useState } from "react";
+import { useFormStatus } from "react-dom";
 import { deleteTrip, saveTrip, type SaveState } from "@/app/trips/actions";
 import { AtlasMap } from "@/components/AtlasMap";
 import { PhotoPicker } from "@/components/PhotoPicker";
@@ -108,6 +109,9 @@ export function TripForm({
   // The excursion whose name box or "Mover a otra base" is open.
   const [naming, setNaming] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
+  // Saving or "Sí, eliminar" on its way: nothing else can be pressed until it's back.
+  const [sending, setSending] = useState(false);
+  const busy = pending || sending;
   // Photos chosen in the box: they upload after the trip saves.
   const [photos, setPhotos] = useState<File[]>([]);
   const saveButton = useRef<HTMLButtonElement>(null);
@@ -686,7 +690,7 @@ export function TripForm({
     );
   };
 
-  // Saved with photos waiting: upload them here, then the trip opens.
+  // Saved with photos waiting: upload them here; "Listo" opens the trip when they are in.
   if (state.savedId) {
     return (
       <>
@@ -720,226 +724,244 @@ export function TripForm({
       }}
     >
       <input type="hidden" name="payload" value={payload} />
-      {photos.length > 0 && <input type="hidden" name="withPhotos" value="1" />}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[clamp(34px,4.5vw,44px)] leading-none font-extrabold tracking-[-0.03em]">{title}</h1>
-        <div className="flex flex-wrap gap-2.5">
-          <Link href={trip ? `/trips/${trip.id}` : "/atlas"} className="btn">
-            <Icon name="x" />
-            {tc("cancel")}
-          </Link>
-          <button
-            ref={saveButton}
-            type="submit"
-            className="btn btn-primary"
-            disabled={pending}
-            aria-busy={pending || undefined}
-          >
-            {pending ? <Spinner /> : <Icon name="save" />}
-            {pending ? t("saving") : photos.length ? t("saveWithPhotos", { count: photos.length }) : t("save")}
-          </button>
-        </div>
-      </div>
-      <p role="alert" className="mb-3 min-h-5 text-sm text-danger">
-        {err(state.error)}
-      </p>
-
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)]">
-        <div className="grid content-start gap-[18px]">
-          <label className="field">
-            {t("name")}
-            <input
-              id="title"
-              required
-              maxLength={120}
-              placeholder={t("namePlaceholder")}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-            />
-            {fe.title && <span className="text-[13px] font-normal text-danger">{err(fe.title)}</span>}
-          </label>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <label className="field">
-              {t("from")}
-              <DateField
-                id="start"
-                value={start}
-                onChange={changeStart}
-                span={span}
-                onPicked={(iso) => {
-                  if (!end || end < iso) setEndOpen(true);
-                }}
-              />
-            </label>
-            <label className="field">
-              {t("to")}
-              <DateField
-                id="end"
-                min={start || undefined}
-                value={end}
-                onChange={setEnd}
-                span={span}
-                align="end"
-                open={endOpen}
-                onOpenChange={setEndOpen}
-              />
-              {endError && (
-                <span data-date-error className="text-[13px] font-normal text-danger">
-                  {err(endError)}
-                </span>
-              )}
-            </label>
-          </div>
-          {fit && (
-            <div
-              role="status"
-              className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[10px] bg-danger-tint px-4 py-3 text-[15px]"
-            >
-              <span className="text-danger">{t("datesOutside")}</span>
-              <button
-                type="button"
-                className="btn btn-sm btn-white"
-                onClick={() => {
-                  setStart(fit.from);
-                  setEnd(fit.to);
-                }}
-              >
-                <Icon name="calendar" />
-                {fit.from === fit.to
-                  ? t("fitTripDay", { day: formatDay(fit.from, locale) })
-                  : t("fitTripDates", { from: formatDay(fit.from, locale), to: formatDay(fit.to, locale) })}
+      {/* While saving or deleting, every field and button waits, so nothing changes half-way. */}
+      <FormSending onChange={setSending} />
+      <fieldset disabled={busy} aria-busy={busy || undefined} className="contents">
+        {photos.length > 0 && <input type="hidden" name="withPhotos" value="1" />}
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-[clamp(34px,4.5vw,44px)] leading-none font-extrabold tracking-[-0.03em]">{title}</h1>
+          <div className="flex flex-wrap gap-2.5">
+            {busy ? (
+              <button type="button" className="btn" disabled>
+                <Icon name="x" />
+                {tc("cancel")}
               </button>
-            </div>
-          )}
-          <label className="field">
-            {t("description")}
-            <textarea
-              id="description"
-              rows={3}
-              maxLength={2000}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-            />
-          </label>
-
-          <fieldset className="grid gap-3 rounded-[10px] border border-line bg-mist/40 p-4">
-            <legend className="px-1.5 text-lg font-extrabold">{t("route")}</legend>
-            <PlaceSearch onPick={addPlace} autoFocus={!trip} />
-            {stops.length === 0 ? (
-              <p className="text-soft">{t("noPlaces")}</p>
             ) : (
-              <ol className="grid gap-2">
-                {main.map((s, n) => (
-                  <li key={s.key} className="grid gap-3 rounded-lg border border-line bg-surface p-3">
-                    {stopHead(s, n)}
-                    {stopFields(s)}
-                    {excursionsOf(s).map((e) => excursionBox(e, s))}
-                    <button
-                      type="button"
-                      className="btn btn-sm justify-self-start border-dashed"
-                      onClick={() => {
-                        const id = newExcursion(s);
-                        requestAnimationFrame(() => document.getElementById(`add-${id}`)?.focus());
-                      }}
-                    >
-                      <Icon name="loop" size={16} />
-                      {t("newExcursion", { place: s.place_name })}
-                    </button>
-                    {offer?.again.key === s.key && (
-                      <div role="status" className="grid gap-2.5 rounded-[10px] bg-mist-strong/60 px-4 py-3">
-                        <p className="text-[15px]">
-                          {t("returnPrompt", {
-                            place: offer.base.place_name,
-                            places: new Intl.ListFormat(locale, { type: "conjunction" }).format(
-                              offer.between.map((b) => b.place_name),
-                            ),
-                          })}
-                        </p>
-                        <div className="flex flex-wrap gap-2">
-                          <button type="button" className="btn btn-sm btn-primary" onClick={makeExcursion}>
-                            <Icon name="loop" size={16} />
-                            {t("returnYes")}
-                          </button>
-                          <button type="button" className="btn btn-sm btn-white" onClick={keepTwoVisits}>
-                            {t("returnNo")}
-                          </button>
-                        </div>
-                      </div>
-                    )}
-                  </li>
-                ))}
-              </ol>
+              <Link href={trip ? `/trips/${trip.id}` : "/atlas"} className="btn">
+                <Icon name="x" />
+                {tc("cancel")}
+              </Link>
             )}
-            <p className="text-[13px] text-soft">{t("routeHint")}</p>
-            <label className="flex min-h-11 items-start gap-3 border-t border-line pt-3">
-              <input
-                type="checkbox"
-                className="mt-0.5 size-5 shrink-0 accent-accent"
-                checked={fromHome}
-                onChange={(e) => setFromHome(e.target.checked)}
-              />
-              <span className="grid gap-0.5">
-                <span className="font-semibold">{t("fromHome")}</span>
-                <span className="text-[13px] text-soft">
-                  {home
-                    ? t("fromHomeHint", { home: home.name })
-                    : t.rich("noHome", { link: (chunks) => <Link href="/settings#home">{chunks}</Link> })}
-                </span>
-              </span>
-            </label>
-            {fe.stops && <p className="text-sm text-danger">{err(fe.stops)}</p>}
-          </fieldset>
-
-          <label className="flex min-h-11 items-center gap-3">
-            <input
-              id="public"
-              type="checkbox"
-              className="size-5 accent-accent"
-              checked={isPublic}
-              onChange={(e) => setIsPublic(e.target.checked)}
-            />
-            <span>{t("public")}</span>
-          </label>
+            <button
+              ref={saveButton}
+              type="submit"
+              className="btn btn-primary"
+              disabled={pending}
+              aria-busy={pending || undefined}
+            >
+              {pending ? <Spinner /> : <Icon name="save" />}
+              {pending ? t("saving") : photos.length ? t("saveWithPhotos", { count: photos.length }) : t("save")}
+            </button>
+          </div>
         </div>
+        <p role="alert" className="mb-3 min-h-5 text-sm text-danger">
+          {err(state.error)}
+        </p>
 
-        <aside className="grid content-start gap-3 lg:sticky lg:top-5 lg:self-start">
-          <div className="overflow-hidden rounded-[10px] border border-line">
-            <AtlasMap trips={preview} className="h-[clamp(260px,36vw,420px)]" home={home} />
-          </div>
-          <p className="text-sm text-soft">
-            {t("summary", { count: stops.length })}
-            {dist > 0 ? ` · ${t("summaryDist", { n: dist.toLocaleString(locale), units })}` : ""}
-          </p>
-          <div className="mt-2">
-            <PhotoPicker files={photos} onChange={setPhotos} photoCount={photoCount} />
-          </div>
-          {trip && (
-            <div className="mt-4">
-              {confirmDelete ? (
-                <div className="flex flex-wrap items-center gap-2">
-                  <span>{t("deleteConfirm")}</span>
-                  <SubmitButton
-                    icon="trash"
-                    formAction={deleteTrip.bind(null, trip.id)}
-                    className="btn btn-sm btn-danger"
-                  >
-                    {t("deleteYes")}
-                  </SubmitButton>
-                  <button type="button" className="btn btn-sm" onClick={() => setConfirmDelete(false)}>
-                    <Icon name="x" />
-                    {t("deleteNo")}
-                  </button>
-                </div>
-              ) : (
-                <button type="button" className="btn btn-sm btn-danger" onClick={() => setConfirmDelete(true)}>
-                  <Icon name="trash" />
-                  {t("delete")}
-                </button>
-              )}
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)]">
+          <div className="grid content-start gap-[18px]">
+            <label className="field">
+              {t("name")}
+              <input
+                id="title"
+                required
+                maxLength={120}
+                placeholder={t("namePlaceholder")}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+              {fe.title && <span className="text-[13px] font-normal text-danger">{err(fe.title)}</span>}
+            </label>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <label className="field">
+                {t("from")}
+                <DateField
+                  id="start"
+                  value={start}
+                  onChange={changeStart}
+                  span={span}
+                  onPicked={(iso) => {
+                    if (!end || end < iso) setEndOpen(true);
+                  }}
+                />
+              </label>
+              <label className="field">
+                {t("to")}
+                <DateField
+                  id="end"
+                  min={start || undefined}
+                  value={end}
+                  onChange={setEnd}
+                  span={span}
+                  align="end"
+                  open={endOpen}
+                  onOpenChange={setEndOpen}
+                />
+                {endError && (
+                  <span data-date-error className="text-[13px] font-normal text-danger">
+                    {err(endError)}
+                  </span>
+                )}
+              </label>
             </div>
-          )}
-        </aside>
-      </div>
+            {fit && (
+              <div
+                role="status"
+                className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[10px] bg-danger-tint px-4 py-3 text-[15px]"
+              >
+                <span className="text-danger">{t("datesOutside")}</span>
+                <button
+                  type="button"
+                  className="btn btn-sm btn-white"
+                  onClick={() => {
+                    setStart(fit.from);
+                    setEnd(fit.to);
+                  }}
+                >
+                  <Icon name="calendar" />
+                  {fit.from === fit.to
+                    ? t("fitTripDay", { day: formatDay(fit.from, locale) })
+                    : t("fitTripDates", { from: formatDay(fit.from, locale), to: formatDay(fit.to, locale) })}
+                </button>
+              </div>
+            )}
+            <label className="field">
+              {t("description")}
+              <textarea
+                id="description"
+                rows={3}
+                maxLength={2000}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+              />
+            </label>
+
+            <fieldset className="grid gap-3 rounded-[10px] border border-line bg-mist/40 p-4">
+              <legend className="px-1.5 text-lg font-extrabold">{t("route")}</legend>
+              <PlaceSearch onPick={addPlace} autoFocus={!trip} />
+              {stops.length === 0 ? (
+                <p className="text-soft">{t("noPlaces")}</p>
+              ) : (
+                <ol className="grid gap-2">
+                  {main.map((s, n) => (
+                    <li key={s.key} className="grid gap-3 rounded-lg border border-line bg-surface p-3">
+                      {stopHead(s, n)}
+                      {stopFields(s)}
+                      {excursionsOf(s).map((e) => excursionBox(e, s))}
+                      <button
+                        type="button"
+                        className="btn btn-sm justify-self-start border-dashed"
+                        onClick={() => {
+                          const id = newExcursion(s);
+                          requestAnimationFrame(() => document.getElementById(`add-${id}`)?.focus());
+                        }}
+                      >
+                        <Icon name="loop" size={16} />
+                        {t("newExcursion", { place: s.place_name })}
+                      </button>
+                      {offer?.again.key === s.key && (
+                        <div role="status" className="grid gap-2.5 rounded-[10px] bg-mist-strong/60 px-4 py-3">
+                          <p className="text-[15px]">
+                            {t("returnPrompt", {
+                              place: offer.base.place_name,
+                              places: new Intl.ListFormat(locale, { type: "conjunction" }).format(
+                                offer.between.map((b) => b.place_name),
+                              ),
+                            })}
+                          </p>
+                          <div className="flex flex-wrap gap-2">
+                            <button type="button" className="btn btn-sm btn-primary" onClick={makeExcursion}>
+                              <Icon name="loop" size={16} />
+                              {t("returnYes")}
+                            </button>
+                            <button type="button" className="btn btn-sm btn-white" onClick={keepTwoVisits}>
+                              {t("returnNo")}
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+              )}
+              <p className="text-[13px] text-soft">{t("routeHint")}</p>
+              <label className="flex min-h-11 items-start gap-3 border-t border-line pt-3">
+                <input
+                  type="checkbox"
+                  className="mt-0.5 size-5 shrink-0 accent-accent"
+                  checked={fromHome}
+                  onChange={(e) => setFromHome(e.target.checked)}
+                />
+                <span className="grid gap-0.5">
+                  <span className="font-semibold">{t("fromHome")}</span>
+                  <span className="text-[13px] text-soft">
+                    {home
+                      ? t("fromHomeHint", { home: home.name })
+                      : t.rich("noHome", { link: (chunks) => <Link href="/settings#home">{chunks}</Link> })}
+                  </span>
+                </span>
+              </label>
+              {fe.stops && <p className="text-sm text-danger">{err(fe.stops)}</p>}
+            </fieldset>
+
+            <label className="flex min-h-11 items-center gap-3">
+              <input
+                id="public"
+                type="checkbox"
+                className="size-5 accent-accent"
+                checked={isPublic}
+                onChange={(e) => setIsPublic(e.target.checked)}
+              />
+              <span>{t("public")}</span>
+            </label>
+          </div>
+
+          <aside className="grid content-start gap-3 lg:sticky lg:top-5 lg:self-start">
+            <div className="overflow-hidden rounded-[10px] border border-line">
+              <AtlasMap trips={preview} className="h-[clamp(260px,36vw,420px)]" home={home} />
+            </div>
+            <p className="text-sm text-soft">
+              {t("summary", { count: stops.length })}
+              {dist > 0 ? ` · ${t("summaryDist", { n: dist.toLocaleString(locale), units })}` : ""}
+            </p>
+            <div className="mt-2">
+              <PhotoPicker files={photos} onChange={setPhotos} photoCount={photoCount} />
+            </div>
+            {trip && (
+              <div className="mt-4">
+                {confirmDelete ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span>{t("deleteConfirm")}</span>
+                    <SubmitButton
+                      icon="trash"
+                      formAction={deleteTrip.bind(null, trip.id)}
+                      className="btn btn-sm btn-danger"
+                    >
+                      {t("deleteYes")}
+                    </SubmitButton>
+                    <button type="button" className="btn btn-sm" onClick={() => setConfirmDelete(false)}>
+                      <Icon name="x" />
+                      {t("deleteNo")}
+                    </button>
+                  </div>
+                ) : (
+                  <button type="button" className="btn btn-sm btn-danger" onClick={() => setConfirmDelete(true)}>
+                    <Icon name="trash" />
+                    {t("delete")}
+                  </button>
+                )}
+              </div>
+            )}
+          </aside>
+        </div>
+      </fieldset>
     </form>
   );
+}
+
+/** Tells the form whether any of its submissions (save or delete) is still on its way. */
+function FormSending({ onChange }: { onChange: (sending: boolean) => void }) {
+  const { pending } = useFormStatus();
+  useEffect(() => onChange(pending), [pending, onChange]);
+  return null;
 }
