@@ -151,3 +151,10 @@ There's no admin page: the Supabase dashboard is enough while sign-ups are close
 - Phone version of the date filter: a "Filtrar" button that opens a sheet. Not drawn yet.
 - Phone editor: departure dates per stop. Not drawn yet.
 - Public profile with favourites first: not drawn yet.
+
+## Logo (2026-12-11)
+
+Chosen on the design canvas ("Logo" page, "La A como ruta del viaje"): a folded paper map with a trip drawn on it as an A, climbing to a red pin at the top, the crossbar dashed like an excursion loop.
+
+- Next to the name (header, sign-in, shared pages): option 8, the curved route on the light map, `components/ui/LogoMark.tsx`. It uses the theme colours (`--accent`, `--mist`, `--pin`, `--bg`), so it turns light blue in dark mode.
+- App icon (browser tab, phone home screen): option 9, the map in white with a straight navy route, on a navy square. `app/icon.svg` (tab), `app/favicon.ico` (16/32/48), `app/apple-icon.png` (180), `public/icons/` (192, 512, maskable 512) and `app/manifest.ts` ("Agregar a la pantalla de inicio", opens /atlas).

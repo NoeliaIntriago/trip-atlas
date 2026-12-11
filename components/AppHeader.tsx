@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { Avatar } from "@/components/ui/Avatar";
 import { Icon } from "@/components/ui/Icon";
+import { LogoMark } from "@/components/ui/LogoMark";
 import type { Profile } from "@/lib/types";
 
 export function Logo({ href = "/" }: { href?: string }) {
@@ -11,9 +12,7 @@ export function Logo({ href = "/" }: { href?: string }) {
       href={href}
       className="inline-flex items-center gap-2 text-[22px] font-extrabold tracking-[-0.02em] text-ink no-underline hover:text-ink"
     >
-      <span className="text-pin">
-        <Icon name="pin" size={22} />
-      </span>
+      <LogoMark size={32} />
       Trip Atlas
     </Link>
   );
