@@ -7,7 +7,7 @@ Every trip you've taken on one map: the route you followed, the places you stopp
 - **Trip editor:** search any place on Earth, put stops in the order you visited them, set arrival and departure days, and preview the route on a map as you go.
 - **Excursions:** day trips or nights away from a base (Cuenca → Ingapirca → Gualaceo → Cuenca) sit inside their base, drawn as a dashed loop.
 - **Photos:** uploaded to Cloudflare R2, matched to stops by GPS, time and date; drag a photo to another stop; pick a cover. "Empezar desde fotos" builds a trip's stops from your photos.
-- **Private by default:** invite-only; you can mark a trip public, and the database enforces who can read and change what.
+- **Private by default:** invite-only. "Compartir con enlace" gives a trip a secret link that anyone can open without signing in (no home, no photo places); a new link turns the old one off. The database enforces who can read and change what.
 
 ## Stack
 
@@ -87,7 +87,7 @@ CI runs the same checks, and also applies the migrations to a PostGIS database a
 
 ```
 profiles  id → auth.users, username, display_name, avatar_url
-trips      id, user_id, title, slug, description, start_date, end_date, is_public, from_home,
+trips      id, user_id, title, slug, description, start_date, end_date, is_public, share_token, from_home,
            cover_photo_id, cover_x, cover_y
 stops      id, trip_id, position, place_name, region, country, country_code, lat, lng,
            location (PostGIS geography, generated), arrived_on, departed_on, notes, excursion_id

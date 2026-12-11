@@ -155,7 +155,9 @@
     },
     "undated": "No date",
     "showMore": "Show {count} more",
-    "showing": "Showing {visible} of {total}"
+    "showing": "Showing {visible} of {total}",
+    "favorites": "{count, plural, =0 {Favourites} other {Favourites (#)}}",
+    "noFavorites": "No favourites yet. Tap the star on a postcard to mark a trip."
   },
   "trip": {
     "noDates": "No dates",
@@ -198,7 +200,10 @@
     "newLinkConfirm": "The current link will stop working. Make a new one?",
     "stopSharing": "Stop sharing",
     "stopSharingConfirm": "The link will stop working and the trip will be yours alone. Stop sharing?",
-    "shareFailed": "Couldn’t change the link. Please try again."
+    "shareFailed": "Couldn’t change the link. Please try again.",
+    "favorite": "Favourite: {title}",
+    "markFavorite": "Favourite",
+    "favoriteFailed": "Couldn’t save the star. Please try again."
   },
   "editor": {
     "name": "Trip name",

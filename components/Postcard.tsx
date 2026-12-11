@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FavoriteButton } from "@/components/FavoriteButton";
 import { Stamp, tripGradient } from "@/components/ui/Stamp";
 import { routeLabel } from "@/lib/route";
 import type { Trip } from "@/lib/types";
@@ -7,12 +8,16 @@ import type { Trip } from "@/lib/types";
 export function Postcard({ trip, dates, year, cover }: { trip: Trip; dates: string; year?: string; cover?: string }) {
   const code = trip.stops.find((s) => s.country_code)?.country_code ?? "?";
   return (
-    <article id={`trip-${trip.id}`} className="postcard relative scroll-mt-5 transition-shadow">
+    <article id={`trip-${trip.id}`} className="group postcard relative scroll-mt-5 transition-shadow">
       <div className="relative h-[200px] overflow-hidden" style={{ background: tripGradient(trip.id) }}>
         {cover && (
           // eslint-disable-next-line @next/next/no-img-element -- signed R2 link, already resized
           <img src={cover} alt="" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" />
         )}
+        {/* Hangs from the top edge, in the left corner (the stamp has the right one). */}
+        <div className="absolute top-0 left-3">
+          <FavoriteButton tripId={trip.id} title={trip.title} favorite={trip.is_favorite} variant="card" />
+        </div>
         <div className="absolute top-3 right-3">
           <Stamp code={code} year={year} />
         </div>

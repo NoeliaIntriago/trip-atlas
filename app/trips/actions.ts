@@ -93,6 +93,21 @@ export async function setShareLink(tripId: string, share: boolean) {
   redirect(`/trips/${id.data}`);
 }
 
+/** The star on a postcard or the trip page. Returns false if it couldn't be saved. */
+export async function setFavorite(tripId: string, favorite: boolean): Promise<boolean> {
+  const id = z.uuid().safeParse(tripId);
+  if (!id.success) return false;
+  const supabase = await createClient();
+  const { error } = await supabase.from("trips").update({ is_favorite: favorite }).eq("id", id.data);
+  if (error) {
+    console.error(`favorite failed: ${error.code} ${error.message}`);
+    return false;
+  }
+  revalidatePath("/atlas");
+  revalidatePath(`/trips/${id.data}`);
+  return true;
+}
+
 export async function deleteTrip(tripId: string) {
   const id = z.uuid().safeParse(tripId);
   if (!id.success) redirect("/atlas");

@@ -32,6 +32,9 @@ export function AtlasView({
   const [range, setRange] = useState<MonthRange>({});
   const [newestFirst, setNewestFirst] = useState(true);
   const [limit, setLimit] = useState(PAGE);
+  // "★ Favoritos": only starred trips, together with the date filter.
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const favoriteCount = trips.filter((t) => t.is_favorite).length;
   // The postcard under the pointer (or keyboard): its trip comes forward on the map.
   const [cardFocus, setCardFocus] = useState<string | null>(null);
   // The trip under the pointer on the map: its postcard gets an outline.
@@ -45,9 +48,9 @@ export function AtlasView({
 
   const years = useMemo(() => tripYears(trips), [trips]);
   const shown = useMemo(() => {
-    const list = filterTrips(trips, range);
+    const list = filterTrips(favoritesOnly ? trips.filter((t) => t.is_favorite) : trips, range);
     return newestFirst ? [...list].reverse() : list;
-  }, [trips, range, newestFirst]);
+  }, [trips, range, newestFirst, favoritesOnly]);
 
   const mapTrips: MapTrip[] = shown.map((trip) => ({
     id: trip.id,
@@ -119,17 +122,31 @@ export function AtlasView({
             <h2 className="text-[26px] font-extrabold">{t("trips")}</h2>
             <span className="text-[15px] text-soft">{t("shown", { shown: shown.length, total: trips.length })}</span>
           </div>
-          <button
-            type="button"
-            className="btn btn-sm"
-            onClick={() => {
-              setNewestFirst((v) => !v);
-              setLimit(PAGE);
-            }}
-          >
-            <Icon name="sort" />
-            {newestFirst ? t("newest") : t("oldest")}
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              aria-pressed={favoritesOnly}
+              className={`btn btn-sm ${favoritesOnly ? "bg-ink text-bg hover:bg-ink hover:text-bg" : ""}`}
+              onClick={() => {
+                setFavoritesOnly((v) => !v);
+                setLimit(PAGE);
+              }}
+            >
+              <Icon name="star" className={favoritesOnly ? "fill-current text-gold" : "text-gold"} />
+              {t("favorites", { count: favoriteCount })}
+            </button>
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={() => {
+                setNewestFirst((v) => !v);
+                setLimit(PAGE);
+              }}
+            >
+              <Icon name="sort" />
+              {newestFirst ? t("newest") : t("oldest")}
+            </button>
+          </div>
         </div>
 
         <div
@@ -177,8 +194,15 @@ export function AtlasView({
 
         {shown.length === 0 ? (
           <div className="grid justify-items-start gap-3 rounded-[10px] border-2 border-dashed border-line p-8">
-            <p className="text-body">{t("filter.none")}</p>
-            <button type="button" className="btn btn-sm" onClick={() => choose("all")}>
+            <p className="text-body">{favoritesOnly && !favoriteCount ? t("noFavorites") : t("filter.none")}</p>
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={() => {
+                setFavoritesOnly(false);
+                choose("all");
+              }}
+            >
               <Icon name="calendar" />
               {t("filter.clear")}
             </button>

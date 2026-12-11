@@ -33,6 +33,7 @@ function trip(p: Partial<Trip>): Trip {
     cover_y: 50,
     is_public: false,
     share_token: null,
+    is_favorite: false,
     from_home: true,
     stops: [],
     excursions: [],

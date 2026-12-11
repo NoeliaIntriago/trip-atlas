@@ -99,7 +99,7 @@ Bring the canvas design into the app before adding features, so every later scre
 - **Público** (listed on a public profile) stays for later: `trips.is_public` and the page at `/u/<username>/<trip-slug>` exist, but nothing sets it now.
 - Public pages never show your home: no home dot, no dashed lines to it, and distances without the legs from home.
 - **Public profile** at `/u/<username>`: public trips only, favourites first. Not built yet.
-- **Favourites**: a star on each postcard, a "★ Favoritos" filter on the atlas, a "Favorito" button on the trip page. Database: `trips.is_favorite boolean`.
+- **Favourites** (built 2026-12-10): a bookmark ribbon on each postcard (hanging from the top edge in the top-left corner; gold with a star when on, an outline on hover otherwise, faint on touch screens; no circle background), a "★ Favoritos (n)" toggle on the atlas that combines with the date filter, a "Favorito" button on the trip page. The star fills at once and saves in the background, going back if saving fails. Database: `trips.is_favorite` (migration `20261215000000_favourites.sql`). Shared pages show no star.
 - **Por visitar**: places you want to go, shown as hollow pins on the map. "Planear este viaje" opens the normal trip editor with the place as the first stop and its note as the description. Saving moves it to your atlas. Database: a `wishlist` table.
 - **Collages**: "Crear collage" on the trip page. Pick 3 to 9 photos (or "Elegir por mí") and a layout (Cuadrícula, Una grande, Postal, Tira), in 1:1, 4:5 or 9:16. Download a JPG. It's made in the browser and nothing is stored.
 

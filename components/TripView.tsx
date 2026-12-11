@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { setShareLink } from "@/app/trips/actions";
 import { AtlasMap } from "@/components/AtlasMap";
 import { CoverPhoto } from "@/components/CoverPhoto";
+import { FavoriteButton } from "@/components/FavoriteButton";
 import { ShareLink } from "@/components/ShareLink";
 import { DragHint, NoStopPhotos, PhotoDropZone, StopPhotos, TripPhotosProvider } from "@/components/TripPhotos";
 import { Icon } from "@/components/ui/Icon";
@@ -108,7 +109,8 @@ export async function TripView({
               </h1>
             </div>
             {owner && (
-              <div className="flex flex-wrap gap-2.5">
+              <div className="flex flex-wrap items-start gap-2.5">
+                <FavoriteButton tripId={trip.id} title={trip.title} favorite={trip.is_favorite} variant="banner" />
                 <Link href={`/trips/${trip.id}/photos`} className="btn btn-white">
                   <Icon name="camera" />
                   {tp("add")}
