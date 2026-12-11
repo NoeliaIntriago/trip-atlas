@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { profileSchema, tripSchema } from "@/lib/validation";
+import { profileSchema, tripSchema, wishNoteSchema, wishSchema } from "@/lib/validation";
 
 const stop = { place_name: "Cusco", lat: -13.5, lng: -71.9 };
 
@@ -40,5 +40,19 @@ describe("profileSchema", () => {
     expect(profileSchema.safeParse({ username: "no way" }).success).toBe(false);
     expect(profileSchema.safeParse({ username: "ab" }).success).toBe(false);
     expect(profileSchema.parse({}).units).toBe("km");
+  });
+});
+
+describe("wishes", () => {
+  it("takes a place from search, with an empty country code allowed", () => {
+    expect(wishSchema.safeParse({ place_name: "Islandia", lat: 64.9, lng: -18.6, country_code: "" }).success).toBe(
+      true,
+    );
+    expect(wishSchema.safeParse({ place_name: " ", lat: 0, lng: 0 }).success).toBe(false);
+    expect(wishSchema.safeParse({ place_name: "x", lat: 91, lng: 0 }).success).toBe(false);
+  });
+  it("keeps notes short and trims them", () => {
+    expect(wishNoteSchema.parse("  La Ring Road  ")).toBe("La Ring Road");
+    expect(wishNoteSchema.safeParse("x".repeat(281)).success).toBe(false);
   });
 });

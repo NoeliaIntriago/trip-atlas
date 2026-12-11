@@ -100,7 +100,7 @@ Bring the canvas design into the app before adding features, so every later scre
 - Public pages never show your home: no home dot, no dashed lines to it, and distances without the legs from home.
 - **Public profile** at `/u/<username>`: public trips only, favourites first. Not built yet.
 - **Favourites** (built 2026-12-10): a bookmark ribbon on each postcard (hanging from the top edge in the top-left corner; gold with a star when on, an outline on hover otherwise, faint on touch screens; no circle background), a "★ Favoritos (n)" toggle on the atlas that combines with the date filter, a "Favorito" button on the trip page. The star fills at once and saves in the background, going back if saving fails. Database: `trips.is_favorite` (migration `20261215000000_favourites.sql`). Shared pages show no star.
-- **Por visitar**: places you want to go, shown as hollow pins on the map. "Planear este viaje" opens the normal trip editor with the place as the first stop and its note as the description. Saving moves it to your atlas. Database: a `wishlist` table.
+- **Por visitar** (built 2026-12-11): a page at `/wishes`, linked in the header (on phones the sections sit on a second row). Search to add a place; each card has a stamp ("pronto"), an optional note (280 characters), "Ya lo visité" and "Quitar". Places show as hollow pins with an accent ring, on that page's map (with where you've been as red pins, no routes) and on the atlas map (the view still fits trips only). "Ya lo visité" opens `/trips/new?wish=<id>`: the place is the first stop (its id reused for the stop), its name the title, its note the description, with a "Desde Por visitar" banner; saving the trip deletes the wish. Database: `wishes` table, owner-only RLS, only the note can be updated (migration `20261216000000_wishes.sql`).
 - **Collages**: "Crear collage" on the trip page. Pick 3 to 9 photos (or "Elegir por mí") and a layout (Cuadrícula, Una grande, Postal, Tira), in 1:1, 4:5 or 9:16. Download a JPG. It's made in the browser and nothing is stored.
 
 ## 6. Launch
@@ -144,7 +144,7 @@ There's no admin page: the Supabase dashboard is enough while sign-ups are close
 ## Decided against
 
 - AI-written trip descriptions. Descriptions stay hand-written and optional, and the card shows the route when one is empty.
-- A separate trip-planning screen. "Planear este viaje" reuses the trip editor.
+- A separate trip-planning screen. "Ya lo visité" reuses the trip editor.
 
 ## Still open
 

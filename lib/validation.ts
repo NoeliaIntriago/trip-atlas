@@ -22,6 +22,19 @@ export const stopSchema = z.object({
   excursion_id: z.union([z.literal(""), z.uuid()]).nullish(),
 });
 
+/** A place added to "Por visitar", picked from place search. */
+export const wishSchema = z.object({
+  place_name: z.string().trim().min(1, "stopName").max(160),
+  region: z.string().trim().max(120).nullish(),
+  country: z.string().trim().max(120).nullish(),
+  country_code: z.union([z.literal(""), z.string().length(2)]).nullish(),
+  lat: z.number().min(-90).max(90),
+  lng: z.number().min(-180).max(180),
+});
+
+/** A wish's note: optional, short. Empty means none. */
+export const wishNoteSchema = z.string().trim().max(280, "noteTooLong");
+
 export const excursionSchema = z.object({
   id: z.uuid(),
   base_stop_id: z.uuid(),

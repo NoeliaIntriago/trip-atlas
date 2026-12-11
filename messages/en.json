@@ -6,13 +6,15 @@
     "newTrip": "New trip",
     "editTrip": "Edit trip",
     "welcome": "Set up your profile",
-    "settings": "Settings"
+    "settings": "Settings",
+    "wishes": "Want to go"
   },
   "nav": {
     "main": "Main",
     "atlas": "Atlas",
     "addTrip": "Add a trip",
-    "settings": "Settings and profile"
+    "settings": "Settings and profile",
+    "wishes": "Want to go"
   },
   "common": {
     "language": "Language",
@@ -157,7 +159,8 @@
     "showMore": "Show {count} more",
     "showing": "Showing {visible} of {total}",
     "favorites": "{count, plural, =0 {Favourites} other {Favourites (#)}}",
-    "noFavorites": "No favourites yet. Tap the star on a postcard to mark a trip."
+    "noFavorites": "No favourites yet. Tap the star on a postcard to mark a trip.",
+    "wishPin": "Want to go"
   },
   "trip": {
     "noDates": "No dates",
@@ -197,13 +200,15 @@
     "shareByLink": "Share with a link",
     "shareHint": "Anyone with this link can see the trip, without signing in. It isn’t listed anywhere else.",
     "newLink": "Make a new link",
-    "newLinkConfirm": "The current link will stop working. Make a new one?",
     "stopSharing": "Stop sharing",
-    "stopSharingConfirm": "The link will stop working and the trip will be yours alone. Stop sharing?",
     "shareFailed": "Couldn’t change the link. Please try again.",
     "favorite": "Favourite: {title}",
     "markFavorite": "Favourite",
-    "favoriteFailed": "Couldn’t save the star. Please try again."
+    "favoriteFailed": "Couldn’t save the star. Please try again.",
+    "newLinkTitle": "Make a new link?",
+    "newLinkBody": "The current link will stop working: whoever has it won’t see the trip until you send them the new one.",
+    "stopSharingTitle": "Stop sharing this trip?",
+    "stopSharingBody": "The link will stop working and the trip will be just for you. You can share it again any time."
   },
   "editor": {
     "name": "Trip name",
@@ -252,7 +257,6 @@
     "moveToBase": "Move to another base",
     "toNormalStops": "Turn into normal stops",
     "deleteExcursion": "Delete the excursion",
-    "deleteExcursionConfirm": "{count, plural, one {Delete the excursion and its stop?} other {Delete the excursion and its # stops?}}",
     "excursionName": "Excursion name",
     "excursionNamePlaceholder": "For example “Crafts route”",
     "excursionBack": "Back",
@@ -272,7 +276,9 @@
     "deleteStop": "Delete {place} from the trip",
     "backToRoute": "Put {place} back on the route",
     "twoVisitsChosen": "You said these were two visits, not an excursion.",
-    "askAgain": "Change"
+    "askAgain": "Change",
+    "deleteExcursionTitle": "Delete the excursion?",
+    "deleteExcursionBody": "{count, plural, one {Its stop is taken off the route too.} other {Its # stops are taken off the route too.}}"
   },
   "search": {
     "label": "Add a place",
@@ -428,5 +434,37 @@
     "split": "Split",
     "splitStop": "Split {place} into the places of its photos",
     "splitHint": "This stop’s photos are from places more than 2 km apart. Split them if they were different places."
+  },
+  "wishes": {
+    "title": "Want to go",
+    "subtitle": "{count, plural, =0 {The places you want to go, on your map.} one {1 place on the list. It’s the hollow pin on your map.} other {# places on the list. They’re the hollow pins on your map.}}",
+    "add": "Add a place",
+    "adding": "Adding {place}…",
+    "added": "{place} is on your list.",
+    "already": "{place} is already on your list.",
+    "addFailed": "Couldn’t add the place. Please try again.",
+    "removed": "{place} is off your list.",
+    "legendWish": "Want to go",
+    "legendBeen": "Where you’ve been",
+    "loadError": "Couldn’t load your list. Reload the page to try again.",
+    "emptyTitle": "Your list is empty.",
+    "emptyBody": "Search above for a place you want to go: it shows on your map as a hollow pin. Once you’ve gone, “I’ve been here” turns it into a trip with its dates and photos.",
+    "soon": "soon",
+    "noteLabel": "Note",
+    "notePlaceholder": "What you want to do there",
+    "saveNote": "Save note",
+    "addNote": "Add a note",
+    "addNoteFor": "Add a note to {place}",
+    "editNote": "Edit",
+    "editNoteFor": "Edit the note for {place}",
+    "noteFailed": "Couldn’t save the note. Please try again.",
+    "plan": "I’ve been here",
+    "remove": "Remove",
+    "removeFor": "Remove {place} from the list",
+    "removeFailed": "Couldn’t remove the place. Please try again.",
+    "fromWish": "From Want to go: {place}.",
+    "fromWishHint": "Add the trip’s dates, stops and photos. When you save, it leaves your list and shows on your atlas.",
+    "removeTitle": "Remove {place} from your list?",
+    "removeBody": "It leaves your list and your map. You can add it again any time."
   }
 }

@@ -6,13 +6,15 @@
     "newTrip": "Nuevo viaje",
     "editTrip": "Editar viaje",
     "welcome": "Completa tu perfil",
-    "settings": "Ajustes"
+    "settings": "Ajustes",
+    "wishes": "Por visitar"
   },
   "nav": {
     "main": "Principal",
     "atlas": "Atlas",
     "addTrip": "Agregar viaje",
-    "settings": "Ajustes y perfil"
+    "settings": "Ajustes y perfil",
+    "wishes": "Por visitar"
   },
   "common": {
     "language": "Idioma",
@@ -157,7 +159,8 @@
     "showMore": "Mostrar {count} más",
     "showing": "Se ven {visible} de {total}",
     "favorites": "{count, plural, =0 {Favoritos} other {Favoritos (#)}}",
-    "noFavorites": "Aún no tienes favoritos. Toca la estrella de una postal para marcar un viaje."
+    "noFavorites": "Aún no tienes favoritos. Toca la estrella de una postal para marcar un viaje.",
+    "wishPin": "Por visitar"
   },
   "trip": {
     "noDates": "Sin fechas",
@@ -197,13 +200,15 @@
     "shareByLink": "Compartir con enlace",
     "shareHint": "Quien tenga este enlace puede ver el viaje, sin iniciar sesión. No aparece en ningún otro lado.",
     "newLink": "Crear un enlace nuevo",
-    "newLinkConfirm": "El enlace actual dejará de funcionar. ¿Crear uno nuevo?",
     "stopSharing": "Dejar de compartir",
-    "stopSharingConfirm": "El enlace dejará de funcionar y el viaje quedará solo para ti. ¿Dejar de compartir?",
     "shareFailed": "No se pudo cambiar el enlace. Inténtalo de nuevo.",
     "favorite": "Favorito: {title}",
     "markFavorite": "Favorito",
-    "favoriteFailed": "No se pudo guardar la estrella. Inténtalo de nuevo."
+    "favoriteFailed": "No se pudo guardar la estrella. Inténtalo de nuevo.",
+    "newLinkTitle": "¿Crear un enlace nuevo?",
+    "newLinkBody": "El enlace actual dejará de funcionar: quien lo tenga ya no podrá ver el viaje hasta que le mandes el nuevo.",
+    "stopSharingTitle": "¿Dejar de compartir este viaje?",
+    "stopSharingBody": "El enlace dejará de funcionar y el viaje quedará solo para ti. Puedes volver a compartirlo cuando quieras."
   },
   "editor": {
     "name": "Nombre del viaje",
@@ -252,7 +257,6 @@
     "moveToBase": "Mover a otra base",
     "toNormalStops": "Convertir en paradas normales",
     "deleteExcursion": "Eliminar la excursión",
-    "deleteExcursionConfirm": "{count, plural, one {¿Eliminar la excursión y su parada?} other {¿Eliminar la excursión y sus # paradas?}}",
     "excursionName": "Nombre de la excursión",
     "excursionNamePlaceholder": "Por ejemplo «Ruta de las artesanías»",
     "excursionBack": "Regreso",
@@ -272,7 +276,9 @@
     "deleteStop": "Eliminar {place} del viaje",
     "backToRoute": "Devolver {place} a la ruta",
     "twoVisitsChosen": "Marcaste que fueron dos visitas, no una excursión.",
-    "askAgain": "Cambiar"
+    "askAgain": "Cambiar",
+    "deleteExcursionTitle": "¿Eliminar la excursión?",
+    "deleteExcursionBody": "{count, plural, one {También se quita su parada de la ruta.} other {También se quitan sus # paradas de la ruta.}}"
   },
   "search": {
     "label": "Agregar un lugar",
@@ -428,5 +434,37 @@
     "split": "Separar",
     "splitStop": "Separar {place} en los lugares de sus fotos",
     "splitHint": "Las fotos de esta parada son de lugares a más de 2 km entre sí. Sepáralas si fueron lugares distintos."
+  },
+  "wishes": {
+    "title": "Por visitar",
+    "subtitle": "{count, plural, =0 {Los lugares a los que quieres ir, en tu mapa.} one {1 lugar en la lista. Es el marcador hueco de tu mapa.} other {# lugares en la lista. Son los marcadores huecos de tu mapa.}}",
+    "add": "Agregar un lugar",
+    "adding": "Agregando {place}…",
+    "added": "{place} está en tu lista.",
+    "already": "{place} ya está en tu lista.",
+    "addFailed": "No se pudo agregar el lugar. Inténtalo de nuevo.",
+    "removed": "{place} salió de tu lista.",
+    "legendWish": "Por visitar",
+    "legendBeen": "Donde ya estuviste",
+    "loadError": "No se pudo cargar tu lista. Recarga la página para intentarlo de nuevo.",
+    "emptyTitle": "Tu lista está vacía.",
+    "emptyBody": "Busca arriba un lugar al que quieras ir: aparece en tu mapa como un marcador hueco. Cuando vayas, «Ya lo visité» lo convierte en un viaje con sus fechas y fotos.",
+    "soon": "pronto",
+    "noteLabel": "Nota",
+    "notePlaceholder": "Qué quieres hacer allí",
+    "saveNote": "Guardar nota",
+    "addNote": "Agregar una nota",
+    "addNoteFor": "Agregar una nota a {place}",
+    "editNote": "Editar",
+    "editNoteFor": "Editar la nota de {place}",
+    "noteFailed": "No se pudo guardar la nota. Inténtalo de nuevo.",
+    "plan": "Ya lo visité",
+    "remove": "Quitar",
+    "removeFor": "Quitar {place} de la lista",
+    "removeFailed": "No se pudo quitar el lugar. Inténtalo de nuevo.",
+    "fromWish": "Desde Por visitar: {place}.",
+    "fromWishHint": "Ponle las fechas, las paradas y las fotos del viaje. Al guardar, sale de tu lista y aparece en tu atlas.",
+    "removeTitle": "¿Quitar {place} de tu lista?",
+    "removeBody": "Sale de tu lista y de tu mapa. Puedes volver a agregarlo cuando quieras."
   }
 }

@@ -8,7 +8,7 @@ import { Stamp } from "@/components/ui/Stamp";
 import { atlasStats, distance, sortTrips } from "@/lib/geo";
 import { requireProfile } from "@/lib/profile";
 import { coverThumbs } from "@/lib/trip-photos";
-import { TRIP_SELECT, type Trip } from "@/lib/types";
+import { TRIP_SELECT, WISH_SELECT, type Trip, type Wish } from "@/lib/types";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("meta");
@@ -18,8 +18,20 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AtlasPage() {
   const { supabase, userId, email, profile, home } = await requireProfile("/atlas");
   const [t, tn, locale] = await Promise.all([getTranslations("atlas"), getTranslations("nav"), getLocale()]);
-  const { data, error } = await supabase.from("trips").select(TRIP_SELECT).eq("user_id", userId);
+  const [{ data, error }, { data: wishRows, error: wishError }] = await Promise.all([
+    supabase.from("trips").select(TRIP_SELECT).eq("user_id", userId),
+    supabase.from("wishes").select(WISH_SELECT).eq("user_id", userId),
+  ]);
   if (error) console.error(`load trips failed: ${error.code} ${error.message}`);
+  // Without the list the atlas still works, just with no hollow pins.
+  if (wishError) console.error(`load wishes failed: ${wishError.code} ${wishError.message}`);
+  const wishes = ((wishRows ?? []) as Wish[]).map((w) => ({
+    id: w.id,
+    place: w.place_name,
+    note: w.note,
+    lat: w.lat,
+    lng: w.lng,
+  }));
   const trips = sortTrips((data ?? []) as unknown as Trip[]);
   const covers = await coverThumbs(supabase, trips);
   const stats = atlasStats(trips, home);
@@ -59,7 +71,7 @@ export default async function AtlasPage() {
       ) : trips.length === 0 ? (
         <EmptyAtlas t={t} addLabel={tn("addTrip")} />
       ) : (
-        <AtlasView trips={trips} home={home} covers={covers} />
+        <AtlasView trips={trips} home={home} covers={covers} wishes={wishes} />
       )}
     </>
   );

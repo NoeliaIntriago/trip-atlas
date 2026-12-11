@@ -50,6 +50,14 @@ export async function saveTrip(_: SaveState, form: FormData): Promise<SaveState>
   }
   revalidatePath("/atlas");
   revalidatePath(`/trips/${id}`);
+  // From "Por visitar" ("Ya lo visité"): the place leaves the list now that it's a trip. If this fails
+  // the trip is still saved; the place just stays on the list.
+  const wish = z.uuid().safeParse(form.get("wish"));
+  if (wish.success && !parsed.data.id) {
+    const { error: wishError } = await supabase.from("wishes").delete().eq("id", wish.data);
+    if (wishError) console.error(`remove visited wish failed: ${wishError.code} ${wishError.message}`);
+    revalidatePath("/wishes");
+  }
   // Photos chosen in the editor upload next, on the same page.
   if (form.get("withPhotos") === "1") return { savedId: id as string };
   redirect(`/trips/${id}`);

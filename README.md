@@ -7,6 +7,7 @@ Every trip you've taken on one map: the route you followed, the places you stopp
 - **Trip editor:** search any place on Earth, put stops in the order you visited them, set arrival and departure days, and preview the route on a map as you go.
 - **Excursions:** day trips or nights away from a base (Cuenca → Ingapirca → Gualaceo → Cuenca) sit inside their base, drawn as a dashed loop.
 - **Photos:** uploaded to Cloudflare R2, matched to stops by GPS, time and date; drag a photo to another stop; pick a cover. "Empezar desde fotos" builds a trip's stops from your photos.
+- **Favourites and "Por visitar":** star trips and filter the atlas to them; keep a list of places you want to go (hollow pins on the map, with a note), and turn one into a trip with "Ya lo visité".
 - **Private by default:** invite-only. "Compartir con enlace" gives a trip a secret link that anyone can open without signing in (no home, no photo places); a new link turns the old one off. The database enforces who can read and change what.
 
 ## Stack
@@ -87,13 +88,14 @@ CI runs the same checks, and also applies the migrations to a PostGIS database a
 
 ```
 profiles  id → auth.users, username, display_name, avatar_url
-trips      id, user_id, title, slug, description, start_date, end_date, is_public, share_token, from_home,
+trips      id, user_id, title, slug, description, start_date, end_date, is_public, share_token, is_favorite, from_home,
            cover_photo_id, cover_x, cover_y
 stops      id, trip_id, position, place_name, region, country, country_code, lat, lng,
            location (PostGIS geography, generated), arrived_on, departed_on, notes, excursion_id
 excursions id, trip_id, base_stop_id, left_on, back_on, name
 photos     id, trip_id, stop_id, user_id, storage_key, thumb_key, source_hash, taken_at, lat, lng,
            width, height, caption
+wishes     id, user_id, place_name, region, country, country_code, lat, lng, note   ("Por visitar", owner only)
 ```
 
 `save_trip(trip, stops, excursions)` saves a trip, its whole route and its excursions in one transaction. It runs as the signed-in user, so the access rules still apply. Stops are saved in route order: each base, then its excursions' places.
@@ -107,7 +109,7 @@ The full plan, with screens and database changes for each phase, is in [docs/PLA
 - [x] **Phase 3:** photo uploads to Cloudflare R2, matched to stops by GPS or date, photo viewer
 - [x] **Phase 4:** stops suggested from photo GPS and dates, drag photos between stops
 - [ ] **Excursions** from a base, curved route lines (built, in testing)
-- [ ] **Phase 5:** public pages, favourites, "want to go" list, collages
+- [ ] **Phase 5:** share by link, favourites and "Por visitar" done; collages and a public profile left
 - [ ] **Phase 6:** launch on Vercel, Google sign-in screen name
 
 ## Notes

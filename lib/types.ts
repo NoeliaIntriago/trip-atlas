@@ -64,6 +64,21 @@ export const TRIP_SELECT =
   "stops(id,trip_id,position,place_name,region,country,country_code,lat,lng,arrived_on,departed_on,notes,excursion_id)," +
   "excursions(id,trip_id,base_stop_id,left_on,back_on,name)";
 
+/** A place on the "Por visitar" list. Only its owner can see it. */
+export type Wish = {
+  id: string;
+  place_name: string;
+  region: string | null;
+  country: string | null;
+  country_code: string | null;
+  lat: number;
+  lng: number;
+  note: string | null;
+  created_at: string;
+};
+
+export const WISH_SELECT = "id,place_name,region,country,country_code,lat,lng,note,created_at";
+
 export type Units = "km" | "mi";
 
 /** Where trips start and end. Only its owner can read it. */

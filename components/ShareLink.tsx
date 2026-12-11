@@ -1,8 +1,9 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { setShareLink } from "@/app/trips/actions";
+import { useConfirm, type ConfirmOptions } from "@/components/ui/ConfirmDialog";
 import { Icon } from "@/components/ui/Icon";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 
@@ -16,6 +17,20 @@ export function ShareLink({ url, title, tripId }: { url: string; title: string; 
   // The share sheet exists only in some browsers (phones mostly): known once on the page.
   const [canShare, setCanShare] = useState(false);
   useEffect(() => setCanShare("share" in navigator), []);
+  // Both forms turn the current link off, so they ask first; a yes sends the form for real.
+  const [ask, dialog] = useConfirm();
+  const confirmed = useRef(false);
+  const askFirst = (o: ConfirmOptions) => async (e: FormEvent<HTMLFormElement>) => {
+    if (confirmed.current) {
+      confirmed.current = false;
+      return;
+    }
+    e.preventDefault();
+    const form = e.currentTarget;
+    if (!(await ask(o))) return;
+    confirmed.current = true;
+    form.requestSubmit();
+  };
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(url);
@@ -62,9 +77,13 @@ export function ShareLink({ url, title, tripId }: { url: string; title: string; 
       <div className="flex flex-wrap gap-2 border-t border-line pt-2.5">
         <form
           action={setShareLink.bind(null, tripId, true)}
-          onSubmit={(e) => {
-            if (!window.confirm(t("newLinkConfirm"))) e.preventDefault();
-          }}
+          onSubmit={askFirst({
+            title: t("newLinkTitle"),
+            body: t("newLinkBody"),
+            confirm: t("newLink"),
+            icon: "refresh",
+            danger: true,
+          })}
         >
           <SubmitButton icon="refresh" className="btn btn-sm btn-white">
             {t("newLink")}
@@ -72,15 +91,20 @@ export function ShareLink({ url, title, tripId }: { url: string; title: string; 
         </form>
         <form
           action={setShareLink.bind(null, tripId, false)}
-          onSubmit={(e) => {
-            if (!window.confirm(t("stopSharingConfirm"))) e.preventDefault();
-          }}
+          onSubmit={askFirst({
+            title: t("stopSharingTitle"),
+            body: t("stopSharingBody"),
+            confirm: t("stopSharing"),
+            icon: "lock",
+            danger: true,
+          })}
         >
           <SubmitButton icon="lock" className="btn btn-sm btn-white">
             {t("stopSharing")}
           </SubmitButton>
         </form>
       </div>
+      {dialog}
       <p aria-live="polite" className="sr-only">
         {copied ? t("copied") : ""}
       </p>

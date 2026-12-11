@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { flushSync } from "react-dom";
-import { AtlasMap, flashCard, type MapTrip } from "@/components/AtlasMap";
+import { AtlasMap, flashCard, type MapTrip, type MapWish } from "@/components/AtlasMap";
 import { Postcard } from "@/components/Postcard";
 import { Icon } from "@/components/ui/Icon";
 import { filterTrips, formatRange, parseDay, presetRange, tripDays, tripYears, type MonthRange } from "@/lib/geo";
@@ -19,9 +19,12 @@ export function AtlasView({
   trips,
   home,
   covers = {},
+  wishes = [],
 }: {
   trips: Trip[];
   home: Home | null;
+  /** "Por visitar" places, shown as hollow pins on the map. */
+  wishes?: MapWish[];
   /** Cover photo links by trip id. */
   covers?: Record<string, string>;
 }) {
@@ -113,7 +116,14 @@ export function AtlasView({
     <>
       {/* Edge to edge, like the trip page's banner. */}
       <section className="border-y border-line">
-        <AtlasMap trips={mapTrips} onTripClick={openCard} home={home} focus={cardFocus} onTripHover={setMapHover} />
+        <AtlasMap
+          trips={mapTrips}
+          onTripClick={openCard}
+          home={home}
+          focus={cardFocus}
+          onTripHover={setMapHover}
+          wishes={wishes}
+        />
       </section>
 
       <main className="mx-auto max-w-[1240px] px-4 pt-7 pb-16 sm:px-8">

@@ -21,6 +21,8 @@ export type MapStop = {
   excursion_id?: string | null;
 };
 export type MapTrip = { id: string; title: string; stops: MapStop[]; from_home?: boolean };
+/** A place on "Por visitar": a hollow pin with an accent ring, not part of any route. */
+export type MapWish = { id: string; place: string; note: string | null; lat: number; lng: number };
 
 type Props = {
   trips: MapTrip[];
@@ -33,6 +35,12 @@ type Props = {
   focus?: string | null;
   /** Called with the trip under the pointer on the map (null when none). */
   onTripHover?: (tripId: string | null) => void;
+  /** "Por visitar" places, drawn as hollow pins. */
+  wishes?: MapWish[];
+  /** Fit the view to the wishes too (on the "Por visitar" page); the atlas fits trips only. */
+  fitWishes?: boolean;
+  /** Trips as pins only: no routes, loops or dashed lines between trips. */
+  pinsOnly?: boolean;
 };
 
 const PIN = "#e63946";
@@ -61,7 +69,7 @@ const line = (coordinates: [number, number][], properties = {}): GeoJSON.Feature
   properties,
 });
 
-function toGeoJSON(trips: MapTrip[], home: Home | null) {
+function toGeoJSON(trips: MapTrip[], home: Home | null, wishes: MapWish[] = [], pinsOnly = false) {
   const stops: GeoJSON.Feature[] = [];
   const routes: GeoJSON.Feature[] = [];
   const loops: GeoJSON.Feature[] = [];
@@ -74,18 +82,27 @@ function toGeoJSON(trips: MapTrip[], home: Home | null) {
       }),
     );
     // Curved, not ruler-straight: each leg bows a little, like a route drawn by hand.
+    if (pinsOnly) continue;
     const { main, loops: out } = splitRoute(t.stops);
     if (main.length > 1) routes.push(line(arcPath(main), { tripId: t.id }));
     for (const l of out) loops.push(line(arcPath([l.base, ...l.stops, l.base], 0.3), { tripId: t.id }));
   }
   // Dashed lines outside each trip's route: from home and back, or from the previous trip's end.
-  const journey = journeyLegs(trips, home).map(([a, b]) => line(arc(a, b, 0.12)));
-  const showHome = home && trips.some((t) => t.stops.length && t.from_home !== false);
+  const journey = pinsOnly ? [] : journeyLegs(trips, home).map(([a, b]) => line(arc(a, b, 0.12)));
+  const showHome = home && !pinsOnly && trips.some((t) => t.stops.length && t.from_home !== false);
   return {
     stops: { type: "FeatureCollection", features: stops } as GeoJSON.FeatureCollection,
     routes: { type: "FeatureCollection", features: routes } as GeoJSON.FeatureCollection,
     loops: { type: "FeatureCollection", features: loops } as GeoJSON.FeatureCollection,
     journey: { type: "FeatureCollection", features: journey } as GeoJSON.FeatureCollection,
+    wishes: {
+      type: "FeatureCollection",
+      features: wishes.map((w) => ({
+        type: "Feature",
+        geometry: { type: "Point", coordinates: [w.lng, w.lat] },
+        properties: { id: w.id, place: w.place, note: w.note ?? "" },
+      })),
+    } as GeoJSON.FeatureCollection,
     home: {
       type: "FeatureCollection",
       features: showHome
@@ -110,6 +127,9 @@ export function AtlasMap({
   home = null,
   focus = null,
   onTripHover,
+  wishes = [],
+  fitWishes = false,
+  pinsOnly = false,
 }: Props) {
   const t = useTranslations("atlas");
   const box = useRef<HTMLDivElement>(null);
@@ -121,9 +141,12 @@ export function AtlasMap({
   // The map's click handler is set up once; it reads the latest callback from here.
   const onTripRef = useRef(onTripClick);
   const onHoverRef = useRef(onTripHover);
+  // Shown under a wish's name when it has no note.
+  const wishLabelRef = useRef(t("wishPin"));
   useEffect(() => {
     onTripRef.current = onTripClick;
     onHoverRef.current = onTripHover;
+    wishLabelRef.current = t("wishPin");
   });
   // With several trips, the one under the pointer comes forward.
   const [hovered, setHovered] = useState<string | null>(null);
@@ -133,7 +156,7 @@ export function AtlasMap({
     severalRef.current = several;
   });
   const focused = several ? (focus ?? hovered) : null;
-  const data = toGeoJSON(trips, home);
+  const data = toGeoJSON(trips, home, wishes, pinsOnly);
   const key = JSON.stringify(data);
 
   // create the map, again only when the theme changes
@@ -166,6 +189,7 @@ export function AtlasMap({
           map.addSource("loops", { type: "geojson", data: d.loops });
           map.addSource("stops", { type: "geojson", data: d.stops });
           map.addSource("home", { type: "geojson", data: d.home });
+          map.addSource("wishes", { type: "geojson", data: d.wishes });
           map.addLayer({
             id: "journey",
             type: "line",
@@ -222,6 +246,18 @@ export function AtlasMap({
               "circle-stroke-width": ["case", ["get", "side"], 2.5, 2],
             },
           });
+          // "Por visitar": bigger hollow pins with an accent ring, apart from trip pins (red).
+          map.addLayer({
+            id: "wishes",
+            type: "circle",
+            source: "wishes",
+            paint: {
+              "circle-color": "#ffffff",
+              "circle-radius": 6,
+              "circle-stroke-color": dark ? ROUTE.dark : ROUTE.light,
+              "circle-stroke-width": 3,
+            },
+          });
           mapRef.current = map;
           setReady(true);
         });
@@ -243,6 +279,23 @@ export function AtlasMap({
             .addTo(map);
         });
         map.on("mouseleave", "stops", () => popup.remove());
+        map.on("mouseenter", "wishes", (e) => {
+          if (!map) return;
+          const f = e.features?.[0];
+          if (!f || f.geometry.type !== "Point") return;
+          const el = document.createElement("div");
+          el.className = "text-sm text-[#111418]";
+          const b = document.createElement("strong");
+          b.textContent = String(f.properties?.place ?? "");
+          const s = document.createElement("div");
+          s.textContent = String(f.properties?.note || wishLabelRef.current);
+          el.append(b, s);
+          popup
+            .setLngLat(f.geometry.coordinates as [number, number])
+            .setDOMContent(el)
+            .addTo(map);
+        });
+        map.on("mouseleave", "wishes", () => popup.remove());
         // The trip under the pointer: a pin first, else a route or excursion loop.
         const tripAt = (point: { x: number; y: number }) => {
           if (!map?.getLayer("stops")) return null;
@@ -290,7 +343,10 @@ export function AtlasMap({
       (map.getSource("loops") as GeoJSONSource | undefined)?.setData(d.loops);
       (map.getSource("stops") as GeoJSONSource | undefined)?.setData(d.stops);
       (map.getSource("home") as GeoJSONSource | undefined)?.setData(d.home);
-      const pts = [...d.stops.features, ...d.home.features].map((f) => (f.geometry as GeoJSON.Point).coordinates);
+      (map.getSource("wishes") as GeoJSONSource | undefined)?.setData(d.wishes);
+      const pts = [...d.stops.features, ...d.home.features, ...(fitWishes ? d.wishes.features : [])].map(
+        (f) => (f.geometry as GeoJSON.Point).coordinates,
+      );
       if (!pts.length) return;
       const lngs = pts.map((p) => p[0]);
       const lats = pts.map((p) => p[1]);
@@ -303,7 +359,7 @@ export function AtlasMap({
       );
     };
     if (ready && mapRef.current) apply(mapRef.current);
-  }, [key, ready]);
+  }, [key, ready, fitWishes]);
 
   // Bring the focused trip forward: full colour, thicker, drawn on top; the rest faded.
   useEffect(() => {

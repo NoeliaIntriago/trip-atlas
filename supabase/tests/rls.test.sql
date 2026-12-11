@@ -363,3 +363,50 @@ begin
   assert public.get_shared_trip(tok) is null, 'unsharing turns the link off';
   raise notice 'share link checks passed';
 end $$;
+
+-- ------------------------------------------------------------ wishes ("Por visitar")
+do $$
+declare
+  ana uuid := '11111111-1111-1111-1111-111111111111';
+  ben uuid := '22222222-2222-2222-2222-222222222222';
+  w uuid;
+begin
+  set local role authenticated;
+  perform set_config('request.jwt.claim.sub', ana::text, true);
+  insert into public.wishes (place_name, country_code, lat, lng, note)
+    values ('Islandia', 'IS', 64.9, -18.6, 'La Ring Road en verano') returning id into w;
+  assert (select user_id from public.wishes where id = w) = ana, 'a wish belongs to whoever adds it';
+  update public.wishes set note = 'En invierno' where id = w;
+  assert (select note from public.wishes where id = w) = 'En invierno', 'its owner can change the note';
+  begin
+    update public.wishes set lat = 0 where id = w;
+    assert false, 'only the note can change';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.wishes (user_id, place_name, lat, lng) values (ben, 'Otro', 0, 0);
+    assert false, 'cannot add a wish for someone else';
+  exception when insufficient_privilege then null;
+  end;
+
+  perform set_config('request.jwt.claim.sub', ben::text, true);
+  assert (select count(*) from public.wishes where id = w) = 0, 'others cannot see it';
+  update public.wishes set note = 'x' where id = w;
+  delete from public.wishes where id = w;
+  perform set_config('request.jwt.claim.sub', ana::text, true);
+  assert (select note from public.wishes where id = w) = 'En invierno', 'others cannot change or delete it';
+
+  set local role anon;
+  perform set_config('request.jwt.claim.sub', '', true);
+  begin
+    perform count(*) from public.wishes;
+    assert false, 'anon cannot read wishes';
+  exception when insufficient_privilege then null;
+  end;
+
+  set local role authenticated;
+  perform set_config('request.jwt.claim.sub', ana::text, true);
+  delete from public.wishes where id = w;
+  assert (select count(*) from public.wishes where id = w) = 0, 'its owner can delete it';
+  raise notice 'wish checks passed';
+end $$;

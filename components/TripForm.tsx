@@ -10,12 +10,13 @@ import { PhotoPicker } from "@/components/PhotoPicker";
 import { PhotoUploader } from "@/components/PhotoUploader";
 import { PlaceSearch } from "@/components/PlaceSearch";
 import { DateField } from "@/components/ui/DateField";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { Icon } from "@/components/ui/Icon";
 import { Spinner } from "@/components/ui/Spinner";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { findReturn, nightsAway, saveOrder } from "@/lib/excursions";
 import { departures, distance, formatDay, haversineKm, tripKm } from "@/lib/geo";
-import type { Home, Place, Trip, Units } from "@/lib/types";
+import type { Home, Place, Trip, Units, Wish } from "@/lib/types";
 import { dateProblems, excursionProblems, stopsSpan } from "@/lib/validation";
 
 type DraftStop = {
@@ -48,8 +49,11 @@ export function TripForm({
   units,
   home,
   photoCount = 0,
+  wish,
 }: {
   trip?: Trip;
+  /** "Ya lo visité": a new trip that starts at this place; saving takes it off the list. */
+  wish?: Wish;
   title: string;
   units: Units;
   home: Home | null;
@@ -61,8 +65,8 @@ export function TripForm({
   const tf = useTranslations("fromPhotos");
   const locale = useLocale();
   const [state, action, pending] = useActionState<SaveState, FormData>(saveTrip, {});
-  const [name, setName] = useState(trip?.title ?? "");
-  const [description, setDescription] = useState(trip?.description ?? "");
+  const [name, setName] = useState(trip?.title ?? wish?.place_name ?? "");
+  const [description, setDescription] = useState(trip?.description ?? wish?.note ?? "");
   const [start, setStart] = useState(trip?.start_date ?? "");
   const [end, setEnd] = useState(trip?.end_date ?? "");
   // Sharing is set on the trip page ("Compartir con enlace"); saving keeps whatever it was.
@@ -71,7 +75,11 @@ export function TripForm({
   // After Ida is picked in the calendar, Vuelta's calendar opens next.
   const [endOpen, setEndOpen] = useState(false);
   const [stops, setStops] = useState<DraftStop[]>(
-    (trip?.stops ?? []).map((s) => ({
+    // From a wish, its id is reused for the new stop: already random, and the same on the
+    // server and in the browser (a new one here would differ between the two).
+    (
+      trip?.stops ?? (wish ? [{ ...wish, arrived_on: null, departed_on: null, notes: null, excursion_id: null }] : [])
+    ).map((s) => ({
       key: s.id,
       id: s.id,
       place_name: s.place_name,
@@ -110,6 +118,7 @@ export function TripForm({
   // The excursion whose name box or "Mover a otra base" is open.
   const [naming, setNaming] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [ask, confirmDialog] = useConfirm();
   // Saving or "Sí, eliminar" on its way: nothing else can be pressed until it's back.
   const [sending, setSending] = useState(false);
   const busy = pending || sending;
@@ -584,9 +593,17 @@ export function TripForm({
               <button
                 type="button"
                 className="menu-item text-danger"
-                onClick={() => {
-                  if (!places.length || window.confirm(t("deleteExcursionConfirm", { count: places.length })))
-                    deleteExcursion(e);
+                onClick={async () => {
+                  const yes =
+                    !places.length ||
+                    (await ask({
+                      title: t("deleteExcursionTitle"),
+                      body: t("deleteExcursionBody", { count: places.length }),
+                      confirm: t("deleteExcursion"),
+                      icon: "trash",
+                      danger: true,
+                    }));
+                  if (yes) deleteExcursion(e);
                 }}
               >
                 <Icon name="trash" size={16} />
@@ -731,6 +748,9 @@ export function TripForm({
       }}
     >
       <input type="hidden" name="payload" value={payload} />
+      {wish && !trip && <input type="hidden" name="wish" value={wish.id} />}
+      {/* Outside the fieldset below, so saving never disables its buttons. */}
+      {confirmDialog}
       {/* While saving or deleting, every field and button waits, so nothing changes half-way. */}
       <FormSending onChange={setSending} />
       <fieldset disabled={busy} aria-busy={busy || undefined} className="contents">
