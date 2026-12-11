@@ -115,6 +115,12 @@ export async function TripView({
                   <Icon name="camera" />
                   {tp("add")}
                 </Link>
+                {photos.length > 0 && (
+                  <Link href={`/trips/${trip.id}/collage`} className="btn btn-white">
+                    <Icon name="collage" />
+                    {t("collage")}
+                  </Link>
+                )}
                 <Link href={`/trips/${trip.id}/edit`} className="btn btn-primary">
                   <Icon name="edit" />
                   {t("edit")}

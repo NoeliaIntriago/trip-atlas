@@ -91,6 +91,9 @@ const PATHS = {
   send: <path d="M4 12l16-8-6 16-2.5-6.5z" />,
   refresh: <path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" />,
   upload: <path d="M12 16V4M7 9l5-5 5 5M4 20h16" />,
+  download: <path d="M12 4v12M7 11l5 5 5-5M4 20h16" />,
+  collage: <path d="M4 4h9v9H4zM15 4h5v5h-5zM15 11h5v9h-5zM4 15h9v5H4z" />,
+  wand: <path d="M15 4V2M15 10V8M11 6h2M17 6h2M4 20L14 10M16.5 12.5l1 1M12 3.5l-1-1" />,
   image: (
     <path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM4 16l5-5 4 4 3-3 4 4M15.5 8.5h.01" />
   ),

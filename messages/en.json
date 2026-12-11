@@ -208,7 +208,8 @@
     "newLinkTitle": "Make a new link?",
     "newLinkBody": "The current link will stop working: whoever has it won’t see the trip until you send them the new one.",
     "stopSharingTitle": "Stop sharing this trip?",
-    "stopSharingBody": "The link will stop working and the trip will be just for you. You can share it again any time."
+    "stopSharingBody": "The link will stop working and the trip will be just for you. You can share it again any time.",
+    "collage": "Make a collage"
   },
   "editor": {
     "name": "Trip name",
@@ -466,5 +467,51 @@
     "fromWishHint": "Add the trip’s dates, stops and photos. When you save, it leaves your list and shows on your atlas.",
     "removeTitle": "Remove {place} from your list?",
     "removeBody": "It leaves your list and your map. You can add it again any time."
+  },
+  "collage": {
+    "title": "Make a collage",
+    "download": "Download JPG",
+    "share": "Share",
+    "downloaded": "Done: the collage is in your downloads.",
+    "saveFailed": "Couldn’t make the picture. Please try again.",
+    "loading": "Loading photos…",
+    "photoFailed": "A photo couldn’t load. Try another one or reload the page.",
+    "dragHint": "Drag a photo to move its crop.",
+    "preview": "Preview",
+    "previewLabel": "Collage preview: {layout} design, {count, plural, one {1 photo} other {# photos}}",
+    "design": "Design",
+    "layout": {
+      "grid": "Grid",
+      "big": "One big",
+      "postal": "Postcard",
+      "strip": "Strip"
+    },
+    "format": "Format",
+    "formats": {
+      "square": "Square 1:1",
+      "portrait": "Portrait 4:5",
+      "story": "Story 9:16"
+    },
+    "formatHint": {
+      "square": "Square: looks good anywhere.",
+      "portrait": "Portrait 4:5 is the size that looks best on Instagram.",
+      "story": "9:16 for stories or a phone wallpaper."
+    },
+    "photos": "Photos",
+    "photosCount": "{count} chosen · this design uses {max}",
+    "pickForMe": "Pick for me",
+    "pickHint": "Your cover and one photo from each stop.",
+    "orderHint": "Tap photos in the order you want them; tap again to take one out.",
+    "tooMany": "This design uses {max} photos: the ones with a grey number stay out.",
+    "maxChosen": "You can choose up to {count} photos.",
+    "photoIn": "Photo {i}, in the collage as number {n}",
+    "photoOut": "Photo {i}, add to the collage",
+    "text": "Text",
+    "showTitle": "Trip name and dates",
+    "showMap": "Route map",
+    "showSign": "“Trip Atlas” signature",
+    "private": "The collage is made on your device. It isn’t saved or published.",
+    "noPhotos": "This trip has no photos yet. Add some and come back to make a collage.",
+    "addPhotos": "Add photos"
   }
 }

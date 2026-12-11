@@ -208,7 +208,8 @@
     "newLinkTitle": "¿Crear un enlace nuevo?",
     "newLinkBody": "El enlace actual dejará de funcionar: quien lo tenga ya no podrá ver el viaje hasta que le mandes el nuevo.",
     "stopSharingTitle": "¿Dejar de compartir este viaje?",
-    "stopSharingBody": "El enlace dejará de funcionar y el viaje quedará solo para ti. Puedes volver a compartirlo cuando quieras."
+    "stopSharingBody": "El enlace dejará de funcionar y el viaje quedará solo para ti. Puedes volver a compartirlo cuando quieras.",
+    "collage": "Crear collage"
   },
   "editor": {
     "name": "Nombre del viaje",
@@ -466,5 +467,51 @@
     "fromWishHint": "Ponle las fechas, las paradas y las fotos del viaje. Al guardar, sale de tu lista y aparece en tu atlas.",
     "removeTitle": "¿Quitar {place} de tu lista?",
     "removeBody": "Sale de tu lista y de tu mapa. Puedes volver a agregarlo cuando quieras."
+  },
+  "collage": {
+    "title": "Crear collage",
+    "download": "Descargar JPG",
+    "share": "Compartir",
+    "downloaded": "Listo: el collage está en tus descargas.",
+    "saveFailed": "No se pudo crear la imagen. Inténtalo de nuevo.",
+    "loading": "Cargando fotos…",
+    "photoFailed": "Una foto no se pudo cargar. Prueba con otra o recarga la página.",
+    "dragHint": "Arrastra una foto para mover el recorte.",
+    "preview": "Vista previa",
+    "previewLabel": "Vista previa del collage: diseño {layout}, {count, plural, one {1 foto} other {# fotos}}",
+    "design": "Diseño",
+    "layout": {
+      "grid": "Cuadrícula",
+      "big": "Una grande",
+      "postal": "Postal",
+      "strip": "Tira"
+    },
+    "format": "Formato",
+    "formats": {
+      "square": "Cuadrado 1:1",
+      "portrait": "Vertical 4:5",
+      "story": "Historia 9:16"
+    },
+    "formatHint": {
+      "square": "Cuadrado: se ve bien en cualquier lado.",
+      "portrait": "Vertical 4:5 es el tamaño que mejor se ve en Instagram.",
+      "story": "9:16 para historias o fondo de pantalla del celular."
+    },
+    "photos": "Fotos",
+    "photosCount": "{count} elegidas · este diseño usa {max}",
+    "pickForMe": "Elegir por mí",
+    "pickHint": "Tu portada y una foto de cada parada.",
+    "orderHint": "Toca las fotos en el orden en que quieres verlas; tócala otra vez para quitarla.",
+    "tooMany": "Este diseño usa {max} fotos: las que tienen el número gris quedan fuera.",
+    "maxChosen": "Puedes elegir hasta {count} fotos.",
+    "photoIn": "Foto {i}, en el collage como número {n}",
+    "photoOut": "Foto {i}, agregar al collage",
+    "text": "Texto",
+    "showTitle": "Nombre y fechas del viaje",
+    "showMap": "Mapa de la ruta",
+    "showSign": "Firma «Trip Atlas»",
+    "private": "El collage se arma en tu dispositivo. No se guarda ni se publica.",
+    "noPhotos": "Este viaje aún no tiene fotos. Agrégalas y vuelve para armar el collage.",
+    "addPhotos": "Agregar fotos"
   }
 }

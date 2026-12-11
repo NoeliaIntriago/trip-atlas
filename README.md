@@ -7,6 +7,7 @@ Every trip you've taken on one map: the route you followed, the places you stopp
 - **Trip editor:** search any place on Earth, put stops in the order you visited them, set arrival and departure days, and preview the route on a map as you go.
 - **Excursions:** day trips or nights away from a base (Cuenca → Ingapirca → Gualaceo → Cuenca) sit inside their base, drawn as a dashed loop.
 - **Photos:** uploaded to Cloudflare R2, matched to stops by GPS, time and date; drag a photo to another stop; pick a cover. "Empezar desde fotos" builds a trip's stops from your photos.
+- **Collages:** pick photos and a design, and download one picture of the trip (1:1, 4:5 or 9:16) with its name, dates and a route sketch. Made in the browser; nothing is stored.
 - **Favourites and "Por visitar":** star trips and filter the atlas to them; keep a list of places you want to go (hollow pins on the map, with a note), and turn one into a trip with "Ya lo visité".
 - **Private by default:** invite-only. "Compartir con enlace" gives a trip a secret link that anyone can open without signing in (no home, no photo places); a new link turns the old one off. The database enforces who can read and change what.
 
@@ -109,7 +110,7 @@ The full plan, with screens and database changes for each phase, is in [docs/PLA
 - [x] **Phase 3:** photo uploads to Cloudflare R2, matched to stops by GPS or date, photo viewer
 - [x] **Phase 4:** stops suggested from photo GPS and dates, drag photos between stops
 - [ ] **Excursions** from a base, curved route lines (built, in testing)
-- [ ] **Phase 5:** share by link, favourites and "Por visitar" done; collages and a public profile left
+- [x] **Phase 5:** share by link, favourites, "Por visitar" and collages (a public profile maybe later)
 - [ ] **Phase 6:** launch on Vercel, Google sign-in screen name
 
 ## Notes
