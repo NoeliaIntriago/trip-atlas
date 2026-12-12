@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { Logo } from "@/components/AppHeader";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { WorldMap } from "@/components/ui/WorldMap";
+import { safeNext } from "@/lib/safe-next";
 import { LoginForm } from "./LoginForm";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -17,7 +18,7 @@ export default async function LoginPage({
 }) {
   const { next, error } = await searchParams;
   const t = await getTranslations("login");
-  const safe = next?.startsWith("/") && !next.startsWith("//") ? next : "/atlas";
+  const safe = safeNext(next);
   return (
     <div className="flex min-h-dvh flex-wrap">
       <section className="flex flex-[1_1_460px] flex-col justify-between gap-6 bg-mist p-6 max-md:min-h-0 sm:p-8">

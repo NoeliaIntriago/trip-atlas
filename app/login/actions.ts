@@ -4,16 +4,11 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { isNotInvited } from "@/lib/auth-errors";
 import { env } from "@/lib/env";
+import { safeNext } from "@/lib/safe-next";
 import { createClient } from "@/lib/supabase/server";
 
 /** error is a key under "login.errors" in messages/*.json. */
 export type LoginState = { error?: "invalidEmail" | "sendFailed" | "notInvited"; sent?: string; resent?: boolean };
-
-/** Only allow redirects back into this site. */
-function safeNext(value: FormDataEntryValue | null) {
-  const v = typeof value === "string" ? value : "";
-  return v.startsWith("/") && !v.startsWith("//") ? v : "/atlas";
-}
 
 function callbackUrl(next: string) {
   return `${env.siteUrl}/auth/callback?next=${encodeURIComponent(next)}`;

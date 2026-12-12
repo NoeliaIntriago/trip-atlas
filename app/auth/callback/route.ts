@@ -1,14 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isNotInvited } from "@/lib/auth-errors";
 import { siteUrl } from "@/lib/env";
+import { safeNext } from "@/lib/safe-next";
 import { createClient } from "@/lib/supabase/server";
 
 /** Magic links and Google sign-in land here with a one-time code. */
 export async function GET(req: NextRequest) {
   const { searchParams } = req.nextUrl;
   const code = searchParams.get("code");
-  const nextParam = searchParams.get("next") ?? "/atlas";
-  const next = nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/atlas";
+  const next = safeNext(searchParams.get("next"));
 
   // Google sign-up refused by the invite list comes back with an error instead of a code.
   if (!code && isNotInvited(searchParams.get("error_description"))) {
