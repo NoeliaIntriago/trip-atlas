@@ -1,0 +1,138 @@
+<!-- Supabase → Authentication → Emails → Magic link. Subject: Tu enlace para entrar a Trip Atlas -->
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="supported-color-schemes" content="light" />
+    <title>Entra a Trip Atlas</title>
+  </head>
+  <body style="margin: 0; padding: 0; background: #eef2f8">
+    <div style="display: none; max-height: 0; overflow: hidden; opacity: 0">
+      Tu enlace para entrar. Sirve una vez y vence en una hora.
+    </div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background: #eef2f8">
+      <tr>
+        <td align="center" style="padding: 32px 16px">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width: 520px">
+            <tr>
+              <td style="padding: 0 4px 18px">
+                <table role="presentation" cellpadding="0" cellspacing="0">
+                  <tr>
+                    <td style="vertical-align: middle">
+                      <img
+                        src="{{ .SiteURL }}/apple-icon.png"
+                        width="36"
+                        height="36"
+                        alt=""
+                        style="display: block; border: 0; border-radius: 9px"
+                      />
+                    </td>
+                    <td
+                      style="
+                        vertical-align: middle;
+                        padding-left: 10px;
+                        font-family: Archivo, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif;
+                        font-size: 19px;
+                        font-weight: 800;
+                        letter-spacing: -0.02em;
+                        color: #1f3a6e;
+                      "
+                    >
+                      Trip Atlas
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td
+                style="background: #ffffff; border-radius: 18px; padding: 36px 32px 32px; border-top: 4px solid #1f3a6e"
+              >
+                <h1
+                  style="
+                    margin: 0 0 14px;
+                    font-family: Archivo, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif;
+                    font-size: 28px;
+                    line-height: 1.15;
+                    font-weight: 800;
+                    letter-spacing: -0.02em;
+                    color: #111418;
+                  "
+                >
+                  Entra a Trip Atlas
+                </h1>
+                <div
+                  style="
+                    font-family: Archivo, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif;
+                    font-size: 16px;
+                    line-height: 1.55;
+                    color: #333a44;
+                  "
+                >
+                  <p style="margin: 0 0 12px">
+                    Pulsa el botón para entrar a tu atlas. Funciona en cualquier navegador o dispositivo.
+                  </p>
+                  <p style="margin: 0">El enlace sirve una vez y vence en una hora.</p>
+                </div>
+                <table role="presentation" cellpadding="0" cellspacing="0" style="margin: 26px 0 4px">
+                  <tr>
+                    <td style="border-radius: 999px; background: #1f3a6e">
+                      <a
+                        href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email"
+                        style="
+                          display: inline-block;
+                          padding: 14px 28px;
+                          font-family: Archivo, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif;
+                          font-size: 16px;
+                          font-weight: 700;
+                          color: #ffffff;
+                          text-decoration: none;
+                          border-radius: 999px;
+                        "
+                        >Entrar&nbsp;&rarr;</a
+                      >
+                    </td>
+                  </tr>
+                </table>
+                <p
+                  style="
+                    margin: 26px 0 0;
+                    padding-top: 18px;
+                    border-top: 1px solid #e3e7ee;
+                    font-family: Archivo, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif;
+                    font-size: 13px;
+                    line-height: 1.5;
+                    color: #5a6270;
+                  "
+                >
+                  Si el botón no funciona, copia este enlace en tu navegador:<br /><a
+                    href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email"
+                    style="color: #1f3a6e; word-break: break-all"
+                    >{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email</a
+                  >
+                </p>
+              </td>
+            </tr>
+            <tr>
+              <td
+                style="
+                  padding: 18px 8px 0;
+                  font-family: Archivo, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif;
+                  font-size: 12px;
+                  line-height: 1.5;
+                  color: #5a6270;
+                  text-align: center;
+                "
+              >
+                <span style="color: #e63946">&#9679;</span>&nbsp; ¿No pediste este enlace? Puedes ignorar este correo;
+                nadie entra sin él.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

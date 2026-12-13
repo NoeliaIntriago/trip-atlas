@@ -119,7 +119,7 @@
     "homeFailed": "No se pudo guardar. Inténtalo de nuevo.",
     "inviteTitle": "Invitar a alguien",
     "inviteHint": "Trip Atlas es por invitación. Agrega el correo de un amigo y le enviaremos una invitación. Entra con ese mismo correo, con Google o con un enlace de acceso.",
-    "inviteEmail": "Su correo",
+    "inviteEmail": "Correo de tu amigo",
     "inviteEmailPlaceholder": "amigo@ejemplo.com",
     "invite": "Invitar",
     "inviteLeft": "{count, plural, one {Puedes invitar a # persona más.} other {Puedes invitar a # personas más.}}",
@@ -545,9 +545,11 @@
   },
   "inviteEmail": {
     "subject": "{name} te invitó a Trip Atlas",
-    "intro": "{name} te invitó a Trip Atlas",
-    "body": "Trip Atlas guarda cada viaje en un mapa, con su ruta y sus fotos. Entra con este correo, {email}, usando Google o un enlace de acceso.",
+    "preview": "Todos tus viajes, en un solo mapa.",
+    "heading": "{name} te invitó a Trip Atlas",
+    "body": "Trip Atlas guarda cada viaje en un mapa: los lugares donde paraste, la ruta que seguiste y las fotos de cada uno.\n\nEntra con este correo, {email}, usando Google o un enlace de acceso.",
     "button": "Abrir Trip Atlas",
+    "linkHint": "Si el botón no funciona, copia este enlace en tu navegador:",
     "footer": "¿No lo esperabas? Puedes ignorar este correo. No pasa nada a menos que entres."
   },
   "confirm": {

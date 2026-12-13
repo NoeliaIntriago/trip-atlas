@@ -119,7 +119,7 @@
     "homeFailed": "Couldn't save. Try again.",
     "inviteTitle": "Invite someone",
     "inviteHint": "Trip Atlas is invite-only. Add a friend's email and we'll send them an invite. They sign in with that same email, with Google or with a sign-in link.",
-    "inviteEmail": "Their email",
+    "inviteEmail": "Your friend's email",
     "inviteEmailPlaceholder": "friend@example.com",
     "invite": "Invite",
     "inviteLeft": "{count, plural, one {You can invite # more person.} other {You can invite # more people.}}",
@@ -545,9 +545,11 @@
   },
   "inviteEmail": {
     "subject": "{name} invited you to Trip Atlas",
-    "intro": "{name} invited you to Trip Atlas",
-    "body": "Trip Atlas keeps every trip on one map, with its route and photos. Sign in with this email address, {email}, using Google or a sign-in link.",
+    "preview": "Every trip you've taken, on one map.",
+    "heading": "{name} invited you to Trip Atlas",
+    "body": "Trip Atlas keeps every trip on one map: the places you stopped, the route you followed and the photos that go with them.\n\nSign in with this email address, {email}, using Google or a sign-in link.",
     "button": "Open Trip Atlas",
+    "linkHint": "If the button doesn't work, copy this link into your browser:",
     "footer": "Didn't expect this? You can ignore this email. Nothing happens unless you sign in."
   },
   "confirm": {

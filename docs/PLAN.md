@@ -145,11 +145,7 @@ There's no admin page: the Supabase dashboard is enough while sign-ups are close
 
 Supabase's default email link only works in the browser that asked for it (it pairs with a key kept there), so opening it in a private window or another app fails. Links built from the token work anywhere: they go to `/auth/callback`, which sends them to `/auth/confirm`, where "Continuar" signs in. The button is there because some mail services open every link to scan it, which would use the link up.
 
-To turn this on (once), in Supabase → Authentication → Emails, in both the **Magic link** and **Confirm signup** templates, make the link:
-
-```html
-<a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email">Entrar a Trip Atlas</a>
-```
+To turn this on (once), paste `supabase/templates/magic-link.html` into Supabase → Authentication → Emails → **Magic link**, and `supabase/templates/confirm-signup.html` into **Confirm signup** (subjects are in the first line of each file). Both use the Trip Atlas look and link to `{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email`. The invite email the app sends uses the same layout (`lib/email-layout.ts`).
 
 Free projects created after June 2026 can edit templates only with their own email sender: set Resend (or another) under Authentication → SMTP Settings first. Until the templates change, links still work in the same browser, and another browser shows "Este enlace se abrió en un navegador distinto…".
 

@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { env } from "@/lib/env";
 import { buildInviteEmail } from "@/lib/invite-email";
@@ -47,16 +47,19 @@ async function sendInviteEmail(to: string, inviter: string): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
   const from = process.env.INVITE_EMAIL_FROM;
   if (!key || !from) return false;
-  const t = await getTranslations("inviteEmail");
+  const [t, locale] = await Promise.all([getTranslations("inviteEmail"), getLocale()]);
   const mail = buildInviteEmail(
     {
       subject: t("subject", { name: inviter }),
-      intro: t("intro", { name: inviter }),
+      preview: t("preview"),
+      heading: t("heading", { name: inviter }),
       body: t("body", { email: to }),
       button: t("button"),
+      linkHint: t("linkHint"),
       footer: t("footer"),
     },
-    `${env.siteUrl}/login`,
+    env.siteUrl,
+    locale,
   );
   try {
     const res = await fetch("https://api.resend.com/emails", {
