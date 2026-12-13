@@ -116,7 +116,7 @@
     "homeHint": "Your trips leave from here and come back here, so a trip to one place still counts the way there. Only you can see it, and only the city is stored, never your address.",
     "homeFailed": "Couldn't save. Try again.",
     "inviteTitle": "Invite someone",
-    "inviteHint": "Trip Atlas is invite-only. Add a friend's email, then send them the link. They sign in with that same email, with Google or with a sign-in link.",
+    "inviteHint": "Trip Atlas is invite-only. Add a friend's email and we'll send them an invite. They sign in with that same email, with Google or with a sign-in link.",
     "inviteEmail": "Their email",
     "inviteEmailPlaceholder": "friend@example.com",
     "invite": "Invite",
@@ -139,7 +139,9 @@
       "invalidEmail": "That doesn't look like an email address.",
       "limit": "You've used all your invites.",
       "failed": "Couldn't send the invite. Try again."
-    }
+    },
+    "invitedEmailed": "{email} is invited, and we emailed them.",
+    "invitedEmailedHint": "If it doesn't show up, it may be in their spam folder. You can also send them this message yourself."
   },
   "atlas": {
     "title": "My atlas",
@@ -538,5 +540,12 @@
     "private": "The collage is made on your device. It isn’t saved or published.",
     "noPhotos": "This trip has no photos yet. Add some and come back to make a collage.",
     "addPhotos": "Add photos"
+  },
+  "inviteEmail": {
+    "subject": "{name} invited you to Trip Atlas",
+    "intro": "{name} invited you to Trip Atlas",
+    "body": "Trip Atlas keeps every trip on one map, with its route and photos. Sign in with this email address, {email}, using Google or a sign-in link.",
+    "button": "Open Trip Atlas",
+    "footer": "Didn't expect this? You can ignore this email. Nothing happens unless you sign in."
   }
 }

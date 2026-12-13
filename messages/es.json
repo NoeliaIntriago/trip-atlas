@@ -116,7 +116,7 @@
     "homeHint": "Tus viajes salen de aquí y vuelven aquí, así un viaje a un solo lugar también suma el camino. Solo tú la ves, y se guarda la ciudad, nunca tu dirección.",
     "homeFailed": "No se pudo guardar. Inténtalo de nuevo.",
     "inviteTitle": "Invitar a alguien",
-    "inviteHint": "Trip Atlas es por invitación. Agrega el correo de un amigo y luego envíale el enlace. Entra con ese mismo correo, con Google o con un enlace de acceso.",
+    "inviteHint": "Trip Atlas es por invitación. Agrega el correo de un amigo y le enviaremos una invitación. Entra con ese mismo correo, con Google o con un enlace de acceso.",
     "inviteEmail": "Su correo",
     "inviteEmailPlaceholder": "amigo@ejemplo.com",
     "invite": "Invitar",
@@ -139,7 +139,9 @@
       "invalidEmail": "Eso no parece un correo.",
       "limit": "Ya usaste todas tus invitaciones.",
       "failed": "No se pudo invitar. Inténtalo de nuevo."
-    }
+    },
+    "invitedEmailed": "{email} ya tiene invitación y le enviamos un correo.",
+    "invitedEmailedHint": "Si no le llega, puede estar en su carpeta de spam. También puedes enviarle tú este mensaje."
   },
   "atlas": {
     "title": "Mi atlas",
@@ -538,5 +540,12 @@
     "private": "El collage se arma en tu dispositivo. No se guarda ni se publica.",
     "noPhotos": "Este viaje aún no tiene fotos. Agrégalas y vuelve para armar el collage.",
     "addPhotos": "Agregar fotos"
+  },
+  "inviteEmail": {
+    "subject": "{name} te invitó a Trip Atlas",
+    "intro": "{name} te invitó a Trip Atlas",
+    "body": "Trip Atlas guarda cada viaje en un mapa, con su ruta y sus fotos. Entra con este correo, {email}, usando Google o un enlace de acceso.",
+    "button": "Abrir Trip Atlas",
+    "footer": "¿No lo esperabas? Puedes ignorar este correo. No pasa nada a menos que entres."
   }
 }

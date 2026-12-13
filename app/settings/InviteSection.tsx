@@ -52,7 +52,7 @@ export function InviteSection({ invites, loginUrl }: { invites: SentInvite[]; lo
         ) : state.already ? (
           <p className="text-sm text-body">{t("inviteAlready", { email: state.already })}</p>
         ) : state.invited ? (
-          <InviteLink email={state.invited} url={loginUrl} />
+          <InviteLink email={state.invited} emailed={Boolean(state.emailed)} url={loginUrl} />
         ) : null}
       </div>
 
@@ -61,19 +61,27 @@ export function InviteSection({ invites, loginUrl }: { invites: SentInvite[]; lo
   );
 }
 
-function InviteLink({ email, url }: { email: string; url: string }) {
+function InviteLink({ email, emailed, url }: { email: string; emailed: boolean; url: string }) {
   const t = useTranslations("settings");
   const [copied, setCopied] = useState(false);
   const [canShare, setCanShare] = useState(false);
   useEffect(() => setCanShare("share" in navigator), []);
   const message = t("inviteMessage", { url });
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(message);
+    const done = () => {
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
+    };
+    try {
+      // navigator.clipboard exists only on https and localhost; on a plain http address
+      // (another device on the same network) fall back to selecting the text and copying it.
+      await navigator.clipboard.writeText(message);
+      done();
     } catch {
-      document.getElementById("invite-message")?.focus();
+      const box = document.getElementById("invite-message") as HTMLTextAreaElement | null;
+      box?.focus();
+      box?.select();
+      if (document.execCommand?.("copy")) done();
     }
   };
   return (
@@ -81,9 +89,9 @@ function InviteLink({ email, url }: { email: string; url: string }) {
       <label htmlFor="invite-message" className="text-sm font-semibold">
         <span className="inline-flex items-center gap-1.5 text-ok">
           <Icon name="check" size={16} />
-          {t("invited", { email })}
+          {emailed ? t("invitedEmailed", { email }) : t("invited", { email })}
         </span>
-        <span className="block font-normal text-soft">{t("invitedHint")}</span>
+        <span className="block font-normal text-soft">{emailed ? t("invitedEmailedHint") : t("invitedHint")}</span>
       </label>
       <textarea
         id="invite-message"
