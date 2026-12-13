@@ -451,3 +451,64 @@ begin
   delete from public.trips where id = t;
   raise notice 'profile visibility checks passed';
 end $$;
+
+-- ------------------------------------------------------------ invites from Ajustes
+do $$
+declare
+  ana uuid := '11111111-1111-1111-1111-111111111111';
+  bo  uuid := '22222222-2222-2222-2222-222222222222';
+  i int;
+begin
+  set local role authenticated;
+  perform set_config('request.jwt.claim.sub', ana::text, true);
+  assert public.invite_person('  Cleo@Example.com ') = 'invited', 'ana invites cleo';
+  assert exists (select 1 from public.my_invites() where email = 'cleo@example.com' and not joined), 'ana sees her invite';
+  assert public.invite_person('cleo@example.com') = 'already', 'inviting twice says already';
+  assert public.invite_person('bo@example.com') = 'already', 'someone on the dashboard list says already';
+  begin
+    perform public.invite_person('not-an-email');
+    assert false, 'a bad email must fail';
+  exception when sqlstate '22023' then null;
+  end;
+
+  for i in 1..4 loop
+    perform public.invite_person('friend' || i || '@example.com');
+  end loop;
+  begin
+    perform public.invite_person('sixth@example.com');
+    assert false, 'a sixth invite must fail';
+  exception when sqlstate '54000' then null;
+  end;
+
+  -- bo can't see or take back ana's invites, and can't reach the table
+  perform set_config('request.jwt.claim.sub', bo::text, true);
+  assert (select count(*) from public.my_invites()) = 0, 'bo sees none of ana''s invites';
+  assert not public.cancel_invite('cleo@example.com'), 'bo cannot cancel ana''s invite';
+  begin
+    insert into public.invites (email) values ('sneaky@example.com');
+    assert false, 'invites still cannot be written through the API';
+  exception when insufficient_privilege then null;
+  end;
+
+  -- taking one back frees a slot
+  perform set_config('request.jwt.claim.sub', ana::text, true);
+  assert public.cancel_invite('friend4@example.com'), 'ana takes back an invite';
+  assert public.invite_person('sixth@example.com') = 'invited', 'the freed slot can be used';
+
+  -- the invited person can sign up; after that the invite shows as joined and can't be taken back
+  reset role;
+  insert into auth.users (id, email) values ('44444444-4444-4444-4444-444444444444', 'cleo@example.com');
+  set local role authenticated;
+  perform set_config('request.jwt.claim.sub', ana::text, true);
+  assert (select joined from public.my_invites() where email = 'cleo@example.com'), 'cleo shows as joined';
+  assert not public.cancel_invite('cleo@example.com'), 'a used invite cannot be taken back';
+
+  set local role anon;
+  perform set_config('request.jwt.claim.sub', '', true);
+  begin
+    perform public.invite_person('anon@example.com');
+    assert false, 'signed-out visitors cannot invite';
+  exception when insufficient_privilege then null;
+  end;
+  raise notice 'invite-from-app checks passed';
+end $$;

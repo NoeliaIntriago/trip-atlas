@@ -114,7 +114,32 @@
     "homeRemove": "Remove",
     "homeKeep": "Keep it",
     "homeHint": "Your trips leave from here and come back here, so a trip to one place still counts the way there. Only you can see it, and only the city is stored, never your address.",
-    "homeFailed": "Couldn't save. Try again."
+    "homeFailed": "Couldn't save. Try again.",
+    "inviteTitle": "Invite someone",
+    "inviteHint": "Trip Atlas is invite-only. Add a friend's email, then send them the link. They sign in with that same email, with Google or with a sign-in link.",
+    "inviteEmail": "Their email",
+    "inviteEmailPlaceholder": "friend@example.com",
+    "invite": "Invite",
+    "inviteLeft": "{count, plural, one {You can invite # more person.} other {You can invite # more people.}}",
+    "inviteNoneLeft": "You've used all {count} of your invites. Take back one that hasn't been used to invite someone else.",
+    "inviteAlready": "{email} is already invited or already has an account, so they can sign in now.",
+    "invited": "{email} is invited.",
+    "invitedHint": "Trip Atlas doesn't email them, so send them this message yourself.",
+    "inviteMessage": "I invited you to Trip Atlas, where I keep my trips on a map. Sign in here with this email address: {url}",
+    "inviteCopy": "Copy message",
+    "inviteCopied": "Copied",
+    "inviteShare": "Share",
+    "invitesSent": "Your invites",
+    "inviteJoined": "Joined",
+    "invitePending": "Not joined yet",
+    "inviteCancel": "Take back",
+    "inviteCancelTitle": "Take back the invite for {email}?",
+    "inviteCancelBody": "They won't be able to create an account with this email, and you get the invite back.",
+    "inviteErrors": {
+      "invalidEmail": "That doesn't look like an email address.",
+      "limit": "You've used all your invites.",
+      "failed": "Couldn't send the invite. Try again."
+    }
   },
   "atlas": {
     "title": "My atlas",

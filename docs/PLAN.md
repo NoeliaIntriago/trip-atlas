@@ -137,7 +137,7 @@ Hovering a postcard (or tabbing to it) brings its trip forward on the map: full 
 
 ## Invite-only
 
-Trip Atlas is for the owner and people they invite. To invite someone, add their email in Supabase → Table Editor → `invites`. Anyone else who tries to sign up sees "Este correo no tiene invitación".
+Trip Atlas is for the owner and people they invite. To invite someone, go to Ajustes → "Invitar a alguien", add their email and send them the message it gives you (the app sends no email). Each person can invite up to 5; a pending invite can be taken back to free a slot. Adding a row in Supabase → Table Editor → `invites` still works and counts towards nobody's limit. Anyone else who tries to sign up, with Google or an email link, sees "Este correo no tiene invitación".
 
 There's no admin page: the Supabase dashboard is enough while sign-ups are closed. Build one only if sign-ups are ever opened (to see accounts, remove abuse and watch storage).
 
