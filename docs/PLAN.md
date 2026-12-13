@@ -137,9 +137,17 @@ Hovering a postcard (or tabbing to it) brings its trip forward on the map: full 
 
 ## Invite-only
 
-Trip Atlas is for the owner and people they invite. To invite someone, go to Ajustes → "Invitar a alguien", add their email and send them the message it gives you (the app sends no email). Each person can invite up to 5; a pending invite can be taken back to free a slot. Adding a row in Supabase → Table Editor → `invites` still works and counts towards nobody's limit. Anyone else who tries to sign up, with Google or an email link, sees "Este correo no tiene invitación".
+Trip Atlas is for the owner and people they invite. To invite someone, go to Ajustes → "Invitar a alguien", add their email and the app emails them an invite through Resend (needs `RESEND_API_KEY` and `INVITE_EMAIL_FROM` on a verified domain; without them it shows a message to send by hand). Each person can invite up to 5; a pending invite can be taken back to free a slot. Adding a row in Supabase → Table Editor → `invites` still works and counts towards nobody's limit. Anyone else who tries to sign up, with Google or an email link, sees "Este correo no tiene invitación".
 
 There's no admin page: the Supabase dashboard is enough while sign-ups are closed. Build one only if sign-ups are ever opened (to see accounts, remove abuse and watch storage).
+
+## Email links
+
+Supabase's default email link only works in the browser that asked for it (it pairs with a key kept there), so opening it in a private window or another app fails. Links built from the token work anywhere: they go to `/auth/callback`, which sends them to `/auth/confirm`, where "Continuar" signs in. The button is there because some mail services open every link to scan it, which would use the link up.
+
+To turn this on (once), paste `supabase/templates/magic-link.html` into Supabase → Authentication → Emails → **Magic link**, and `supabase/templates/confirm-signup.html` into **Confirm signup** (subjects are in the first line of each file). Both use the Trip Atlas look and link to `{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email`. The invite email the app sends uses the same layout (`lib/email-layout.ts`).
+
+Free projects created after June 2026 can edit templates only with their own email sender: set Resend (or another) under Authentication → SMTP Settings first. Until the templates change, links still work in the same browser, and another browser shows "Este enlace se abrió en un navegador distinto…".
 
 ## Decided against
 
