@@ -7,8 +7,11 @@ import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { isTheme, THEME_COOKIE } from "@/lib/theme";
 import { Avatar } from "@/components/ui/Avatar";
 import { SubmitButton } from "@/components/ui/SubmitButton";
+import { env } from "@/lib/env";
 import { requireProfile } from "@/lib/profile";
+import { createClient } from "@/lib/supabase/server";
 import { HomeField } from "./HomeField";
+import { InviteSection, type SentInvite } from "./InviteSection";
 import { SettingsForm } from "./SettingsForm";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -18,7 +21,15 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function SettingsPage() {
   const { profile, email, home } = await requireProfile("/settings");
-  const [t, tc, jar] = await Promise.all([getTranslations("settings"), getTranslations("common"), cookies()]);
+  const supabase = await createClient();
+  const [t, tc, jar, sent] = await Promise.all([
+    getTranslations("settings"),
+    getTranslations("common"),
+    cookies(),
+    supabase.rpc("my_invites"),
+  ]);
+  if (sent.error) console.error(`my invites failed: ${sent.error.code} ${sent.error.message}`);
+  const invites = (sent.data ?? []) as SentInvite[];
   const saved = jar.get(THEME_COOKIE)?.value;
   const theme = isTheme(saved) ? saved : "system";
   return (
@@ -56,6 +67,13 @@ export default async function SettingsPage() {
             <span className="text-sm font-semibold">{t("theme")}</span>
             <ThemeSwitch current={theme} />
           </div>
+        </section>
+
+        <section id="invite" aria-labelledby="invite-h" className="grid scroll-mt-5 gap-3 border-t border-line pt-6">
+          <h2 id="invite-h" className="text-xl font-extrabold">
+            {t("inviteTitle")}
+          </h2>
+          <InviteSection invites={invites} loginUrl={`${env.siteUrl}/login`} />
         </section>
 
         <section aria-labelledby="account-h" className="grid gap-3 border-t border-line pt-6">
