@@ -53,7 +53,11 @@ export function LoginForm({ next, error }: { next: string; error?: string }) {
 
   const shownError =
     (state !== dismissed ? state.error : undefined) ??
-    (error === "notInvited" ? "notInvited" : error ? "signInFailed" : undefined);
+    (error === "notInvited" || error === "otherBrowser" || error === "linkExpired"
+      ? error
+      : error
+        ? "signInFailed"
+        : undefined);
 
   return (
     <div className="grid gap-5">

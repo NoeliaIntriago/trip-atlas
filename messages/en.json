@@ -59,7 +59,9 @@
       "invalidEmail": "Enter a valid email.",
       "sendFailed": "We couldn't send the link. Wait a minute and try again.",
       "signInFailed": "Couldn't sign you in. Try again.",
-      "notInvited": "This email hasn't been invited. Ask the person who told you about Trip Atlas to invite you."
+      "notInvited": "This email hasn't been invited. Ask the person who told you about Trip Atlas to invite you.",
+      "otherBrowser": "This link was opened in a different browser from the one that asked for it. Ask for a new link here and open it in this same browser.",
+      "linkExpired": "This link has expired or was already used. Ask for a new one below."
     }
   },
   "welcome": {
@@ -544,7 +546,7 @@
   "inviteEmail": {
     "subject": "{name} invited you to Trip Atlas",
     "intro": "{name} invited you to Trip Atlas",
-    "body": "Trip Atlas keeps every trip on one map, with its route and photos. Sign in with this email address, {email}, using Google or a sign-in link.",
+    "body": "Trip Atlas keeps every trip on one map, with its route and photos. Sign in with this email address, {email}, using Google or a sign-in link. If you use a sign-in link, open it in the same browser where you asked for it.",
     "button": "Open Trip Atlas",
     "footer": "Didn't expect this? You can ignore this email. Nothing happens unless you sign in."
   }

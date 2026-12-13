@@ -59,7 +59,9 @@
       "invalidEmail": "Escribe un correo válido.",
       "sendFailed": "No pudimos enviar el enlace. Espera un minuto e inténtalo de nuevo.",
       "signInFailed": "No se pudo iniciar sesión. Inténtalo de nuevo.",
-      "notInvited": "Este correo no tiene invitación. Pídele a quien te habló de Trip Atlas que te invite."
+      "notInvited": "Este correo no tiene invitación. Pídele a quien te habló de Trip Atlas que te invite.",
+      "otherBrowser": "Este enlace se abrió en un navegador distinto al que lo pidió. Pide un enlace nuevo aquí y ábrelo en este mismo navegador.",
+      "linkExpired": "Este enlace venció o ya se usó. Pide uno nuevo abajo."
     }
   },
   "welcome": {
@@ -544,7 +546,7 @@
   "inviteEmail": {
     "subject": "{name} te invitó a Trip Atlas",
     "intro": "{name} te invitó a Trip Atlas",
-    "body": "Trip Atlas guarda cada viaje en un mapa, con su ruta y sus fotos. Entra con este correo, {email}, usando Google o un enlace de acceso.",
+    "body": "Trip Atlas guarda cada viaje en un mapa, con su ruta y sus fotos. Entra con este correo, {email}, usando Google o un enlace de acceso. Si usas un enlace, ábrelo en el mismo navegador donde lo pediste.",
     "button": "Abrir Trip Atlas",
     "footer": "¿No lo esperabas? Puedes ignorar este correo. No pasa nada a menos que entres."
   }
