@@ -546,8 +546,13 @@
   "inviteEmail": {
     "subject": "{name} invited you to Trip Atlas",
     "intro": "{name} invited you to Trip Atlas",
-    "body": "Trip Atlas keeps every trip on one map, with its route and photos. Sign in with this email address, {email}, using Google or a sign-in link. If you use a sign-in link, open it in the same browser where you asked for it.",
+    "body": "Trip Atlas keeps every trip on one map, with its route and photos. Sign in with this email address, {email}, using Google or a sign-in link.",
     "button": "Open Trip Atlas",
     "footer": "Didn't expect this? You can ignore this email. Nothing happens unless you sign in."
+  },
+  "confirm": {
+    "title": "Sign in to Trip Atlas",
+    "body": "Press Continue to finish signing in. It works in any browser.",
+    "continue": "Continue"
   }
 }

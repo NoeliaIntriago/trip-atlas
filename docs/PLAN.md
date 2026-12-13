@@ -141,6 +141,18 @@ Trip Atlas is for the owner and people they invite. To invite someone, go to Aju
 
 There's no admin page: the Supabase dashboard is enough while sign-ups are closed. Build one only if sign-ups are ever opened (to see accounts, remove abuse and watch storage).
 
+## Email links
+
+Supabase's default email link only works in the browser that asked for it (it pairs with a key kept there), so opening it in a private window or another app fails. Links built from the token work anywhere: they go to `/auth/callback`, which sends them to `/auth/confirm`, where "Continuar" signs in. The button is there because some mail services open every link to scan it, which would use the link up.
+
+To turn this on (once), in Supabase → Authentication → Emails, in both the **Magic link** and **Confirm signup** templates, make the link:
+
+```html
+<a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email">Entrar a Trip Atlas</a>
+```
+
+Free projects created after June 2026 can edit templates only with their own email sender: set Resend (or another) under Authentication → SMTP Settings first. Until the templates change, links still work in the same browser, and another browser shows "Este enlace se abrió en un navegador distinto…".
+
 ## Decided against
 
 - AI-written trip descriptions. Descriptions stay hand-written and optional, and the card shows the route when one is empty.

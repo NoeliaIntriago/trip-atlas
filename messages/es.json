@@ -546,8 +546,13 @@
   "inviteEmail": {
     "subject": "{name} te invitó a Trip Atlas",
     "intro": "{name} te invitó a Trip Atlas",
-    "body": "Trip Atlas guarda cada viaje en un mapa, con su ruta y sus fotos. Entra con este correo, {email}, usando Google o un enlace de acceso. Si usas un enlace, ábrelo en el mismo navegador donde lo pediste.",
+    "body": "Trip Atlas guarda cada viaje en un mapa, con su ruta y sus fotos. Entra con este correo, {email}, usando Google o un enlace de acceso.",
     "button": "Abrir Trip Atlas",
     "footer": "¿No lo esperabas? Puedes ignorar este correo. No pasa nada a menos que entres."
+  },
+  "confirm": {
+    "title": "Entra a Trip Atlas",
+    "body": "Pulsa Continuar para terminar de entrar. Funciona en cualquier navegador.",
+    "continue": "Continuar"
   }
 }
