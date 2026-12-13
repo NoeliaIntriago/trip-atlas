@@ -410,3 +410,44 @@ begin
   assert (select count(*) from public.wishes where id = w) = 0, 'its owner can delete it';
   raise notice 'wish checks passed';
 end $$;
+
+-- profiles: your own, and owners of public trips; nobody can list the rest
+do $$
+declare
+  ana uuid := '11111111-1111-1111-1111-111111111111';
+  bo uuid := '22222222-2222-2222-2222-222222222222';
+  t uuid;
+begin
+  -- nobody has a public trip yet
+  update public.trips set is_public = false;
+
+  set local role anon;
+  perform set_config('request.jwt.claim.sub', '', true);
+  assert (select count(*) from public.profiles) = 0, 'anon cannot list profiles';
+
+  set local role authenticated;
+  perform set_config('request.jwt.claim.sub', bo::text, true);
+  assert (select count(*) from public.profiles where id = bo) = 1, 'bo sees his own profile';
+  assert (select count(*) from public.profiles where id = ana) = 0, 'bo cannot see ana''s profile';
+
+  -- a public trip makes its owner's profile readable, for the public trip page
+  perform set_config('request.jwt.claim.sub', ana::text, true);
+  t := public.save_trip('{"title":"Galápagos","is_public":true}',
+    '[{"place_name":"Puerto Ayora","lat":-0.74,"lng":-90.31}]');
+
+  set local role anon;
+  perform set_config('request.jwt.claim.sub', '', true);
+  assert (select username from public.profiles where id = ana) = 'ana', 'anon sees the owner of a public trip';
+  assert (select count(*) from public.profiles where id = bo) = 0, 'but nobody else';
+
+  set local role authenticated;
+  perform set_config('request.jwt.claim.sub', bo::text, true);
+  assert (select count(*) from public.profiles where id = ana) = 1, 'bo sees the owner of a public trip';
+
+  -- usernames are still checked against everyone's
+  assert not public.username_available('ana'), 'a hidden username is still taken';
+
+  perform set_config('request.jwt.claim.sub', ana::text, true);
+  delete from public.trips where id = t;
+  raise notice 'profile visibility checks passed';
+end $$;

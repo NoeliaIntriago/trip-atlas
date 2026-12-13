@@ -6,6 +6,7 @@ import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { Avatar } from "@/components/ui/Avatar";
 import { WorldMap } from "@/components/ui/WorldMap";
 import { requireProfile } from "@/lib/profile";
+import { safeNext } from "@/lib/safe-next";
 import { WelcomeForm } from "./WelcomeForm";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -16,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /** "Completa tu perfil": shown once, after the first sign-in. */
 export default async function WelcomePage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const { next } = await searchParams;
-  const safe = next?.startsWith("/") && !next.startsWith("//") ? next : "/atlas";
+  const safe = safeNext(next);
   const { profile, email } = await requireProfile("/welcome");
   if (profile.onboarded_at) redirect(safe);
 

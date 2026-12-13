@@ -2,16 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { safeNext } from "@/lib/safe-next";
 import { createClient } from "@/lib/supabase/server";
 import { homeSchema, profileSchema, usernameSchema } from "@/lib/validation";
 
 /** error and fieldErrors hold keys under "profile.errors" in messages/*.json. */
 export type ProfileState = { error?: string; fieldErrors?: Record<string, string>; saved?: number };
-
-function safeNext(value: FormDataEntryValue | null) {
-  const v = typeof value === "string" ? value : "";
-  return v.startsWith("/") && !v.startsWith("//") ? v : "/atlas";
-}
 
 /** Is this username free? Used while typing; the save checks again. */
 export async function checkUsername(raw: string): Promise<"available" | "taken" | "format"> {

@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { env } from "@/lib/env";
+import { sessionCookie } from "@/lib/supabase/cookies";
 
 /** Supabase client for server components, server actions and route handlers. */
 export async function createClient() {
@@ -12,7 +13,7 @@ export async function createClient() {
       },
       setAll(cookiesToSet) {
         try {
-          cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
+          cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, sessionCookie(options)));
         } catch {
           // Called from a server component, which can't set cookies.
           // The middleware refreshes the session instead.
