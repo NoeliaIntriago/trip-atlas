@@ -2,6 +2,10 @@
 
 What changed in each release of Trip Atlas, newest first.
 
+## [v0.6.3](https://github.com/NoeliaIntriago/trip-atlas/releases/tag/v0.6.3) (2026-12-20)
+
+- Ask "Salí de casa y volví" when building a trip from photos (#16)
+
 ## [v0.6.2](https://github.com/NoeliaIntriago/trip-atlas/releases/tag/v0.6.2) (2026-12-20)
 
 - Use defaults when a URL env var is empty (#15)
