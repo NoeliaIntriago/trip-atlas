@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Fragment } from "react";
 import { AtlasMap } from "@/components/AtlasMap";
@@ -25,6 +26,7 @@ import { usePhotoClusters } from "@/components/photo-trip/use-photo-clusters";
 export function PhotoTripBuilder({ home }: { home: Home | null }) {
   const t = useTranslations("fromPhotos");
   const tp = useTranslations("photos");
+  const te = useTranslations("editor");
   const {
     phase,
     setPhase,
@@ -54,6 +56,8 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
     setSeparated,
     title,
     setTitle,
+    fromHome,
+    setFromHome,
     error,
     tripId,
     creating,
@@ -392,7 +396,7 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
                 {
                   id: "draft",
                   title: title || suggestion || "",
-                  from_home: true,
+                  from_home: fromHome,
                   stops: keptStops
                     .filter((c) => !outingOf(c.id))
                     .flatMap((c) => [
@@ -432,6 +436,17 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
               <span className="text-meta text-soft">{t("tapToUse")}</span>
             </div>
           )}
+          <label className="flex min-h-11 items-start gap-3">
+            <Checkbox className="mt-0.5" checked={fromHome} onCheckedChange={setFromHome} />
+            <span className="grid gap-0.5">
+              <span className="font-semibold">{te("fromHome")}</span>
+              <span className="text-meta text-soft">
+                {home
+                  ? te("fromHomeHint", { home: home.name })
+                  : te.rich("noHome", { link: (chunks) => <Link href="/settings#home">{chunks}</Link> })}
+              </span>
+            </span>
+          </label>
           {error && (
             <Alert as="p" bare variant="destructive" className="text-sm text-danger">
               {error}
