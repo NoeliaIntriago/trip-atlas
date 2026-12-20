@@ -2,6 +2,10 @@
 
 What changed in each release of Trip Atlas, newest first.
 
+## [v0.1.1](https://github.com/NoeliaIntriago/trip-atlas/releases/tag/v0.1.1) (2026-12-20)
+
+- Publish a release on every merge (#7)
+
 ## [v0.1.0](https://github.com/NoeliaIntriago/trip-atlas/releases/tag/v0.1.0) (2026-12-20)
 
 - Automatic release notes and CHANGELOG.md (#6)
