@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { parsePhoton } from "@/lib/geocode";
 import { getUserId } from "@/lib/supabase/server";
 
-const GEOCODER = process.env.GEOCODER_URL ?? "https://photon.komoot.io/api/";
+const GEOCODER = process.env.GEOCODER_URL || "https://photon.komoot.io/api/";
 
 /** Place search for the trip editor. Signed-in users only, so the public
  *  geocoder isn't used by strangers through this site. */
