@@ -230,13 +230,13 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
           setDropOver(null);
         }}
         className={`relative h-14 w-[74px] cursor-grab overflow-hidden rounded-md border-3 p-0 active:cursor-grabbing ${
-          on ? "border-accent" : "border-transparent"
+          on ? "border-primary" : "border-transparent"
         }`}
       >
         <Preview url={thumbs[k]} className="pointer-events-none size-full" />
         <span
           className={`absolute top-1 left-1 grid size-5 place-items-center rounded-full ${
-            on ? "bg-accent text-on-accent" : "border-[1.5px] border-soft bg-white/85"
+            on ? "bg-primary text-primary-foreground" : "border-[1.5px] border-soft bg-white/85"
           }`}
         >
           {on && <Icon name="check" size={13} />}
@@ -385,8 +385,8 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
       <li
         key={c.id}
         {...dropZone(c.id)}
-        className={`grid grid-cols-[28px_minmax(0,1fr)_auto] items-start gap-3.5 rounded-[10px] border bg-surface p-4 ${
-          dropOver === c.id ? "bg-accent-soft border-accent ring-2 ring-accent" : "border-line"
+        className={`grid grid-cols-[28px_minmax(0,1fr)_auto] items-start gap-3.5 rounded-card border bg-surface p-4 ${
+          dropOver === c.id ? "border-primary bg-primary-soft ring-2 ring-primary" : "border-line"
         } ${isKept ? "" : "opacity-60"}`}
       >
         <input
@@ -401,7 +401,7 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
               return next;
             })
           }
-          className="mt-1 size-[22px] accent-accent"
+          className="mt-1 size-[22px] accent-primary"
         />
         <div className="grid min-w-0 gap-2">
           <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
@@ -411,7 +411,7 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
                 value={names[c.id]!.name}
                 maxLength={160}
                 onChange={(e) => setNames((n) => ({ ...n, [c.id]: { ...n[c.id]!, name: e.target.value } }))}
-                className="min-w-0 rounded border-b border-transparent bg-transparent text-lg font-bold hover:border-line focus:border-accent focus:outline-none"
+                className="min-w-0 rounded border-b border-transparent bg-transparent text-lg font-bold hover:border-line focus:border-primary focus:outline-none"
                 style={{ width: `${Math.max(4, names[c.id]!.name.length + 1)}ch` }}
               />
             ) : (
@@ -423,7 +423,7 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
             {canSplit(c) && (
               <button
                 type="button"
-                className="btn btn-sm min-h-8 px-3 text-[13px]"
+                className="btn btn-sm min-h-8 px-3 text-meta"
                 title={t("splitHint")}
                 aria-label={t("splitStop", { place: nameOf(c.id) })}
                 onClick={() => split(c)}
@@ -444,7 +444,7 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
             </div>
           )}
         </div>
-        <span className="text-[13px] whitespace-nowrap text-soft">{added.has(c.id) ? t("byHand") : t("byGps")}</span>
+        <span className="text-meta whitespace-nowrap text-soft">{added.has(c.id) ? t("byHand") : t("byGps")}</span>
       </li>
     );
   };
@@ -452,7 +452,7 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
   if (phase === "uploading" && tripId) {
     return (
       <>
-        <p className="mb-1.5 text-[15px] text-soft">{title}</p>
+        <p className="mb-1.5 text-ui text-soft">{title}</p>
         <h1 className="mb-6 text-[clamp(32px,5vw,44px)] leading-none font-extrabold tracking-[-0.03em]">
           {t("uploadingTitle")}
         </h1>
@@ -471,7 +471,7 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
         <h1 className="mb-2 text-[clamp(32px,5vw,44px)] leading-none font-extrabold tracking-[-0.03em]">
           {t("title")}
         </h1>
-        <p className="mb-6 max-w-[70ch] text-[17px] text-body">{t("intro")}</p>
+        <p className="mb-6 max-w-[70ch] text-lead text-body">{t("intro")}</p>
         {phase === "reading" ? (
           <p role="status" className="flex items-center gap-2.5 text-lg font-semibold">
             <Spinner /> {t("reading", { n: readCount, total: readTotal })}
@@ -489,15 +489,15 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
                 setDragging(false);
                 read(e.dataTransfer.files);
               }}
-              className={`relative flex cursor-pointer flex-col items-center gap-2.5 rounded-xl border-2 border-dashed border-accent px-6 py-10 text-center has-focus-visible:outline-3 has-focus-visible:outline-accent ${
-                dragging ? "bg-accent-soft" : "bg-mist"
+              className={`relative flex cursor-pointer flex-col items-center gap-2.5 rounded-xl border-2 border-dashed border-primary px-6 py-10 text-center has-focus-visible:outline-3 has-focus-visible:outline-primary ${
+                dragging ? "bg-primary-soft" : "bg-mist"
               }`}
             >
-              <span className="text-accent">
+              <span className="text-primary">
                 <Icon name="upload" size={36} />
               </span>
               <strong className="text-xl">{tp("drop")}</strong>
-              <span className="text-[15px] text-soft">{t("dropHint")}</span>
+              <span className="text-ui text-soft">{t("dropHint")}</span>
               <input
                 type="file"
                 multiple
@@ -522,7 +522,7 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
     return (
       <div className="grid max-w-[70ch] gap-4">
         <h1 className="text-[clamp(32px,5vw,44px)] leading-none font-extrabold tracking-[-0.03em]">{t("noneTitle")}</h1>
-        <p className="text-[17px] text-body">{t("noneText", { count: photos.length })}</p>
+        <p className="text-lead text-body">{t("noneText", { count: photos.length })}</p>
         <Link href="/trips/new" className="btn btn-primary justify-self-start">
           <Icon name="edit" />
           {t("manual")}
@@ -533,13 +533,13 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
 
   return (
     <>
-      <p className="mb-1.5 text-[15px] text-soft">
+      <p className="mb-1.5 text-ui text-soft">
         {[t("readCount", { count: photos.length }), span.from ? range(span) : null].filter(Boolean).join(" · ")}
       </p>
       <h1 className="mb-2 text-[clamp(32px,5vw,44px)] leading-none font-extrabold tracking-[-0.03em]">
         {t("found", { count: clusters.length })}
       </h1>
-      <p className="mb-6 max-w-[70ch] text-[17px] text-body">{t("reviewIntro")}</p>
+      <p className="mb-6 max-w-[70ch] text-lead text-body">{t("reviewIntro")}</p>
       <div className="flex flex-wrap gap-8">
         <ul className="flex min-w-0 flex-[3_1_560px] flex-col gap-2.5">
           <li className="text-sm text-soft">{t("moveHint")}</li>
@@ -553,13 +553,10 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
                   .map((o) => {
                     const count = o.places.reduce((n, id) => n + keysIn(id).length, 0);
                     return (
-                      <li
-                        key={o.id}
-                        className="grid gap-2.5 rounded-[10px] border border-line bg-mist p-3 sm:ml-[42px]"
-                      >
+                      <li key={o.id} className="grid gap-2.5 rounded-card border border-line bg-mist p-3 sm:ml-[42px]">
                         <div className="flex flex-wrap items-center justify-between gap-2.5">
                           <div className="flex items-center gap-2.5">
-                            <span className="grid size-8 place-items-center rounded-full border-[1.5px] border-line bg-surface text-accent">
+                            <span className="grid size-8 place-items-center rounded-full border-[1.5px] border-line bg-surface text-primary">
                               <Icon name="loop" size={16} />
                             </span>
                             <div>
@@ -582,7 +579,7 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
                             {t("separate")}
                           </button>
                         </div>
-                        <p className="text-[13px] text-soft">{t("excursionWhy", { place: nameOf(o.base) })}</p>
+                        <p className="text-meta text-soft">{t("excursionWhy", { place: nameOf(o.base) })}</p>
                         <ul className="grid gap-2">
                           {ordered.filter((p) => o.places.includes(p.id)).map((p) => card(p))}
                         </ul>
@@ -592,15 +589,15 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
               </Fragment>
             ))}
 
-          <li className="grid gap-1.5 rounded-[10px] border border-dashed border-line p-4">
+          <li className="grid gap-1.5 rounded-card border border-dashed border-line p-4">
             <PlaceSearch id="add-stop" label={t("missingStop")} onPick={addStop} />
-            <span className="text-[13px] text-soft">{t("missingStopHint")}</span>
+            <span className="text-meta text-soft">{t("missingStopHint")}</span>
           </li>
           {(noStop.length > 0 || dropOver !== null) && (
             <li
               {...dropZone("none")}
-              className={`grid gap-2.5 rounded-[10px] border bg-surface p-4 ${
-                dropOver === "none" ? "bg-accent-soft border-accent ring-2 ring-accent" : "border-line"
+              className={`grid gap-2.5 rounded-card border bg-surface p-4 ${
+                dropOver === "none" ? "border-primary bg-primary-soft ring-2 ring-primary" : "border-line"
               }`}
             >
               <div className="flex flex-wrap items-baseline gap-2.5">
@@ -621,7 +618,7 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
                 <select
                   value={target}
                   onChange={(e) => setMoveTo(e.target.value)}
-                  className="min-h-9 rounded-lg border-[1.5px] border-line bg-surface px-2 text-[15px]"
+                  className="min-h-9 rounded-lg border-[1.5px] border-line bg-surface px-2 text-ui"
                 >
                   {keptStops.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -645,7 +642,7 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
                 {t("clearSelection")}
               </button>
               {suggested && firstSelected && (
-                <span className="basis-full text-[13px] text-soft">
+                <span className="basis-full text-meta text-soft">
                   {t("suggestedBecause", { place: nameOf(suggested), day: dayLabel(takenOf(firstSelected)) })}
                 </span>
               )}
@@ -654,7 +651,7 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
         </ul>
 
         <aside className="flex flex-[2_1_340px] flex-col gap-3.5">
-          <div className="overflow-hidden rounded-[10px] border border-line">
+          <div className="overflow-hidden rounded-card border border-line">
             <AtlasMap
               className="h-[280px]"
               home={home}
@@ -694,15 +691,11 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
           </label>
           {suggestion && title !== suggestion && (
             <div className="-mt-1.5 flex flex-wrap items-center gap-2">
-              <span className="text-[13px] text-soft">{t("suggestion")}</span>
-              <button
-                type="button"
-                className="btn btn-sm min-h-8 px-3 text-[13px]"
-                onClick={() => setTitle(suggestion)}
-              >
+              <span className="text-meta text-soft">{t("suggestion")}</span>
+              <button type="button" className="btn btn-sm min-h-8 px-3 text-meta" onClick={() => setTitle(suggestion)}>
                 {suggestion}
               </button>
-              <span className="text-[13px] text-soft">{t("tapToUse")}</span>
+              <span className="text-meta text-soft">{t("tapToUse")}</span>
             </div>
           )}
           {error && (

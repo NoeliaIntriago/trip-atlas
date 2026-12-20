@@ -90,7 +90,7 @@ export async function TripView({
           <Stamp code={code} year={year} size={64} />
         </div>
         <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-[rgba(17,20,24,0.75)] to-transparent pt-20 pb-7">
-          <div className="mx-auto flex max-w-[1240px] flex-wrap items-end justify-between gap-4 px-4 text-white sm:px-8">
+          <div className="mx-auto flex max-w-page flex-wrap items-end justify-between gap-4 px-4 text-white sm:px-8">
             <div>
               {owner ? (
                 <Link
@@ -103,7 +103,7 @@ export async function TripView({
               ) : (
                 byline && <p className="mb-2 text-sm font-semibold text-white/85">{t("byline", { name: byline })}</p>
               )}
-              <p className="mb-1.5 text-[15px] font-medium">{subtitle}</p>
+              <p className="mb-1.5 text-ui font-medium">{subtitle}</p>
               <h1 className="text-[clamp(36px,6vw,56px)] leading-none font-extrabold tracking-[-0.03em]">
                 {trip.title}
               </h1>
@@ -139,7 +139,7 @@ export async function TripView({
         coverId={trip.cover_photo_id}
         canEdit={owner}
       >
-        <main className="mx-auto flex max-w-[1240px] flex-wrap gap-10 px-4 pt-7 pb-16 sm:px-8">
+        <main className="mx-auto flex max-w-page flex-wrap gap-10 px-4 pt-7 pb-16 sm:px-8">
           <div className="grid min-w-0 flex-[3_1_560px] content-start gap-5">
             {trip.description && <p className="max-w-[70ch] text-lg leading-relaxed">{trip.description}</p>}
             <h2 className="sr-only">{t("route")}</h2>
@@ -163,7 +163,7 @@ export async function TripView({
                         {(s.region || s.country) && (
                           <p className="text-sm text-soft">{[s.region, s.country].filter(Boolean).join(", ")}</p>
                         )}
-                        {s.notes && <p className="text-[15px] leading-normal text-body">{s.notes}</p>}
+                        {s.notes && <p className="text-ui leading-normal text-body">{s.notes}</p>}
                         <StopPhotos stopId={s.id} name={s.place_name} />
                       </PhotoDropZone>
                       {(outings.get(s.id) ?? []).map((e) => {
@@ -184,15 +184,15 @@ export async function TripView({
                           <section
                             key={e.id}
                             aria-label={`${heading}${span ? `, ${span}` : ""}`}
-                            className="mt-1.5 grid gap-3.5 rounded-[10px] border border-line bg-mist p-4"
+                            className="mt-1.5 grid gap-3.5 rounded-card border border-line bg-mist p-4"
                           >
                             <div className="flex flex-wrap items-center justify-between gap-3">
                               <div className="flex items-center gap-2.5">
-                                <span className="grid size-[34px] place-items-center rounded-full border-[1.5px] border-line bg-surface text-accent">
+                                <span className="grid size-[34px] place-items-center rounded-full border-[1.5px] border-line bg-surface text-primary">
                                   <Icon name="loop" size={18} />
                                 </span>
                                 <div>
-                                  <h4 className="text-[17px] font-extrabold">{heading}</h4>
+                                  <h4 className="text-lead font-extrabold">{heading}</h4>
                                   <p className="text-sm text-soft">
                                     {[
                                       e.name
@@ -229,11 +229,11 @@ export async function TripView({
                                     <PhotoDropZone stopId={p.id} className="grid gap-1.5 pb-3.5">
                                       <div className="flex flex-wrap justify-between gap-2.5">
                                         <h5 className="text-base font-bold">{p.place_name}</h5>
-                                        <span className="text-[13px] text-soft">
+                                        <span className="text-meta text-soft">
                                           {[pWhen, p.region].filter(Boolean).join(" · ")}
                                         </span>
                                       </div>
-                                      {p.notes && <p className="text-[15px] leading-normal text-body">{p.notes}</p>}
+                                      {p.notes && <p className="text-ui leading-normal text-body">{p.notes}</p>}
                                       <StopPhotos stopId={p.id} name={p.place_name} />
                                     </PhotoDropZone>
                                   </li>
@@ -269,7 +269,7 @@ export async function TripView({
           </div>
 
           <aside className="grid flex-[2_1_340px] content-start gap-4">
-            <div className="overflow-hidden rounded-[10px] border border-line">
+            <div className="overflow-hidden rounded-card border border-line">
               <AtlasMap
                 className="h-[300px]"
                 home={home}

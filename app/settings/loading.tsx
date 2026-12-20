@@ -3,7 +3,7 @@ import { Bone, PageSkeleton } from "@/components/ui/Skeleton";
 export default function Loading() {
   return (
     <PageSkeleton>
-      <main className="mx-auto grid max-w-[720px] gap-6 px-4 pt-7 pb-16 sm:px-8">
+      <main className="mx-auto grid max-w-narrow gap-6 px-4 pt-7 pb-16 sm:px-8">
         <Bone className="h-11 w-48" />
         <Bone className="h-6 w-24" />
         <Bone className="size-[72px] rounded-full" />

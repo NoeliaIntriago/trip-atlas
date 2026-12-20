@@ -29,7 +29,7 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
       <section className="flex flex-[1_1_460px] flex-col justify-between gap-6 bg-mist p-6 sm:p-8">
         <Logo href="/atlas" />
         <WorldMap className="max-md:hidden" />
-        <p className="text-[15px] text-soft">{t("side")}</p>
+        <p className="text-ui text-soft">{t("side")}</p>
       </section>
       <main className="flex flex-[1_1_520px] flex-col px-6 py-8 sm:px-8">
         <div className="flex justify-end">

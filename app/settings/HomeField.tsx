@@ -34,7 +34,7 @@ export function HomeField({ home }: { home: Home | null }) {
       {home && !changing ? (
         <div className="flex flex-wrap items-center gap-3">
           <span className="inline-flex items-center gap-2 font-semibold">
-            <span className="text-accent">
+            <span className="text-primary">
               <Icon name="home" />
             </span>
             {home.name}

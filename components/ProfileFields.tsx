@@ -56,14 +56,14 @@ export function ProfileFields({
           placeholder={t("namePlaceholder")}
           aria-describedby="name-hint"
         />
-        <span id="name-hint" className={fieldErrors.display_name ? "text-[13px] font-normal text-danger" : "hint"}>
+        <span id="name-hint" className={fieldErrors.display_name ? "text-meta font-normal text-danger" : "hint"}>
           {err("display_name") || nameHint}
         </span>
       </label>
 
       <label className="field">
         {t("username")}
-        <span className="flex items-center overflow-hidden rounded-lg border-[1.5px] border-line bg-surface focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-accent">
+        <span className="flex items-center overflow-hidden rounded-lg border-[1.5px] border-line bg-surface focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-primary">
           <span className="pr-0.5 pl-3 text-base font-normal text-soft">/u/</span>
           <input
             id="username"
@@ -78,7 +78,7 @@ export function ProfileFields({
             className="min-h-11 flex-1 border-0 bg-transparent py-2 pr-3 text-base font-normal outline-none"
           />
         </span>
-        <span id="username-status" aria-live="polite" className="text-[13px] font-medium">
+        <span id="username-status" aria-live="polite" className="text-meta font-medium">
           {fieldErrors.username ? (
             <span className="text-danger">{err("username")}</span>
           ) : check === "checking" ? (
@@ -104,14 +104,14 @@ export function ProfileFields({
           {(["km", "mi"] as const).map((u) => (
             <label
               key={u}
-              className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-line px-4 font-semibold has-checked:border-accent"
+              className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-line px-4 font-semibold has-checked:border-primary"
             >
               <input
                 type="radio"
                 name="units"
                 value={u}
                 defaultChecked={profile.units === u}
-                className="size-4 accent-accent"
+                className="size-4 accent-primary"
               />
               {t(u)}
             </label>

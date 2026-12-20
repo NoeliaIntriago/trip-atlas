@@ -4,6 +4,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { ExpressionSpecification, GeoJSONSource, Map as MlMap } from "maplibre-gl";
+import { colors } from "@/lib/colors";
 import { env } from "@/lib/env";
 import { journeyLegs } from "@/lib/geo";
 import { arc, arcPath, splitRoute } from "@/lib/route";
@@ -43,9 +44,9 @@ type Props = {
   pinsOnly?: boolean;
 };
 
-const PIN = "#e63946";
-/** Navy on the light map, light blue on the dark one (same as the page's accent). */
-const ROUTE = { light: "#1f3a6e", dark: "#8fb0ec" };
+const PIN = colors.pin;
+/** Navy on the light map, light blue on the dark one (same as the page's primary). */
+const ROUTE = colors.primary;
 
 /** Follows the page theme: a saved choice on <html data-theme>, or the device setting. */
 function subscribeTheme(onChange: () => void) {
@@ -116,8 +117,8 @@ export function flashCard(tripId: string) {
   const el = document.getElementById(`trip-${tripId}`);
   if (!el) return;
   el.scrollIntoView({ behavior: "smooth", block: "center" });
-  el.classList.add("ring-3", "ring-accent");
-  setTimeout(() => el.classList.remove("ring-3", "ring-accent"), 1600);
+  el.classList.add("ring-3", "ring-primary");
+  setTimeout(() => el.classList.remove("ring-3", "ring-primary"), 1600);
 }
 
 export function AtlasMap({
@@ -230,7 +231,7 @@ export function AtlasMap({
             paint: {
               "circle-color": dark ? ROUTE.dark : ROUTE.light,
               "circle-radius": 6,
-              "circle-stroke-color": "#ffffff",
+              "circle-stroke-color": colors.white,
               "circle-stroke-width": 2,
             },
           });
@@ -240,9 +241,9 @@ export function AtlasMap({
             source: "stops",
             paint: {
               // Excursion places are hollow: white inside, red ring.
-              "circle-color": ["case", ["get", "side"], "#ffffff", PIN],
+              "circle-color": ["case", ["get", "side"], colors.white, PIN],
               "circle-radius": ["case", ["get", "first"], 7, ["get", "side"], 4.5, 5],
-              "circle-stroke-color": ["case", ["get", "side"], PIN, "#ffffff"],
+              "circle-stroke-color": ["case", ["get", "side"], PIN, colors.white],
               "circle-stroke-width": ["case", ["get", "side"], 2.5, 2],
             },
           });
@@ -252,7 +253,7 @@ export function AtlasMap({
             type: "circle",
             source: "wishes",
             paint: {
-              "circle-color": "#ffffff",
+              "circle-color": colors.white,
               "circle-radius": 6,
               "circle-stroke-color": dark ? ROUTE.dark : ROUTE.light,
               "circle-stroke-width": 3,

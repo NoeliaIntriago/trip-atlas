@@ -45,8 +45,8 @@ export function AtlasView({
   useEffect(() => {
     if (!mapHover) return;
     const el = document.getElementById(`trip-${mapHover}`);
-    el?.classList.add("ring-2", "ring-accent");
-    return () => el?.classList.remove("ring-2", "ring-accent");
+    el?.classList.add("ring-2", "ring-primary");
+    return () => el?.classList.remove("ring-2", "ring-primary");
   }, [mapHover]);
 
   const years = useMemo(() => tripYears(trips), [trips]);
@@ -126,11 +126,11 @@ export function AtlasView({
         />
       </section>
 
-      <main className="mx-auto max-w-[1240px] px-4 pt-7 pb-16 sm:px-8">
+      <main className="mx-auto max-w-page px-4 pt-7 pb-16 sm:px-8">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-3">
           <div className="flex items-baseline gap-3">
             <h2 className="text-[26px] font-extrabold">{t("trips")}</h2>
-            <span className="text-[15px] text-soft">{t("shown", { shown: shown.length, total: trips.length })}</span>
+            <span className="text-ui text-soft">{t("shown", { shown: shown.length, total: trips.length })}</span>
           </div>
           <div className="flex flex-wrap gap-2">
             <button
@@ -162,7 +162,7 @@ export function AtlasView({
         <div
           role="group"
           aria-label={t("filter.label")}
-          className="flex flex-wrap items-center gap-x-3 gap-y-2.5 rounded-[10px] bg-mist px-3.5 py-3"
+          className="flex flex-wrap items-center gap-x-3 gap-y-2.5 rounded-card bg-mist px-3.5 py-3"
         >
           <div className="flex flex-wrap gap-1.5">
             {chips.map(([p, label]) => (
@@ -193,17 +193,17 @@ export function AtlasView({
                     type="month"
                     value={range[end] ?? ""}
                     onChange={(e) => setEnd(end, e.target.value)}
-                    className="min-h-9 rounded-lg border-[1.5px] border-line bg-surface px-2 text-[15px] font-normal text-ink"
+                    className="min-h-9 rounded-lg border-[1.5px] border-line bg-surface px-2 text-ui font-normal text-ink"
                   />
                 </label>
               </span>
             ))}
           </div>
         </div>
-        <p className="mt-2 mb-5 text-[13px] text-soft">{t("filter.note")}</p>
+        <p className="mt-2 mb-5 text-meta text-soft">{t("filter.note")}</p>
 
         {shown.length === 0 ? (
-          <div className="grid justify-items-start gap-3 rounded-[10px] border-2 border-dashed border-line p-8">
+          <div className="grid justify-items-start gap-3 rounded-card border-2 border-dashed border-line p-8">
             <p className="text-body">{favoritesOnly && !favoriteCount ? t("noFavorites") : t("filter.none")}</p>
             <button
               type="button"

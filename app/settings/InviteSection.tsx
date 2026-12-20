@@ -99,7 +99,7 @@ function InviteLink({ email, emailed, url }: { email: string; emailed: boolean; 
         rows={3}
         value={message}
         onFocus={(e) => e.target.select()}
-        className="w-full min-w-0 resize-none rounded-lg border-[1.5px] border-line bg-surface px-3 py-2 text-[15px]"
+        className="w-full min-w-0 resize-none rounded-lg border-[1.5px] border-line bg-surface px-3 py-2 text-ui"
       />
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" className="btn btn-sm btn-primary" onClick={copy}>

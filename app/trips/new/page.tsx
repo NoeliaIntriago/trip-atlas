@@ -32,9 +32,9 @@ export default async function NewTripPage({ searchParams }: { searchParams: Prom
   return (
     <>
       <AppHeader profile={profile} email={email} />
-      <main className="mx-auto max-w-[1240px] px-4 pt-7 pb-16 sm:px-8">
+      <main className="mx-auto max-w-page px-4 pt-7 pb-16 sm:px-8">
         {wish ? (
-          <div role="status" className="mb-6 flex items-start gap-3 rounded-[10px] bg-mist px-4 py-3 text-[15px]">
+          <div role="status" className="mb-6 flex items-start gap-3 rounded-card bg-mist px-4 py-3 text-ui">
             <span className="mt-0.5 text-pin">
               <Icon name="pin" />
             </span>
@@ -43,9 +43,9 @@ export default async function NewTripPage({ searchParams }: { searchParams: Prom
             </span>
           </div>
         ) : (
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[10px] bg-mist px-4 py-3">
-            <span className="flex items-center gap-2.5 text-[15px]">
-              <span className="text-accent">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-card bg-mist px-4 py-3">
+            <span className="flex items-center gap-2.5 text-ui">
+              <span className="text-primary">
                 <Icon name="camera" />
               </span>
               {tf("startHint")}

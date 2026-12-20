@@ -45,10 +45,10 @@ export default async function AtlasPage() {
   return (
     <>
       <AppHeader profile={profile} email={email} />
-      <section className="mx-auto flex max-w-[1240px] flex-wrap items-end justify-between gap-x-8 gap-y-5 px-4 pt-7 pb-6 sm:px-8">
+      <section className="mx-auto flex max-w-page flex-wrap items-end justify-between gap-x-8 gap-y-5 px-4 pt-7 pb-6 sm:px-8">
         <div>
           <h1 className="text-[clamp(36px,5vw,48px)] leading-none font-extrabold tracking-[-0.03em]">{t("title")}</h1>
-          <p className="mt-2 text-[17px] text-soft">{trips.length ? t("subtitle") : t("empty.ready")}</p>
+          <p className="mt-2 text-lead text-soft">{trips.length ? t("subtitle") : t("empty.ready")}</p>
         </div>
         {trips.length > 0 && (
           <ul aria-label={t("totals")} className="flex flex-wrap gap-x-8 gap-y-3">
@@ -63,8 +63,8 @@ export default async function AtlasPage() {
       </section>
 
       {error ? (
-        <main className="mx-auto max-w-[1240px] px-4 pb-16 sm:px-8">
-          <p role="alert" className="rounded-[10px] bg-danger-tint p-5 text-danger">
+        <main className="mx-auto max-w-page px-4 pb-16 sm:px-8">
+          <p role="alert" className="rounded-card bg-danger-tint p-5 text-danger">
             {t("loadError")}
           </p>
         </main>
@@ -80,10 +80,10 @@ export default async function AtlasPage() {
 function EmptyAtlas({ t, addLabel }: { t: Awaited<ReturnType<typeof getTranslations<"atlas">>>; addLabel: string }) {
   const steps = [t("empty.step1"), t("empty.step2"), t("empty.step3")];
   return (
-    <main className="mx-auto flex max-w-[1240px] flex-wrap items-center gap-12 px-4 pt-3 pb-12 sm:px-8">
+    <main className="mx-auto flex max-w-page flex-wrap items-center gap-12 px-4 pt-3 pb-12 sm:px-8">
       <div className="grid min-w-0 flex-[1_1_440px] gap-3.5">
         <h2 className="text-[32px] leading-[1.1] font-extrabold">{t("empty.title")}</h2>
-        <p className="max-w-[52ch] text-[17px] leading-normal text-body">{t("empty.body")}</p>
+        <p className="max-w-[52ch] text-lead leading-normal text-body">{t("empty.body")}</p>
         <div>
           <Link href="/trips/new" className="btn btn-primary">
             <Icon name="plus" />
@@ -92,8 +92,8 @@ function EmptyAtlas({ t, addLabel }: { t: Awaited<ReturnType<typeof getTranslati
         </div>
         <ol className="mt-2.5 grid gap-2.5">
           {steps.map((s, i) => (
-            <li key={s} className="flex items-center gap-3 text-[15px]">
-              <span className="grid size-[26px] shrink-0 place-items-center rounded-full bg-pin text-[13px] font-extrabold text-white">
+            <li key={s} className="flex items-center gap-3 text-ui">
+              <span className="grid size-[26px] shrink-0 place-items-center rounded-full bg-pin text-meta font-extrabold text-white">
                 {i + 1}
               </span>
               {s}

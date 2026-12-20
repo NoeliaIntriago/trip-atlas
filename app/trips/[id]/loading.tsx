@@ -5,14 +5,14 @@ export default function Loading() {
     <PageSkeleton>
       <div className="relative h-[320px] animate-pulse bg-mist-strong motion-reduce:animate-none">
         <div className="absolute inset-x-0 bottom-0 pb-7">
-          <div className="mx-auto grid max-w-[1240px] gap-3 px-4 sm:px-8">
+          <div className="mx-auto grid max-w-page gap-3 px-4 sm:px-8">
             <Bone className="h-4 w-20 bg-surface/70" />
             <Bone className="h-5 w-72 max-w-full bg-surface/70" />
             <Bone className="h-12 w-96 max-w-full bg-surface/70" />
           </div>
         </div>
       </div>
-      <main className="mx-auto flex max-w-[1240px] flex-wrap gap-10 px-4 pt-7 pb-16 sm:px-8">
+      <main className="mx-auto flex max-w-page flex-wrap gap-10 px-4 pt-7 pb-16 sm:px-8">
         <div className="grid min-w-0 flex-[3_1_560px] content-start gap-5">
           <Bone className="h-5 w-full max-w-[60ch]" />
           {[0, 1, 2].map((i) => (
@@ -26,7 +26,7 @@ export default function Loading() {
           ))}
         </div>
         <div className="grid flex-[2_1_340px] content-start gap-4">
-          <Bone className="h-[300px] rounded-[10px]" />
+          <Bone className="h-[300px] rounded-card" />
           <div className="grid grid-cols-3 gap-3">
             {[0, 1, 2].map((i) => (
               <Bone key={i} className="h-20 rounded-lg" />

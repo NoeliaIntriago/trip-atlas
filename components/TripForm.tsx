@@ -394,13 +394,13 @@ export function TripForm({
         {n === undefined ? (
           <span aria-hidden="true" className="mt-1 size-3.5 shrink-0 rounded-full border-3 border-pin bg-surface" />
         ) : (
-          <span className="mt-0.5 grid size-[26px] shrink-0 place-items-center rounded-full bg-pin text-[13px] font-extrabold text-white">
+          <span className="mt-0.5 grid size-[26px] shrink-0 place-items-center rounded-full bg-pin text-meta font-extrabold text-white">
             {n + 1}
           </span>
         )}
         <div className="min-w-0 flex-1">
           <div className="font-bold">{s.place_name}</div>
-          <div className="text-[13px] text-soft">
+          <div className="text-meta text-soft">
             {[s.region, s.country].filter(Boolean).join(", ")}
             {n !== undefined && excursionsOf(s).length > 0 && ` · ${t("baseTag")}`}
           </div>
@@ -492,12 +492,12 @@ export function TripForm({
         {stopError(i) ? (
           <p
             data-date-error={(live[`stops.${i}.arrived_on`] ?? live[`stops.${i}.departed_on`]) ? "" : undefined}
-            className="text-[13px] text-danger"
+            className="text-meta text-danger"
           >
             {err(stopError(i))}
           </p>
         ) : (
-          stopWarning(i) && <p className="text-[13px] text-soft">{err(stopWarning(i))}</p>
+          stopWarning(i) && <p className="text-meta text-soft">{err(stopWarning(i))}</p>
         )}
       </>
     );
@@ -527,16 +527,16 @@ export function TripForm({
       <section
         key={e.id}
         aria-label={e.name || kind}
-        className="grid gap-3 rounded-[10px] border border-line bg-mist p-3 sm:ml-[38px]"
+        className="grid gap-3 rounded-card border border-line bg-mist p-3 sm:ml-[38px]"
       >
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <span className="grid size-8 place-items-center rounded-full border-[1.5px] border-line bg-surface text-accent">
+            <span className="grid size-8 place-items-center rounded-full border-[1.5px] border-line bg-surface text-primary">
               <Icon name="loop" size={16} />
             </span>
             <div>
               <h4 className="font-extrabold">{e.name || kind}</h4>
-              <p className="text-[13px] text-soft">
+              <p className="text-meta text-soft">
                 {e.name ? `${kind} · ` : ""}
                 {nights ? t("sleepsAway", { place: base.place_name }) : t("backTo", { place: base.place_name })}
               </p>
@@ -670,11 +670,11 @@ export function TripForm({
             </button>
           </div>
         ) : message.error ? (
-          <p data-date-error="" className="text-[13px] text-danger">
+          <p data-date-error="" className="text-meta text-danger">
             {err(message.error)}
           </p>
         ) : (
-          message.warning && <p className="text-[13px] text-soft">{err(message.warning)}</p>
+          message.warning && <p className="text-meta text-soft">{err(message.warning)}</p>
         )}
         {places.length > 0 && (
           <ol className="grid gap-2">
@@ -688,7 +688,7 @@ export function TripForm({
         )}
         {later.length > 0 && (
           <div className="grid gap-1.5">
-            <p className="text-[13px] font-semibold text-soft">{t("moveHere")}</p>
+            <p className="text-meta font-semibold text-soft">{t("moveHere")}</p>
             <div className="flex flex-wrap gap-1.5">
               {later.map((m) => (
                 <button
@@ -718,7 +718,7 @@ export function TripForm({
   if (state.savedId) {
     return (
       <>
-        <p className="mb-1.5 text-[15px] text-soft">{name}</p>
+        <p className="mb-1.5 text-ui text-soft">{name}</p>
         <h1 className="mb-6 text-[clamp(32px,5vw,44px)] leading-none font-extrabold tracking-[-0.03em]">
           {tf("uploadingTitle")}
         </h1>
@@ -797,7 +797,7 @@ export function TripForm({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
               />
-              {fe.title && <span className="text-[13px] font-normal text-danger">{err(fe.title)}</span>}
+              {fe.title && <span className="text-meta font-normal text-danger">{err(fe.title)}</span>}
             </label>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <label className="field">
@@ -825,7 +825,7 @@ export function TripForm({
                   onOpenChange={setEndOpen}
                 />
                 {endError && (
-                  <span data-date-error className="text-[13px] font-normal text-danger">
+                  <span data-date-error className="text-meta font-normal text-danger">
                     {err(endError)}
                   </span>
                 )}
@@ -834,7 +834,7 @@ export function TripForm({
             {fit && (
               <div
                 role="status"
-                className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[10px] bg-danger-tint px-4 py-3 text-[15px]"
+                className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card bg-danger-tint px-4 py-3 text-ui"
               >
                 <span className="text-danger">{t("datesOutside")}</span>
                 <button
@@ -863,7 +863,7 @@ export function TripForm({
               />
             </label>
 
-            <fieldset className="grid gap-3 rounded-[10px] border border-line bg-mist/40 p-4">
+            <fieldset className="grid gap-3 rounded-card border border-line bg-mist/40 p-4">
               <legend className="px-1.5 text-lg font-extrabold">{t("route")}</legend>
               <PlaceSearch onPick={addPlace} autoFocus={!trip} />
               {stops.length === 0 ? (
@@ -887,11 +887,11 @@ export function TripForm({
                         {t("newExcursion", { place: s.place_name })}
                       </button>
                       {answeredNo(s) && offer?.again.key !== s.key && (
-                        <p className="flex flex-wrap items-center gap-x-2 text-[13px] text-soft">
+                        <p className="flex flex-wrap items-center gap-x-2 text-meta text-soft">
                           {t("twoVisitsChosen")}
                           <button
                             type="button"
-                            className="cursor-pointer border-0 bg-transparent p-0 font-semibold text-accent underline"
+                            className="cursor-pointer border-0 bg-transparent p-0 font-semibold text-primary underline"
                             onClick={() => askAgain(answeredNo(s)!)}
                           >
                             {t("askAgain")}
@@ -899,8 +899,8 @@ export function TripForm({
                         </p>
                       )}
                       {offer?.again.key === s.key && (
-                        <div role="status" className="grid gap-2.5 rounded-[10px] bg-mist-strong/60 px-4 py-3">
-                          <p className="text-[15px]">
+                        <div role="status" className="grid gap-2.5 rounded-card bg-mist-strong/60 px-4 py-3">
+                          <p className="text-ui">
                             {t("returnPrompt", {
                               place: offer.base.place_name,
                               places: new Intl.ListFormat(locale, { type: "conjunction" }).format(
@@ -923,17 +923,17 @@ export function TripForm({
                   ))}
                 </ol>
               )}
-              <p className="text-[13px] text-soft">{t("routeHint")}</p>
+              <p className="text-meta text-soft">{t("routeHint")}</p>
               <label className="flex min-h-11 items-start gap-3 border-t border-line pt-3">
                 <input
                   type="checkbox"
-                  className="mt-0.5 size-5 shrink-0 accent-accent"
+                  className="mt-0.5 size-5 shrink-0 accent-primary"
                   checked={fromHome}
                   onChange={(e) => setFromHome(e.target.checked)}
                 />
                 <span className="grid gap-0.5">
                   <span className="font-semibold">{t("fromHome")}</span>
-                  <span className="text-[13px] text-soft">
+                  <span className="text-meta text-soft">
                     {home
                       ? t("fromHomeHint", { home: home.name })
                       : t.rich("noHome", { link: (chunks) => <Link href="/settings#home">{chunks}</Link> })}
@@ -945,7 +945,7 @@ export function TripForm({
           </div>
 
           <aside className="grid content-start gap-3 lg:sticky lg:top-5 lg:self-start">
-            <div className="overflow-hidden rounded-[10px] border border-line">
+            <div className="overflow-hidden rounded-card border border-line">
               <AtlasMap trips={preview} className="h-[clamp(260px,36vw,420px)]" home={home} />
             </div>
             <p className="text-sm text-soft">
