@@ -7,6 +7,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Spinner } from "@/components/ui/Spinner";
 import {
   coverCrop,
+  formatCoords,
   FORMATS,
   GAP,
   LAYOUTS,
@@ -37,10 +38,13 @@ export type CollageTrip = {
   route: (Pt & { name: string })[];
   /** Each excursion: its base, its places, its base again. */
   loops: (Pt & { name: string })[][];
+  /** Each stop by id: its name and map point, for the place label. */
+  places: Record<string, Pt & { name: string }>;
 };
 export type CollagePhoto = { id: string; stopId: string | null; thumb: string };
 type Focus = Record<string, { x: number; y: number }>;
 type Show = { title: boolean; map: boolean; sign: boolean };
+type Label = { name: string; coords: string };
 
 const INK = "#111418";
 const SOFT = "#5a6270";
@@ -63,6 +67,8 @@ export function CollageMaker({ trip, photos }: { trip: CollageTrip; photos: Coll
   const [show, setShow] = useState<Show>({ title: true, map: trip.route.length > 0, sign: true });
   // Where each photo is cropped (percent from left / top); the cover starts where the trip page shows it.
   const [focus, setFocus] = useState<Focus>(() => (trip.coverId ? { [trip.coverId]: trip.coverFocus } : {}));
+  // The place label's text, as changed by hand for one photo; another photo starts from its stop again.
+  const [labelEdit, setLabelEdit] = useState<(Label & { photo: string }) | null>(null);
   const [status, setStatus] = useState("");
   const [saving, setSaving] = useState(false);
   const [canShare, setCanShare] = useState(false);
@@ -84,7 +90,11 @@ export function CollageMaker({ trip, photos }: { trip: CollageTrip; photos: Coll
   }, [chosen]);
   const [fontReady, setFontReady] = useState(false);
   useEffect(() => {
-    document.fonts.ready.then(() => setFontReady(true));
+    // The label's mono font isn't used anywhere on the page, so it is loaded on purpose.
+    const mono = getComputedStyle(document.body).getPropertyValue("--font-plex-mono");
+    Promise.all([document.fonts.ready, mono ? document.fonts.load(`400 30px ${mono}`).catch(() => null) : null]).then(
+      () => setFontReady(true),
+    );
     setCanShare(typeof navigator.canShare === "function");
   }, []);
 
@@ -95,6 +105,18 @@ export function CollageMaker({ trip, photos }: { trip: CollageTrip; photos: Coll
     () => layoutCollage(layout, format, shown.length, panel),
     [layout, format, shown.length, panel],
   );
+  const first = shown[0];
+  const place = first ? trip.places[photos.find((p) => p.id === first)?.stopId ?? ""] : undefined;
+  const label: Label = useMemo(
+    () =>
+      labelEdit && labelEdit.photo === first
+        ? { name: labelEdit.name, coords: labelEdit.coords }
+        : place
+          ? { name: place.name, coords: formatCoords(place.lat, place.lng) }
+          : { name: trip.title, coords: "" },
+    [labelEdit, first, place, trip.title],
+  );
+  const editLabel = (part: Partial<Label>) => first && setLabelEdit({ ...label, ...part, photo: first });
   const waiting = !fontReady || shown.some((id) => !loaded[id]);
   const failed = shown.some((id) => loaded[id] === "failed");
 
@@ -102,6 +124,18 @@ export function CollageMaker({ trip, photos }: { trip: CollageTrip; photos: Coll
     const ctx = canvas.current?.getContext("2d");
     if (!ctx || !fontReady) return;
     const family = getComputedStyle(document.body).fontFamily;
+    const mono = getComputedStyle(document.body).getPropertyValue("--font-plex-mono") || "monospace";
+    if (layout === "label") {
+      const img = first ? images.current.get(first) : undefined;
+      return drawLabel(ctx, {
+        size: SIZE[format],
+        photo: { img: img && first && loaded[first] === "ok" ? img : null, focus: first ? focus[first] : undefined },
+        label,
+        sign: show.sign,
+        family,
+        mono,
+      });
+    }
     draw(ctx, {
       size: SIZE[format],
       cells,
@@ -113,7 +147,7 @@ export function CollageMaker({ trip, photos }: { trip: CollageTrip; photos: Coll
       trip,
       family,
     });
-  }, [cells, shown, loaded, focus, show, trip, format, fontReady]);
+  }, [cells, shown, loaded, focus, show, trip, format, fontReady, layout, first, label]);
 
   // Drag a photo in the preview to move its crop.
   const drag = useRef<{ id: string; cell: Rect; x: number; y: number; start: { x: number; y: number } } | null>(null);
@@ -359,24 +393,49 @@ export function CollageMaker({ trip, photos }: { trip: CollageTrip; photos: Coll
 
             <fieldset className="grid gap-1">
               <legend className="mb-2.5 text-lg font-extrabold">{t("text")}</legend>
+              {layout === "label" && (
+                <div className="mb-2 grid gap-3">
+                  <label className="field">
+                    {t("labelName")}
+                    <input
+                      type="text"
+                      value={label.name}
+                      maxLength={60}
+                      onChange={(e) => editLabel({ name: e.target.value })}
+                    />
+                  </label>
+                  <label className="field">
+                    {t("labelCoords")}
+                    <input
+                      type="text"
+                      value={label.coords}
+                      maxLength={60}
+                      onChange={(e) => editLabel({ coords: e.target.value })}
+                    />
+                  </label>
+                  <span className="text-[13px] text-soft">{place ? t("labelHint") : t("labelNoStop")}</span>
+                </div>
+              )}
               {(
                 [
                   ["title", t("showTitle"), false],
                   ["map", t("showMap"), trip.route.length === 0],
                   ["sign", t("showSign"), false],
                 ] as const
-              ).map(([key, label, disabled]) => (
-                <label key={key} className="flex min-h-10 items-center gap-2.5 text-[15px]">
-                  <input
-                    type="checkbox"
-                    checked={show[key]}
-                    disabled={disabled}
-                    onChange={(e) => setShow((s) => ({ ...s, [key]: e.target.checked }))}
-                    className="size-5 accent-accent"
-                  />
-                  {label}
-                </label>
-              ))}
+              )
+                .filter(([key]) => layout !== "label" || key === "sign")
+                .map(([key, label, disabled]) => (
+                  <label key={key} className="flex min-h-10 items-center gap-2.5 text-[15px]">
+                    <input
+                      type="checkbox"
+                      checked={show[key]}
+                      disabled={disabled}
+                      onChange={(e) => setShow((s) => ({ ...s, [key]: e.target.checked }))}
+                      className="size-5 accent-accent"
+                    />
+                    {label}
+                  </label>
+                ))}
             </fieldset>
 
             <p className="flex items-center gap-2 text-sm text-soft">
@@ -392,7 +451,19 @@ export function CollageMaker({ trip, photos }: { trip: CollageTrip; photos: Coll
 
 /** A small drawing of each design, for its button. */
 function LayoutIcon({ layout, on }: { layout: Layout; on: boolean }) {
-  const areas: Record<Layout, string[]> = {
+  if (layout === "label")
+    return (
+      <span
+        aria-hidden="true"
+        className={`grid h-[68px] w-[54px] place-items-center rounded p-1 ${on ? "bg-[#9fb1c9]" : "bg-[#cfd8e5]"}`}
+      >
+        <span className="grid h-3 w-8 gap-[2px] border border-white p-[2px]">
+          <span className="h-[2px] w-4 bg-white" />
+          <span className="h-[2px] w-6 bg-white/80" />
+        </span>
+      </span>
+    );
+  const areas: Record<Exclude<Layout, "label">, string[]> = {
     grid: ["1/1/3/2", "1/2/3/3", "1/3/3/4", "3/1/5/2", "3/2/5/3", "3/3/5/4"],
     big: ["1/1/4/4", "4/1/5/2", "4/2/5/3", "4/3/5/4"],
     postal: ["1/1/3/3", "1/3/2/4", "2/3/3/4", "3/1/5/4"],
@@ -546,6 +617,97 @@ function draw(ctx: CanvasRenderingContext2D, { size, cells, photos, show, trip, 
     signature(size.w - MARGIN, size.h - MARGIN / 2 + 8, "right");
   }
   if (mapRect) drawMap(ctx, mapRect, trip, family);
+}
+
+type LabelInput = {
+  size: { w: number; h: number };
+  photo: { img: HTMLImageElement | null; focus?: { x: number; y: number } };
+  label: Label;
+  sign: boolean;
+  family: string;
+  mono: string;
+};
+
+/**
+ * The place label: one photo to the edges, and in the middle a thin white frame with the place
+ * in capitals and its coordinates in a typewriter font under it.
+ */
+function drawLabel(ctx: CanvasRenderingContext2D, { size, photo, label, sign, family, mono }: LabelInput) {
+  ctx.clearRect(0, 0, size.w, size.h);
+  ctx.fillStyle = MIST;
+  ctx.fillRect(0, 0, size.w, size.h);
+  const { img, focus } = photo;
+  if (img?.naturalWidth) {
+    const c = coverCrop(img.naturalWidth, img.naturalHeight, size.w, size.h, focus?.x, focus?.y);
+    ctx.drawImage(img, c.sx, c.sy, c.sw, c.sh, 0, 0, size.w, size.h);
+  }
+
+  const name = label.name.trim().toLocaleUpperCase();
+  const coords = label.coords.trim();
+  // A soft shadow keeps the white readable on a bright sky without a box behind it.
+  ctx.shadowColor = "rgba(17, 20, 24, 0.35)";
+  ctx.shadowBlur = 10;
+  ctx.fillStyle = "#ffffff";
+  ctx.strokeStyle = "#ffffff";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+
+  if (name || coords) {
+    const maxText = size.w - 2 * MARGIN - 2 * 34;
+    let namePx = 40;
+    ctx.letterSpacing = "2px";
+    for (; namePx > 24; namePx -= 2) {
+      ctx.font = `400 ${namePx}px ${family}`;
+      if (ctx.measureText(name).width <= maxText) break;
+    }
+    const nameW = name ? ctx.measureText(name).width : 0;
+    let monoPx = 30;
+    ctx.letterSpacing = "1px";
+    for (; monoPx > 18; monoPx -= 1) {
+      ctx.font = `400 ${monoPx}px ${mono}`;
+      if (ctx.measureText(coords).width <= maxText) break;
+    }
+    const coordsW = coords ? ctx.measureText(coords).width : 0;
+
+    const padX = 30;
+    const padY = 26;
+    const gap = name && coords ? 20 : 0;
+    const textH = (name ? namePx * 0.74 : 0) + gap + (coords ? monoPx * 0.72 : 0);
+    const boxW = Math.max(nameW, coordsW) + 2 * padX;
+    const boxH = textH + 2 * padY;
+    // A little above the middle, where a horizon or sky usually leaves room.
+    const x = Math.round((size.w - boxW) / 2);
+    const y = Math.round(size.h * 0.45 - boxH / 2);
+    ctx.lineWidth = 3;
+    ctx.strokeRect(x, y, boxW, boxH);
+
+    let baseline = y + padY;
+    if (name) {
+      baseline += namePx * 0.74;
+      ctx.letterSpacing = "2px";
+      ctx.font = `400 ${namePx}px ${family}`;
+      ctx.fillText(name, x + padX, baseline);
+      baseline += gap;
+    }
+    if (coords) {
+      baseline += monoPx * 0.72;
+      ctx.letterSpacing = "1px";
+      ctx.font = `400 ${monoPx}px ${mono}`;
+      ctx.globalAlpha = 0.9;
+      ctx.fillText(coords, x + padX, baseline);
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  if (sign) {
+    ctx.letterSpacing = "0px";
+    ctx.font = `600 22px ${family}`;
+    ctx.textAlign = "right";
+    ctx.fillText("Trip Atlas", size.w - MARGIN, size.h - MARGIN / 2 - 8);
+  }
+  ctx.letterSpacing = "0px";
+  ctx.shadowColor = "transparent";
+  ctx.shadowBlur = 0;
 }
 
 const mercY = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));

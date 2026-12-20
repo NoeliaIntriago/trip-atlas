@@ -18,6 +18,15 @@ const archivo = localFont({
   fallback: ["system-ui", "sans-serif"],
 });
 
+// Typewriter-style figures for the collage's place label (coordinates).
+const plexMono = localFont({
+  src: "../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2",
+  weight: "400",
+  variable: "--font-plex-mono",
+  fallback: ["ui-monospace", "monospace"],
+  preload: false,
+});
+
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("meta");
   return {
@@ -35,7 +44,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const theme = isTheme(saved) && saved !== "system" ? saved : undefined;
   return (
     <html lang={locale} data-theme={theme}>
-      <body className={`${archivo.variable} font-sans antialiased`}>
+      <body className={`${archivo.variable} ${plexMono.variable} font-sans antialiased`}>
         <Suspense>
           <NavProgress />
         </Suspense>
