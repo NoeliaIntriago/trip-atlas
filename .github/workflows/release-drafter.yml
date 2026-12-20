@@ -1,18 +1,42 @@
-name: Release draft
+name: Release
 
+# Every push to main publishes a release with the PRs merged since the last one,
+# then adds its notes to CHANGELOG.md.
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: write
-  pull-requests: read
+concurrency: release
 
 jobs:
-  draft:
+  release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: read
+    outputs:
+      name: ${{ steps.release.outputs.name }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+      body: ${{ steps.release.outputs.body }}
+      html_url: ${{ steps.release.outputs.html_url }}
     steps:
-      - uses: release-drafter/release-drafter@v6
+      - id: release
+        uses: release-drafter/release-drafter@v6
+        with:
+          publish: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # A release published with GITHUB_TOKEN doesn't start other workflows, so the changelog is
+  # called from here. The CHANGELOG commit doesn't start this workflow again for the same reason.
+  changelog:
+    needs: release
+    if: needs.release.outputs.tag_name != ''
+    permissions:
+      contents: write
+    uses: ./.github/workflows/changelog.yml
+    with:
+      name: ${{ needs.release.outputs.name || needs.release.outputs.tag_name }}
+      url: ${{ needs.release.outputs.html_url }}
+      body: ${{ needs.release.outputs.body }}
