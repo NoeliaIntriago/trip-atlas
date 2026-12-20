@@ -3,6 +3,8 @@
  * and name, one heading, one button. Tables and inline styles, because that is what mail apps
  * (Outlook, Gmail) still render reliably. supabase/templates/*.html copy this layout by hand.
  */
+import { colors } from "./colors";
+
 export type EmailParts = {
   /** Shown in the inbox list next to the subject; not shown in the email itself. */
   preview: string;
@@ -19,14 +21,14 @@ export type EmailParts = {
 };
 
 const C = {
-  mist: "#eef2f8",
-  card: "#ffffff",
-  ink: "#111418",
-  body: "#333a44",
-  soft: "#5a6270",
-  line: "#e3e7ee",
-  accent: "#1f3a6e",
-  pin: "#e63946",
+  mist: colors.mist,
+  card: colors.white,
+  ink: colors.ink,
+  body: colors.body,
+  soft: colors.soft,
+  line: colors.line,
+  accent: colors.primary.light,
+  pin: colors.pin,
 };
 const FONT = "Archivo,'Helvetica Neue',Helvetica,Arial,sans-serif";
 

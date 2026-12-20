@@ -53,7 +53,7 @@ export function NavProgress() {
   if (state === "idle") return null;
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[3px]">
-      <div className={`nav-progress h-full bg-accent ${state === "done" ? "nav-progress-done" : ""}`} />
+      <div className={`nav-progress h-full bg-primary ${state === "done" ? "nav-progress-done" : ""}`} />
     </div>
   );
 }

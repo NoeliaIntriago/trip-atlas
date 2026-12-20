@@ -31,7 +31,7 @@ export async function AppHeader({
   const t = await getTranslations("nav");
   return (
     <header className="border-b border-line">
-      <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-3.5 sm:px-8">
+      <div className="mx-auto flex max-w-page flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-3.5 sm:px-8">
         <div className="flex min-w-0 items-center gap-6 max-sm:contents">
           <Logo href="/atlas" />
           {/* On phones the sections go on a second row, under the logo. */}
@@ -46,7 +46,7 @@ export async function AppHeader({
                 key={key}
                 href={href}
                 aria-current={active === key ? "page" : undefined}
-                className={`rounded-lg px-3 py-2.5 text-[15px] font-semibold no-underline ${active === key ? "bg-mist text-ink" : "text-soft hover:text-ink"}`}
+                className={`rounded-lg px-3 py-2.5 text-ui font-semibold no-underline ${active === key ? "bg-mist text-ink" : "text-soft hover:text-ink"}`}
               >
                 {t(key)}
               </Link>
@@ -61,7 +61,7 @@ export async function AppHeader({
           <Link
             href="/trips/new"
             aria-label={t("addTrip")}
-            className="icon-btn bg-accent text-on-accent hover:bg-accent-strong sm:hidden"
+            className="icon-btn bg-primary text-primary-foreground hover:bg-primary-strong sm:hidden"
           >
             <Icon name="plus" size={20} />
           </Link>

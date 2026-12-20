@@ -22,6 +22,16 @@ const eslintConfig = [
       "public/maplibre/**",
     ],
   },
+  {
+    // shadcn/ui components arrive with lucide icons; the app draws its own (components/ui/Icon.tsx).
+    // After each `npx shadcn add`, swap them for <Icon>.
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        { paths: [{ name: "lucide-react", message: "Use <Icon> from @/components/ui/Icon instead." }] },
+      ],
+    },
+  },
 ];
 
 export default eslintConfig;

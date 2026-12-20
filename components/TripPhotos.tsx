@@ -90,15 +90,15 @@ export function TripPhotosProvider({
       {children}
       <div aria-live="polite" className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2">
         {notice === "failed" ? (
-          <p role="alert" className="rounded-lg bg-ink px-4 py-3 text-[15px] font-semibold text-surface shadow-lg">
+          <p role="alert" className="rounded-lg bg-ink px-4 py-3 text-ui font-semibold text-surface shadow-lg">
             {t("moveFailed")}
           </p>
         ) : notice ? (
-          <p className="flex items-center gap-3 rounded-lg bg-ink py-2 pr-2 pl-4 text-[15px] font-semibold whitespace-nowrap text-surface shadow-lg">
+          <p className="flex items-center gap-3 rounded-lg bg-ink py-2 pr-2 pl-4 text-ui font-semibold whitespace-nowrap text-surface shadow-lg">
             {t("moved", { place: stopName(notice.to) })}
             <button
               type="button"
-              className="text-accent-soft min-h-9 cursor-pointer rounded-md px-3 font-bold underline-offset-2 hover:underline"
+              className="min-h-9 cursor-pointer rounded-md px-3 font-bold text-primary-soft underline-offset-2 hover:underline"
               onClick={() => move(notice.photoId, notice.from, true)}
             >
               {t("undo")}
@@ -148,7 +148,7 @@ function Thumb({
         setDragging(photo.id);
       }}
       onDragEnd={() => setDragging(null)}
-      className={`relative block cursor-zoom-in overflow-hidden rounded bg-mist focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent ${className}`}
+      className={`relative block cursor-zoom-in overflow-hidden rounded bg-mist focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary ${className}`}
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- signed R2 links, already resized */}
       <img src={photo.thumb} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
@@ -184,7 +184,7 @@ export function StopPhotos({ stopId, name }: { stopId: string | null; name: stri
           type="button"
           onClick={() => setAll(!all)}
           aria-expanded={all}
-          className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 justify-self-start text-sm font-bold text-accent hover:text-accent-strong"
+          className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 justify-self-start text-sm font-bold text-primary hover:text-primary-strong"
         >
           <Icon name={all ? "up" : "chevron"} size={18} />
           {all ? t("showFewer") : t("showAll", { count: mine.length, place: name })}
@@ -211,7 +211,7 @@ export function PhotoDropZone({
   return (
     <div
       className={`${className} ${
-        takes && over ? "bg-accent-soft rounded-lg outline-2 outline-offset-4 outline-accent outline-dashed" : ""
+        takes && over ? "rounded-lg bg-primary-soft outline-2 outline-offset-4 outline-primary outline-dashed" : ""
       }`}
       onDragOver={(e) => {
         if (!takes) return;

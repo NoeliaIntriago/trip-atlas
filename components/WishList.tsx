@@ -48,10 +48,10 @@ export function WishList({ initial, trips, loadFailed }: { initial: Wish[]; trip
 
   return (
     <>
-      <section className="mx-auto flex max-w-[1240px] flex-wrap items-end justify-between gap-4 px-4 pt-7 pb-5 sm:px-8">
+      <section className="mx-auto flex max-w-page flex-wrap items-end justify-between gap-4 px-4 pt-7 pb-5 sm:px-8">
         <div>
           <h1 className="text-[clamp(36px,5vw,48px)] leading-none font-extrabold tracking-[-0.03em]">{t("title")}</h1>
-          <p className="mt-2 text-[17px] text-soft">{t("subtitle", { count: wishes.length })}</p>
+          <p className="mt-2 text-lead text-soft">{t("subtitle", { count: wishes.length })}</p>
         </div>
         <div className="min-w-0 flex-[0_1_420px] max-sm:flex-auto">
           <fieldset disabled={adding} className="contents">
@@ -75,9 +75,9 @@ export function WishList({ initial, trips, loadFailed }: { initial: Wish[]; trip
           className="h-[clamp(260px,36vw,400px)]"
         />
       </section>
-      <p className="mx-auto flex max-w-[1240px] flex-wrap gap-x-5 gap-y-1 px-4 pt-3 text-[13px] text-soft sm:px-8">
+      <p className="mx-auto flex max-w-page flex-wrap gap-x-5 gap-y-1 px-4 pt-3 text-meta text-soft sm:px-8">
         <span className="flex items-center gap-1.5">
-          <span aria-hidden="true" className="size-3 rounded-full border-[3px] border-accent bg-white" />
+          <span aria-hidden="true" className="size-3 rounded-full border-[3px] border-primary bg-white" />
           {t("legendWish")}
         </span>
         <span className="flex items-center gap-1.5">
@@ -86,14 +86,14 @@ export function WishList({ initial, trips, loadFailed }: { initial: Wish[]; trip
         </span>
       </p>
 
-      <main className="mx-auto max-w-[1240px] px-4 pt-6 pb-16 sm:px-8">
+      <main className="mx-auto max-w-page px-4 pt-6 pb-16 sm:px-8">
         {loadFailed ? (
-          <p role="alert" className="rounded-[10px] bg-danger-tint p-5 text-danger">
+          <p role="alert" className="rounded-card bg-danger-tint p-5 text-danger">
             {t("loadError")}
           </p>
         ) : wishes.length === 0 ? (
-          <div className="grid justify-items-start gap-2 rounded-[10px] border-2 border-dashed border-line p-8">
-            <p className="text-[17px] font-semibold">{t("emptyTitle")}</p>
+          <div className="grid justify-items-start gap-2 rounded-card border-2 border-dashed border-line p-8">
+            <p className="text-lead font-semibold">{t("emptyTitle")}</p>
             <p className="max-w-[56ch] text-body">{t("emptyBody")}</p>
           </div>
         ) : (
@@ -163,7 +163,7 @@ function WishCard({ wish, onChange, onRemoved }: { wish: Wish; onChange: (w: Wis
       <div className="grid gap-2 px-4 pt-3.5 pb-4">
         <div>
           <h2 className="text-[22px] leading-[1.1] font-extrabold">{wish.place_name}</h2>
-          {where && <p className="mt-0.5 text-[13px] text-soft">{where}</p>}
+          {where && <p className="mt-0.5 text-meta text-soft">{where}</p>}
         </div>
         <fieldset disabled={busy} className="contents">
           {editing ? (
@@ -185,7 +185,7 @@ function WishCard({ wish, onChange, onRemoved }: { wish: Wish; onChange: (w: Wis
                     setEditing(false);
                   }
                 }}
-                className="rounded-lg border-[1.5px] border-line bg-surface px-3 py-2 text-[15px] leading-normal text-ink"
+                className="rounded-lg border-[1.5px] border-line bg-surface px-3 py-2 text-ui leading-normal text-ink"
               />
               <div className="flex flex-wrap gap-2">
                 <button type="button" className="btn btn-sm btn-primary" onClick={saveNote}>
@@ -205,11 +205,11 @@ function WishCard({ wish, onChange, onRemoved }: { wish: Wish; onChange: (w: Wis
               </div>
             </div>
           ) : wish.note ? (
-            <p className="text-[15px] leading-normal break-words text-body">
+            <p className="text-ui leading-normal break-words text-body">
               {wish.note}{" "}
               <button
                 type="button"
-                className="cursor-pointer border-0 bg-transparent p-0 text-sm font-semibold text-accent underline"
+                className="cursor-pointer border-0 bg-transparent p-0 text-sm font-semibold text-primary underline"
                 onClick={() => setEditing(true)}
                 aria-label={t("editNoteFor", { place: wish.place_name })}
               >
@@ -219,7 +219,7 @@ function WishCard({ wish, onChange, onRemoved }: { wish: Wish; onChange: (w: Wis
           ) : (
             <button
               type="button"
-              className="flex cursor-pointer items-center gap-1.5 justify-self-start border-0 bg-transparent p-0 text-sm font-semibold text-accent"
+              className="flex cursor-pointer items-center gap-1.5 justify-self-start border-0 bg-transparent p-0 text-sm font-semibold text-primary"
               onClick={() => setEditing(true)}
               aria-label={t("addNoteFor", { place: wish.place_name })}
             >

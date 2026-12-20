@@ -14,7 +14,7 @@ export default async function TripFromPhotosPage() {
   return (
     <>
       <AppHeader profile={profile} email={email} />
-      <main className="mx-auto max-w-[1240px] px-4 pt-7 pb-16 sm:px-8">
+      <main className="mx-auto max-w-page px-4 pt-7 pb-16 sm:px-8">
         <PhotoTripBuilder home={home} />
       </main>
     </>

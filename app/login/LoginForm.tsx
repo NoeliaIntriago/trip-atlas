@@ -18,7 +18,7 @@ export function LoginForm({ next, error }: { next: string; error?: string }) {
   if (sent) {
     return (
       <div className="grid gap-4">
-        <span className="inline-grid size-14 place-items-center rounded-full bg-mist text-accent">
+        <span className="inline-grid size-14 place-items-center rounded-full bg-mist text-primary">
           <Icon name="mail" size={28} />
         </span>
         <h1 className="text-[40px] leading-[1.05] font-extrabold tracking-[-0.03em]">{t("checkTitle")}</h1>

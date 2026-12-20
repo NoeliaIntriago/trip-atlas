@@ -9,12 +9,12 @@ export function LogoMark({ size = 28 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" focusable="false" className="shrink-0">
       <path d={map} fill="var(--mist)" />
-      <path d={map} fill="none" stroke="var(--accent)" strokeWidth="3.5" strokeLinejoin="round" />
-      <path d="M23 10 V50 M41 16 V56" fill="none" stroke="var(--accent)" strokeOpacity="0.35" strokeWidth="2" />
+      <path d={map} fill="none" stroke="var(--primary)" strokeWidth="3.5" strokeLinejoin="round" />
+      <path d="M23 10 V50 M41 16 V56" fill="none" stroke="var(--primary)" strokeOpacity="0.35" strokeWidth="2" />
       <path
         d="M15 51 Q27 39 32 21 Q37 39 49 51"
         fill="none"
-        stroke="var(--accent)"
+        stroke="var(--primary)"
         strokeWidth="4.5"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -22,7 +22,7 @@ export function LogoMark({ size = 28 }: { size?: number }) {
       <path
         d="M23.5 40 Q32 35 40.5 40"
         fill="none"
-        stroke="var(--accent)"
+        stroke="var(--primary)"
         strokeWidth="3"
         strokeLinecap="round"
         strokeDasharray="3.2 3.2"

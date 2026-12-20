@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { Spinner } from "@/components/ui/Spinner";
+import { colors } from "@/lib/colors";
 import {
   coverCrop,
   formatCoords,
@@ -46,11 +47,11 @@ type Focus = Record<string, { x: number; y: number }>;
 type Show = { title: boolean; map: boolean; sign: boolean };
 type Label = { name: string; coords: string };
 
-const INK = "#111418";
-const SOFT = "#5a6270";
-const MIST = "#eef2f8";
-const ACCENT = "#1f3a6e";
-const PIN = "#e63946";
+const INK = colors.ink;
+const SOFT = colors.soft;
+const MIST = colors.mist;
+const ACCENT = colors.primary.light;
+const PIN = colors.pin;
 
 /** The trip's photos, served from the app's own address so the picture can be saved. */
 const imageUrl = (id: string) => `/api/photos/${id}/image`;
@@ -228,10 +229,10 @@ export function CollageMaker({ trip, photos }: { trip: CollageTrip; photos: Coll
   const busy = saving || waiting;
 
   return (
-    <main className="mx-auto max-w-[1240px] px-4 pt-7 pb-16 sm:px-8">
+    <main className="mx-auto max-w-page px-4 pt-7 pb-16 sm:px-8">
       <Link
         href={`/trips/${trip.id}`}
-        className="mb-1.5 inline-flex items-center gap-1 text-[15px] font-semibold text-soft no-underline hover:text-ink"
+        className="mb-1.5 inline-flex items-center gap-1 text-ui font-semibold text-soft no-underline hover:text-ink"
       >
         <Icon name="left" size={16} />
         {trip.title}
@@ -259,7 +260,7 @@ export function CollageMaker({ trip, photos }: { trip: CollageTrip; photos: Coll
       </div>
 
       {photos.length === 0 ? (
-        <div className="grid justify-items-start gap-3 rounded-[10px] border-2 border-dashed border-line p-8">
+        <div className="grid justify-items-start gap-3 rounded-card border-2 border-dashed border-line p-8">
           <p className="text-body">{t("noPhotos")}</p>
           <Link href={`/trips/${trip.id}/photos`} className="btn btn-sm">
             <Icon name="camera" size={16} />
@@ -299,8 +300,8 @@ export function CollageMaker({ trip, photos }: { trip: CollageTrip; photos: Coll
                     type="button"
                     aria-pressed={layout === l}
                     onClick={() => setLayout(l)}
-                    className={`flex cursor-pointer flex-col items-center gap-1.5 rounded-[10px] border-2 bg-mist p-2 text-[13px] font-semibold text-ink ${
-                      layout === l ? "border-accent" : "border-transparent hover:bg-mist-strong"
+                    className={`flex cursor-pointer flex-col items-center gap-1.5 rounded-card border-2 bg-mist p-2 text-meta font-semibold text-ink ${
+                      layout === l ? "border-primary" : "border-transparent hover:bg-mist-strong"
                     }`}
                   >
                     <LayoutIcon layout={l} on={layout === l} />
@@ -327,7 +328,7 @@ export function CollageMaker({ trip, photos }: { trip: CollageTrip; photos: Coll
                   </button>
                 ))}
               </div>
-              <span className="text-[13px] text-soft">{t(`formatHint.${format}`)}</span>
+              <span className="text-meta text-soft">{t(`formatHint.${format}`)}</span>
             </fieldset>
 
             <fieldset className="grid gap-2.5">
@@ -346,11 +347,9 @@ export function CollageMaker({ trip, photos }: { trip: CollageTrip; photos: Coll
                   <Icon name="wand" size={16} />
                   {t("pickForMe")}
                 </button>
-                <span className="text-[13px] text-soft">{t("pickHint")}</span>
+                <span className="text-meta text-soft">{t("pickHint")}</span>
               </div>
-              <p className="text-[13px] text-soft">
-                {chosen.length > max ? t("tooMany", { max: max }) : t("orderHint")}
-              </p>
+              <p className="text-meta text-soft">{chosen.length > max ? t("tooMany", { max: max }) : t("orderHint")}</p>
               <ul className="grid max-h-[340px] grid-cols-[repeat(auto-fill,minmax(72px,1fr))] gap-2 overflow-y-auto pr-1">
                 {photos.map((p, i) => {
                   const n = chosen.indexOf(p.id);
@@ -364,7 +363,7 @@ export function CollageMaker({ trip, photos }: { trip: CollageTrip; photos: Coll
                         onClick={() => toggle(p.id)}
                         className={`relative block aspect-square w-full cursor-pointer overflow-hidden rounded-md border-0 bg-mist p-0 ${
                           n >= 0
-                            ? "outline-3 outline-offset-[-3px] " + (outside ? "outline-line" : "outline-accent")
+                            ? "outline-3 outline-offset-[-3px] " + (outside ? "outline-line" : "outline-primary")
                             : ""
                         }`}
                       >
@@ -378,7 +377,7 @@ export function CollageMaker({ trip, photos }: { trip: CollageTrip; photos: Coll
                         {n >= 0 && (
                           <span
                             className={`absolute top-1 left-1 grid h-5 min-w-5 place-items-center rounded-[5px] px-1 text-[11px] font-extrabold text-white ${
-                              outside ? "bg-soft" : "bg-accent"
+                              outside ? "bg-soft" : "bg-primary"
                             }`}
                           >
                             {n + 1}
@@ -413,7 +412,7 @@ export function CollageMaker({ trip, photos }: { trip: CollageTrip; photos: Coll
                       onChange={(e) => editLabel({ coords: e.target.value })}
                     />
                   </label>
-                  <span className="text-[13px] text-soft">{place ? t("labelHint") : t("labelNoStop")}</span>
+                  <span className="text-meta text-soft">{place ? t("labelHint") : t("labelNoStop")}</span>
                 </div>
               )}
               {(
@@ -425,13 +424,13 @@ export function CollageMaker({ trip, photos }: { trip: CollageTrip; photos: Coll
               )
                 .filter(([key]) => layout !== "label" || key === "sign")
                 .map(([key, label, disabled]) => (
-                  <label key={key} className="flex min-h-10 items-center gap-2.5 text-[15px]">
+                  <label key={key} className="flex min-h-10 items-center gap-2.5 text-ui">
                     <input
                       type="checkbox"
                       checked={show[key]}
                       disabled={disabled}
                       onChange={(e) => setShow((s) => ({ ...s, [key]: e.target.checked }))}
-                      className="size-5 accent-accent"
+                      className="size-5 accent-primary"
                     />
                     {label}
                   </label>
@@ -516,7 +515,7 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number, sep = "
 /** Draws the whole collage at full size. The preview is this same canvas, shown smaller. */
 function draw(ctx: CanvasRenderingContext2D, { size, cells, photos, show, trip, family }: DrawInput) {
   ctx.clearRect(0, 0, size.w, size.h);
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = colors.white;
   ctx.fillRect(0, 0, size.w, size.h);
 
   cells.photos.forEach((cell, i) => {
@@ -594,7 +593,7 @@ function draw(ctx: CanvasRenderingContext2D, { size, cells, photos, show, trip, 
     ctx.save();
     ctx.translate(r.x + sw / 2 + 4, r.y + r.h - sh / 2 - 4);
     ctx.rotate((4 * Math.PI) / 180);
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = colors.white;
     ctx.fillRect(-sw / 2, -sh / 2, sw, sh);
     ctx.setLineDash([7, 5]);
     ctx.lineWidth = 3;
@@ -647,8 +646,8 @@ function drawLabel(ctx: CanvasRenderingContext2D, { size, photo, label, sign, fa
   // A soft shadow keeps the white readable on a bright sky without a box behind it.
   ctx.shadowColor = "rgba(17, 20, 24, 0.35)";
   ctx.shadowBlur = 10;
-  ctx.fillStyle = "#ffffff";
-  ctx.strokeStyle = "#ffffff";
+  ctx.fillStyle = colors.white;
+  ctx.strokeStyle = colors.white;
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
 
@@ -758,10 +757,10 @@ function drawMap(ctx: CanvasRenderingContext2D, r: Rect, trip: CollageTrip, fami
     const [x, y] = at([p.lng, p.lat]);
     ctx.beginPath();
     ctx.arc(x, y, radius, 0, Math.PI * 2);
-    ctx.fillStyle = hollow ? "#ffffff" : PIN;
+    ctx.fillStyle = hollow ? colors.white : PIN;
     ctx.fill();
     ctx.lineWidth = hollow ? 4 : 3.5;
-    ctx.strokeStyle = hollow ? PIN : "#ffffff";
+    ctx.strokeStyle = hollow ? PIN : colors.white;
     ctx.stroke();
   };
   trip.loops.forEach((l) => l.slice(1, -1).forEach((p) => pin(p, 8, true)));
@@ -817,7 +816,7 @@ function drawMap(ctx: CanvasRenderingContext2D, r: Rect, trip: CollageTrip, fami
     ctx.textAlign = best.align;
     ctx.textBaseline = "middle";
     ctx.lineWidth = 6;
-    ctx.strokeStyle = "#ffffff";
+    ctx.strokeStyle = colors.white;
     ctx.strokeText(p.name, best.tx, best.ty);
     ctx.fillStyle = INK;
     ctx.fillText(p.name, best.tx, best.ty);

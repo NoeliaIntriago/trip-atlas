@@ -312,10 +312,10 @@ export function PhotoUploader({
               <div className="h-11 w-14 rounded bg-mist" />
             )}
             <div className="min-w-0">
-              <div className="truncate text-[15px] font-semibold">{it.name}</div>
+              <div className="truncate text-ui font-semibold">{it.name}</div>
               <div className="mt-1.5 h-1.5 rounded-full bg-line">
                 <div
-                  className={`h-1.5 rounded-full transition-[width] ${it.status === "error" ? "bg-danger" : it.status === "skipped" ? "bg-soft/40" : "bg-accent"}`}
+                  className={`h-1.5 rounded-full transition-[width] ${it.status === "error" ? "bg-danger" : it.status === "skipped" ? "bg-soft/40" : "bg-primary"}`}
                   style={{ width: `${it.status === "error" ? 100 : pct}%` }}
                 />
               </div>
@@ -355,15 +355,15 @@ export function PhotoUploader({
         <div className="flex min-w-0 flex-[1_1_460px] flex-col gap-4">
           <label
             {...drop}
-            className={`relative flex cursor-pointer flex-col items-center gap-2.5 rounded-xl border-2 border-dashed border-accent px-6 py-10 text-center has-focus-visible:outline-3 has-focus-visible:outline-accent ${
-              dragging ? "bg-accent-soft" : "bg-mist"
+            className={`relative flex cursor-pointer flex-col items-center gap-2.5 rounded-xl border-2 border-dashed border-primary px-6 py-10 text-center has-focus-visible:outline-3 has-focus-visible:outline-primary ${
+              dragging ? "bg-primary-soft" : "bg-mist"
             }`}
           >
-            <span className="text-accent">
+            <span className="text-primary">
               <Icon name="upload" size={36} />
             </span>
             <strong className="text-xl">{t("drop")}</strong>
-            <span className="text-[15px] text-soft">{t("dropHint")}</span>
+            <span className="text-ui text-soft">{t("dropHint")}</span>
             {fileInput}
           </label>
           <p className="text-sm text-soft">{t("explain")}</p>
@@ -388,7 +388,7 @@ export function PhotoUploader({
             </div>
             {list}
             {allIn && handoff && (
-              <p role="status" className="mt-4 text-[15px] text-body">
+              <p role="status" className="mt-4 text-ui text-body">
                 {t("finishedHint")}
               </p>
             )}
