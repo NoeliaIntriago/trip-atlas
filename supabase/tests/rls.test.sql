@@ -72,7 +72,7 @@ begin
   perform public.save_trip('{"title":"Perú: Andes & Amazon"}', '[{"place_name":"Lima","lat":-12,"lng":-77}]');
   assert (select count(distinct slug) from public.trips) = 2, 'unique slugs';
 
-  -- another user: reads the public trip only, changes nothing
+  -- another user: can't read ana's trips row by row, even a public one, and changes nothing
   perform set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', true);
   assert not public.username_available('ana'), 'someone else''s username is taken';
   begin
@@ -80,7 +80,9 @@ begin
     assert false, 'invites must not be readable through the API';
   exception when insufficient_privilege then null;
   end;
-  assert (select count(*) from public.trips) = 1, 'bo sees only the public trip';
+  assert (select count(*) from public.trips) = 0, 'bo cannot read ana''s trips, public or not';
+  assert (select count(*) from public.stops where trip_id = v_id) = 0, 'nor their stops';
+  assert (public.get_public_trip('ana', 'peru-andes-amazon') ->> 'trip') is not null, 'bo opens the public trip page';
   update public.trips set title = 'hacked';
   get diagnostics n = row_count;
   assert n = 0, 'bo cannot update';
@@ -96,11 +98,11 @@ begin
   raise notice 'all database checks passed';
 end $$;
 
--- signed-out visitors: can read (public rows only), can't write
+-- signed-out visitors: read nothing row by row, can't write
 do $$
 begin
   set local role anon;
-  perform count(*) from public.trips;
+  assert (select count(*) from public.trips) = 0, 'anon reads no trips';
   begin
     insert into public.trips (title, slug) values ('x', 'x');
     assert false, 'anon cannot insert';
@@ -411,16 +413,15 @@ begin
   raise notice 'wish checks passed';
 end $$;
 
--- profiles: your own, and owners of public trips; nobody can list the rest
+-- profiles: only your own; a public trip's page gets its owner's name from get_public_trip()
 do $$
 declare
   ana uuid := '11111111-1111-1111-1111-111111111111';
   bo uuid := '22222222-2222-2222-2222-222222222222';
   t uuid;
+  p uuid := gen_random_uuid();
+  j jsonb;
 begin
-  -- nobody has a public trip yet
-  update public.trips set is_public = false;
-
   set local role anon;
   perform set_config('request.jwt.claim.sub', '', true);
   assert (select count(*) from public.profiles) = 0, 'anon cannot list profiles';
@@ -430,26 +431,46 @@ begin
   assert (select count(*) from public.profiles where id = bo) = 1, 'bo sees his own profile';
   assert (select count(*) from public.profiles where id = ana) = 0, 'bo cannot see ana''s profile';
 
-  -- a public trip makes its owner's profile readable, for the public trip page
+  -- ana makes a public trip, with a secret link and a photo with its place
   perform set_config('request.jwt.claim.sub', ana::text, true);
   t := public.save_trip('{"title":"Galápagos","is_public":true}',
     '[{"place_name":"Puerto Ayora","lat":-0.74,"lng":-90.31}]');
+  update public.trips set share_token = 'galapagos-secret-0001' where id = t;
+  insert into public.photos (id, trip_id, storage_key, lat, lng)
+    values (p, t, 'u/' || ana || '/' || t || '/g.jpg', -0.75, -90.32);
 
+  -- signed out: the table stays closed, the public page gets only what it shows
   set local role anon;
   perform set_config('request.jwt.claim.sub', '', true);
-  assert (select username from public.profiles where id = ana) = 'ana', 'anon sees the owner of a public trip';
-  assert (select count(*) from public.profiles where id = bo) = 0, 'but nobody else';
+  assert (select count(*) from public.profiles where id = ana) = 0, 'a public trip doesn''t open its owner''s profile';
+  assert (select count(*) from public.trips where id = t) = 0, 'nor the trip row';
+  assert (select count(*) from public.photos where id = p) = 0, 'nor its photos';
+  j := public.get_public_trip('ana', 'galapagos');
+  assert j -> 'trip' ->> 'id' = t::text, 'anon opens the public trip page';
+  assert not (j -> 'trip' ? 'share_token'), 'without its secret link';
+  assert j -> 'owner' ->> 'username' = 'ana', 'with its owner''s name';
+  assert jsonb_array_length(j -> 'photos') = 1, 'with its photos';
+  assert not (j -> 'photos' -> 0 ? 'lat') and not (j -> 'photos' -> 0 ? 'lng'), 'but not where they were taken';
+  assert jsonb_array_length(j -> 'stops') = 1 and not (j -> 'stops' -> 0 ? 'location'), 'stops without location';
+  assert public.get_public_trip('ana', 'nope') is null, 'unknown slug: nothing';
+  assert public.get_public_trip('bo', 'galapagos') is null, 'wrong owner: nothing';
 
+  -- a private trip has no public page, not even with the right name
   set local role authenticated;
-  perform set_config('request.jwt.claim.sub', bo::text, true);
-  assert (select count(*) from public.profiles where id = ana) = 1, 'bo sees the owner of a public trip';
+  perform set_config('request.jwt.claim.sub', ana::text, true);
+  update public.trips set is_public = false where id = t;
+  set local role anon;
+  perform set_config('request.jwt.claim.sub', '', true);
+  assert public.get_public_trip('ana', 'galapagos') is null, 'private trip: nothing';
 
   -- usernames are still checked against everyone's
+  set local role authenticated;
+  perform set_config('request.jwt.claim.sub', bo::text, true);
   assert not public.username_available('ana'), 'a hidden username is still taken';
 
   perform set_config('request.jwt.claim.sub', ana::text, true);
   delete from public.trips where id = t;
-  raise notice 'profile visibility checks passed';
+  raise notice 'profile and public trip checks passed';
 end $$;
 
 -- ------------------------------------------------------------ invites from Ajustes

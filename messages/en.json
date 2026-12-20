@@ -101,6 +101,8 @@
     "preferences": "Preferences",
     "account": "Account",
     "signedInAs": "Signed in as {email}",
+    "signOutEverywhere": "Sign out on all devices",
+    "signOutEverywhereHint": "Also signs you out on your other phones and computers, for example if you lost one.",
     "save": "Save changes",
     "saving": "Saving…",
     "saved": "Changes saved.",

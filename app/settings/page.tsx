@@ -81,9 +81,15 @@ export default async function SettingsPage() {
             {t("account")}
           </h2>
           <p className="text-body">{t("signedInAs", { email })}</p>
-          <form action="/auth/signout" method="post">
-            <SubmitButton icon="logout">{tc("signOut")}</SubmitButton>
+          <form action="/auth/signout" method="post" className="flex flex-wrap items-center gap-3">
+            <SubmitButton icon="logout" name="scope" value="local">
+              {tc("signOut")}
+            </SubmitButton>
+            <SubmitButton icon="logout" name="scope" value="global" className="btn btn-white">
+              {t("signOutEverywhere")}
+            </SubmitButton>
           </form>
+          <p className="text-sm text-body">{t("signOutEverywhereHint")}</p>
         </section>
       </main>
     </>

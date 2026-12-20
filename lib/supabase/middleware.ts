@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { env, siteUrl } from "@/lib/env";
 import { sessionCookie } from "@/lib/supabase/cookies";
 
-const PROTECTED = ["/atlas", "/trips", "/welcome", "/settings"];
+const PROTECTED = ["/atlas", "/trips", "/welcome", "/settings", "/wishes"];
 
 /** Refreshes the auth session on every request and guards private pages. */
 export async function updateSession(request: NextRequest) {
@@ -29,7 +29,9 @@ export async function updateSession(request: NextRequest) {
   const path = request.nextUrl.pathname;
 
   if (!signedIn && PROTECTED.some((p) => path === p || path.startsWith(p + "/"))) {
-    return NextResponse.redirect(siteUrl(`/login?next=${encodeURIComponent(path)}`));
+    // Keep the query too, so /trips/new?wish=… still has its wish after signing in.
+    const next = path + request.nextUrl.search;
+    return NextResponse.redirect(siteUrl(`/login?next=${encodeURIComponent(next)}`));
   }
   if (signedIn && path === "/login") {
     return NextResponse.redirect(siteUrl("/atlas"));

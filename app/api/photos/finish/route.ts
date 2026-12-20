@@ -2,16 +2,14 @@ import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { finishSchema, matchStop, MAX_DISPLAY_BYTES, MAX_THUMB_BYTES, photoKeys, QUOTA_BYTES } from "@/lib/photos";
 import { deleteObject, headObject } from "@/lib/r2";
-import { createClient } from "@/lib/supabase/server";
+import { getAuth } from "@/lib/supabase/server";
 
 /**
  * Step 2 of an upload, after both files are in R2: checks what actually arrived,
  * picks the photo's stop and saves it to the trip.
  */
 export async function POST(request: Request) {
-  const supabase = await createClient();
-  const { data: claims } = await supabase.auth.getClaims();
-  const userId = claims?.claims?.sub as string | undefined;
+  const { supabase, userId } = await getAuth();
   if (!userId) return NextResponse.json({ error: "auth" }, { status: 401 });
 
   const body = finishSchema.safeParse(await request.json().catch(() => null));

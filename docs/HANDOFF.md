@@ -28,7 +28,7 @@ docker exec trip-atlas-web-1 sh -c "npx prettier --check . && npx eslint && npx 
 docker exec trip-atlas-web-1 sh -c "NEXT_DIST_DIR=.next-check npx next build --turbopack; rm -rf .next-check"
 ```
 
-**Database changes** are new files in `supabase/migrations/`. The owner runs them by hand in the Supabase SQL Editor; all of them up to `20261216000000_wishes.sql` have been run. Say up front when a change needs one, because the app breaks until it is run. Add checks to `supabase/tests/rls.test.sql`; the `migrations` job in `.github/workflows/ci.yml` shows how to apply everything to a throwaway PostGIS database.
+**Database changes** are new files in `supabase/migrations/`. The owner runs them by hand in the Supabase SQL Editor; all of them up to `20261218000000_invite_from_app.sql` have been run. Say up front when a change needs one, because the app breaks until it is run. Add checks to `supabase/tests/rls.test.sql`; the `migrations` job in `.github/workflows/ci.yml` shows how to apply everything to a throwaway PostGIS database.
 
 **Git:** commit and push only when the owner asks. Pushes go straight to `main`, over HTTPS.
 
@@ -119,13 +119,13 @@ Recommended: C at about 30 days plus the cookie flags below, and A if the plan a
 
 **Smaller**
 
-5. Signing out ends **every** session on every device (`signOut()` defaults to `global`). Use `{ scope: "local" }` for "Cerrar sesión", and perhaps add "Cerrar sesión en todos los dispositivos" in Ajustes.
-6. After a remote sign-out, a copied access token still works until it expires. `getClaims()` checks the signature locally (the project signs with ES256) and doesn't ask Supabase. Normal, but know it.
-7. `/wishes` is missing from `PROTECTED` in `lib/supabase/middleware.ts`. It isn't exposed, because the page calls `requireProfile()`. Add it for consistency.
-8. The middleware drops the query when it sends you to sign in, so `/trips/new?wish=…` loses its wish.
-9. The "get claims, or stop" lines are repeated in about ten actions and routes. One `requireUser()` would do.
-10. Public trips (`is_public`) let `anon` read their photos' `lat`/`lng` and storage keys through the API, and the trip's `share_token`. Nothing in the app sets `is_public` today, so fix it before building the public profile. Secret links are fine: `get_shared_trip()` leaves those fields out.
-11. The 2 GB photo limit can be bypassed by calling the database directly (already noted in PLAN.md).
+5. **Done.** "Cerrar sesión" signs out of this browser only (`scope: "local"`); Ajustes has "Cerrar sesión en todos los dispositivos" for the old behaviour.
+6. After a remote sign-out, a copied access token still works until it expires. `getClaims()` checks the signature locally (the project signs with ES256) and doesn't ask Supabase. Normal, but know it. **Accepted** (noted on `getAuth()`); no change.
+7. **Done.** `/wishes` is in `PROTECTED`.
+8. **Done.** The middleware keeps the query in `next`.
+9. **Done.** `getAuth()` in `lib/supabase/server.ts` returns the client, user id and email; each caller still decides how to stop (redirect or 401).
+10. **Done** in `20261219000000_public_trips_private.sql` (run by hand). Trips, stops, excursions, photos and profiles are readable only by their owner; `/u/<username>/<slug>` reads through `get_public_trip()`, which leaves out `share_token` and photo `lat`/`lng`, like `get_shared_trip()`.
+11. The 2 GB photo limit can be bypassed by calling the database directly (already noted in PLAN.md). **Left open**: a person can change a photo's `bytes` or insert a row without `/api/photos/finish`, and files uploaded with `/start` but never finished aren't counted. Closing it needs inserts done with the Supabase secret key on the server plus cleanup of unfinished uploads in R2. Fine while sign-up is invite-only.
 
 **Check in the Supabase dashboard (owner)**
 

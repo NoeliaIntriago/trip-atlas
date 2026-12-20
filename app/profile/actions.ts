@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { safeNext } from "@/lib/safe-next";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getAuth } from "@/lib/supabase/server";
 import { homeSchema, profileSchema, usernameSchema } from "@/lib/validation";
 
 /** error and fieldErrors hold keys under "profile.errors" in messages/*.json. */
@@ -35,9 +35,7 @@ export async function saveProfile(_: ProfileState, form: FormData): Promise<Prof
     return { fieldErrors };
   }
 
-  const supabase = await createClient();
-  const { data: claims } = await supabase.auth.getClaims();
-  const userId = claims?.claims?.sub;
+  const { supabase, userId } = await getAuth();
   if (!userId) redirect("/login");
 
   const fromSetup = form.get("setup") === "1";
@@ -64,9 +62,7 @@ export async function saveProfile(_: ProfileState, form: FormData): Promise<Prof
 
 /** "Skip for now": don't ask again, keep whatever the profile has. */
 export async function skipSetup(form: FormData) {
-  const supabase = await createClient();
-  const { data: claims } = await supabase.auth.getClaims();
-  const userId = claims?.claims?.sub;
+  const { supabase, userId } = await getAuth();
   if (!userId) redirect("/login");
   const { error } = await supabase.from("profiles").update({ onboarded_at: new Date().toISOString() }).eq("id", userId);
   if (error) console.error(`skip setup failed: ${error.code} ${error.message}`);
@@ -77,9 +73,7 @@ export async function skipSetup(form: FormData) {
 export async function saveHome(place: { name: string; lat: number; lng: number }): Promise<boolean> {
   const parsed = homeSchema.safeParse(place);
   if (!parsed.success) return false;
-  const supabase = await createClient();
-  const { data: claims } = await supabase.auth.getClaims();
-  const userId = claims?.claims?.sub;
+  const { supabase, userId } = await getAuth();
   if (!userId) redirect("/login");
   const { error } = await supabase
     .from("homes")
@@ -93,9 +87,7 @@ export async function saveHome(place: { name: string; lat: number; lng: number }
 }
 
 export async function removeHome(): Promise<boolean> {
-  const supabase = await createClient();
-  const { data: claims } = await supabase.auth.getClaims();
-  const userId = claims?.claims?.sub;
+  const { supabase, userId } = await getAuth();
   if (!userId) redirect("/login");
   const { error } = await supabase.from("homes").delete().eq("user_id", userId);
   if (error) {

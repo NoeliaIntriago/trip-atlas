@@ -101,6 +101,8 @@
     "preferences": "Preferencias",
     "account": "Cuenta",
     "signedInAs": "Sesión iniciada como {email}",
+    "signOutEverywhere": "Cerrar sesión en todos los dispositivos",
+    "signOutEverywhereHint": "Cierra la sesión también en tus otros teléfonos y computadoras, por ejemplo si perdiste uno.",
     "save": "Guardar cambios",
     "saving": "Guardando…",
     "saved": "Cambios guardados.",

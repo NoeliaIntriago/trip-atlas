@@ -7,40 +7,44 @@ import { Logo } from "@/components/AppHeader";
 import { TripView } from "@/components/TripView";
 import { formatRange, sortTrips } from "@/lib/geo";
 import { routeLabel } from "@/lib/route";
-import { createClient } from "@/lib/supabase/server";
-import { loadTripPhotos } from "@/lib/trip-photos";
-import { TRIP_SELECT, type Trip, type Units } from "@/lib/types";
+import { getAuth } from "@/lib/supabase/server";
+import { signPhotos, type PhotoRow } from "@/lib/trip-photos";
+import type { Excursion, Stop, Trip, Units } from "@/lib/types";
 import { usernameSchema } from "@/lib/validation";
 
 type Params = { params: Promise<{ username: string; slug: string }> };
 
-/** A public trip by its owner's username and its slug; anyone can open it, signed in or not. */
+type Public = {
+  trip: Omit<Trip, "stops" | "excursions">;
+  stops: Stop[];
+  excursions: Excursion[];
+  photos: PhotoRow[];
+  owner: { username: string; display_name: string | null; units: Units };
+};
+
+/**
+ * A public trip by its owner's username and its slug; anyone can open it, signed in or not.
+ * get_public_trip() leaves out what a visitor shouldn't get: the trip's secret link and where
+ * each photo was taken. Even its owner sees only public trips here.
+ */
 const loadPublicTrip = cache(async (username: string, slug: string) => {
   const name = usernameSchema.safeParse(decodeURIComponent(username));
   if (!name.success || slug.length > 200) notFound();
-  const supabase = await createClient();
-  const { data: owner } = await supabase
-    .from("profiles")
-    .select("id,username,display_name,units")
-    .eq("username", name.data)
-    .maybeSingle();
-  if (!owner) notFound();
-  const { data } = await supabase
-    .from("trips")
-    .select(TRIP_SELECT)
-    .eq("user_id", owner.id)
-    .eq("slug", decodeURIComponent(slug))
-    .eq("is_public", true) // even its owner sees only public trips here
-    .maybeSingle();
-  if (!data) notFound();
-  const [trip] = sortTrips([data as unknown as Trip]);
-  const { data: claims } = await supabase.auth.getClaims();
+  const { supabase, userId: viewer } = await getAuth();
+  const { data, error } = await supabase.rpc("get_public_trip", {
+    p_username: name.data,
+    p_slug: decodeURIComponent(slug),
+  });
+  if (error) console.error(`public trip failed: ${error.code} ${error.message}`);
+  const found = data as Public | null;
+  if (!found?.trip) notFound();
+  const [trip] = sortTrips([{ ...found.trip, stops: found.stops, excursions: found.excursions }]);
   return {
-    supabase,
     trip,
-    owner: { name: (owner.display_name as string | null) || (owner.username as string), units: owner.units as Units },
-    signedIn: Boolean(claims?.claims?.sub),
-    isOwner: claims?.claims?.sub === owner.id,
+    photos: found.photos,
+    owner: { name: found.owner.display_name || found.owner.username, units: found.owner.units },
+    signedIn: Boolean(viewer),
+    isOwner: viewer === trip.user_id,
   };
 });
 
@@ -63,8 +67,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function PublicTripPage({ params }: Params) {
   const { username, slug } = await params;
-  const { supabase, trip, owner, signedIn, isOwner } = await loadPublicTrip(username, slug);
-  const [photos, t] = await Promise.all([loadTripPhotos(supabase, trip), getTranslations("trip")]);
+  const { trip, photos: rows, owner, signedIn, isOwner } = await loadPublicTrip(username, slug);
+  const [photos, t] = await Promise.all([signPhotos(rows, trip), getTranslations("trip")]);
   return (
     <>
       <header className="border-b border-line">
