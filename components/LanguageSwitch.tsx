@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { setLocale } from "@/i18n/actions";
 import { locales } from "@/i18n/config";
+import { single, ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 const NAMES: Record<string, string> = { es: "Español", en: "English" };
 
@@ -16,28 +17,23 @@ export function LanguageSwitch() {
   const [pending, start] = useTransition();
 
   return (
-    <div role="group" aria-label={t("language")} className="inline-flex rounded-full bg-mist p-0.5">
+    <ToggleGroup
+      variant="segment"
+      aria-label={t("language")}
+      value={[current]}
+      onValueChange={single((l: string) =>
+        start(async () => {
+          await setLocale(l);
+          router.refresh();
+        }),
+      )}
+      disabled={pending}
+    >
       {locales.map((l) => (
-        <button
-          key={l}
-          type="button"
-          lang={l}
-          aria-pressed={l === current}
-          title={NAMES[l]}
-          disabled={pending}
-          onClick={() =>
-            start(async () => {
-              await setLocale(l);
-              router.refresh();
-            })
-          }
-          className={`min-h-9 min-w-11 cursor-pointer rounded-full px-3 text-sm font-semibold uppercase ${
-            l === current ? "bg-ink text-bg" : "text-soft hover:text-ink"
-          }`}
-        >
+        <ToggleGroupItem key={l} value={l} lang={l} title={NAMES[l]} className="min-w-11 px-3 uppercase">
           {l}
-        </button>
+        </ToggleGroupItem>
       ))}
-    </div>
+    </ToggleGroup>
   );
 }

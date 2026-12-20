@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Icon, type IconName } from "@/components/ui/Icon";
+import { single, ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { setTheme } from "@/lib/theme-actions";
 import { themes, type Theme } from "@/lib/theme";
 
@@ -28,22 +29,19 @@ export function ThemeSwitch({ current }: { current: Theme }) {
   };
 
   return (
-    <div role="group" aria-label={t("theme")} className="inline-flex flex-wrap rounded-full bg-mist p-0.5">
+    <ToggleGroup
+      variant="segment"
+      aria-label={t("theme")}
+      value={[chosen]}
+      onValueChange={single(choose)}
+      disabled={pending}
+    >
       {themes.map((theme) => (
-        <button
-          key={theme}
-          type="button"
-          aria-pressed={theme === chosen}
-          disabled={pending}
-          onClick={() => choose(theme)}
-          className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold ${
-            theme === chosen ? "bg-ink text-bg" : "text-soft hover:text-ink"
-          }`}
-        >
+        <ToggleGroupItem key={theme} value={theme}>
           <Icon name={ICONS[theme]} size={16} />
           {t(`themes.${theme}`)}
-        </button>
+        </ToggleGroupItem>
       ))}
-    </div>
+    </ToggleGroup>
   );
 }
