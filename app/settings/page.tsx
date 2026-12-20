@@ -6,6 +6,8 @@ import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { isTheme, THEME_COOKIE } from "@/lib/theme";
 import { Avatar } from "@/components/ui/Avatar";
+import { PageContainer } from "@/components/ui/PageContainer";
+import { PageTitle } from "@/components/ui/PageTitle";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { env } from "@/lib/env";
 import { requireProfile } from "@/lib/profile";
@@ -35,8 +37,8 @@ export default async function SettingsPage() {
   return (
     <>
       <AppHeader profile={profile} email={email} active="settings" />
-      <main className="mx-auto grid max-w-narrow gap-8 px-4 pt-7 pb-16 sm:px-8">
-        <h1 className="text-[44px] leading-none font-extrabold tracking-[-0.03em]">{t("title")}</h1>
+      <PageContainer width="narrow" className="grid gap-8 pt-7 pb-16">
+        <PageTitle>{t("title")}</PageTitle>
 
         <section aria-labelledby="profile-h" className="grid gap-5">
           <h2 id="profile-h" className="text-xl font-extrabold">
@@ -85,13 +87,13 @@ export default async function SettingsPage() {
             <SubmitButton icon="logout" name="scope" value="local">
               {tc("signOut")}
             </SubmitButton>
-            <SubmitButton icon="logout" name="scope" value="global" className="btn btn-white">
+            <SubmitButton icon="logout" name="scope" value="global" variant="outline">
               {t("signOutEverywhere")}
             </SubmitButton>
           </form>
           <p className="text-sm text-body">{t("signOutEverywhereHint")}</p>
         </section>
-      </main>
+      </PageContainer>
     </>
   );
 }

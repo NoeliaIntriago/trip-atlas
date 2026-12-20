@@ -5,9 +5,12 @@
 /* Trip Atlas, style B · Muro de postales.
    Navy for actions, red only for pins and stop numbers, gold for favourites.
    Archivo for everything. */
-:root {
+:root,
+[data-theme] {
   /* Each colour is light-dark(light value, dark value). The page follows the device
      unless a choice is saved: <html data-theme="light|dark"> (see lib/theme.ts).
+     Declared again on any element with data-theme, so a part of a page can show the
+     other theme (the /dev/components page shows both).
      Canvas and map colours can't read these: they are copied in lib/colors.ts. */
   color-scheme: light dark;
   --bg: light-dark(#ffffff, #0f1216);
@@ -54,10 +57,10 @@
   --input: var(--line);
   --ring: var(--primary);
 }
-:root[data-theme="light"] {
+[data-theme="light"] {
   color-scheme: light;
 }
-:root[data-theme="dark"] {
+[data-theme="dark"] {
   color-scheme: dark;
 }
 

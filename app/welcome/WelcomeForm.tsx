@@ -31,7 +31,7 @@ export function WelcomeForm({ profile, next, nameHint }: { profile: Profile; nex
       </form>
       <form action={skipSetup}>
         <input type="hidden" name="next" value={next} />
-        <SubmitButton icon="skip" className="btn btn-sm">
+        <SubmitButton icon="skip" size="sm">
           {t("skip")}
         </SubmitButton>
       </form>

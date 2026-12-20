@@ -2,10 +2,14 @@
 
 import { useTranslations } from "next-intl";
 import { useActionState, useEffect, useRef, useState, type FormEvent } from "react";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Icon } from "@/components/ui/Icon";
-import { Spinner } from "@/components/ui/Spinner";
+import { Input } from "@/components/ui/input";
 import { SubmitButton } from "@/components/ui/SubmitButton";
+import { Textarea } from "@/components/ui/textarea";
 import { INVITE_LIMIT } from "@/lib/invites";
 import { cancelInvite, invitePerson, type InviteState } from "./actions";
 
@@ -31,16 +35,23 @@ export function InviteSection({ invites, loginUrl }: { invites: SentInvite[]; lo
       {left > 0 ? (
         <form ref={formRef} action={action} className="grid gap-2">
           <div className="flex flex-wrap items-end gap-2.5">
-            <label className="field min-w-0 flex-1 basis-60">
-              {t("inviteEmail")}
-              <input name="email" type="email" required autoComplete="off" placeholder={t("inviteEmailPlaceholder")} />
-            </label>
-            <button type="submit" className="btn btn-primary" disabled={pending} aria-busy={pending || undefined}>
-              {pending ? <Spinner /> : <Icon name="send" />}
+            <Field className="min-w-0 flex-1 basis-60">
+              <FieldLabel htmlFor="invite-email">{t("inviteEmail")}</FieldLabel>
+              <Input
+                id="invite-email"
+                name="email"
+                type="email"
+                required
+                autoComplete="off"
+                placeholder={t("inviteEmailPlaceholder")}
+                aria-describedby="invite-left"
+              />
+            </Field>
+            <Button type="submit" variant="primary" icon="send" busy={pending}>
               {t("invite")}
-            </button>
+            </Button>
           </div>
-          <p className="hint">{t("inviteLeft", { count: left })}</p>
+          <FieldDescription id="invite-left">{t("inviteLeft", { count: left })}</FieldDescription>
         </form>
       ) : (
         <p className="text-sm text-soft">{t("inviteNoneLeft", { count: INVITE_LIMIT })}</p>
@@ -48,9 +59,13 @@ export function InviteSection({ invites, loginUrl }: { invites: SentInvite[]; lo
 
       <div role="status" aria-live="polite">
         {state.error ? (
-          <p className="text-sm text-danger">{t(`inviteErrors.${state.error}`)}</p>
+          <Alert inline variant="destructive" role="none">
+            {t(`inviteErrors.${state.error}`)}
+          </Alert>
         ) : state.already ? (
-          <p className="text-sm text-body">{t("inviteAlready", { email: state.already })}</p>
+          <Alert inline role="none">
+            {t("inviteAlready", { email: state.already })}
+          </Alert>
         ) : state.invited ? (
           <InviteLink email={state.invited} emailed={Boolean(state.emailed)} url={loginUrl} />
         ) : null}
@@ -93,28 +108,27 @@ function InviteLink({ email, emailed, url }: { email: string; emailed: boolean; 
         </span>
         <span className="block font-normal text-soft">{emailed ? t("invitedEmailedHint") : t("invitedHint")}</span>
       </label>
-      <textarea
+      <Textarea
         id="invite-message"
         readOnly
         rows={3}
         value={message}
         onFocus={(e) => e.target.select()}
-        className="w-full min-w-0 resize-none rounded-lg border-[1.5px] border-line bg-surface px-3 py-2 text-ui"
+        className="resize-none text-ui"
       />
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" className="btn btn-sm btn-primary" onClick={copy}>
-          <Icon name={copied ? "check" : "link"} size={16} />
+        <Button size="sm" variant="primary" icon={copied ? "check" : "link"} onClick={copy}>
           {copied ? t("inviteCopied") : t("inviteCopy")}
-        </button>
+        </Button>
         {canShare && (
-          <button
-            type="button"
-            className="btn btn-sm btn-white"
+          <Button
+            size="sm"
+            variant="outline"
+            icon="send"
             onClick={() => navigator.share({ title: "Trip Atlas", text: message }).catch(() => null)}
           >
-            <Icon name="send" size={16} />
             {t("inviteShare")}
-          </button>
+          </Button>
         )}
       </div>
     </div>
@@ -159,7 +173,7 @@ function InviteList({ invites }: { invites: SentInvite[] }) {
               <>
                 <span className="text-sm text-soft">{t("invitePending")}</span>
                 <form action={cancelInvite.bind(null, i.email)} onSubmit={askFirst(i.email)}>
-                  <SubmitButton icon="x" className="btn btn-sm btn-white">
+                  <SubmitButton icon="x" size="sm" variant="outline">
                     {t("inviteCancel")}
                   </SubmitButton>
                 </form>

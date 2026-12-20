@@ -40,7 +40,7 @@ export default async function ConfirmPage({
             <input type="hidden" name="token_hash" value={token_hash ?? ""} />
             <input type="hidden" name="type" value={type ?? "email"} />
             <input type="hidden" name="next" value={safeNext(next)} />
-            <SubmitButton icon="right" className="btn btn-primary w-full">
+            <SubmitButton icon="right" variant="primary" className="w-full">
               {t("continue")}
             </SubmitButton>
           </form>

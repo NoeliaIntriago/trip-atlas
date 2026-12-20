@@ -4,8 +4,9 @@ import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 import { saveProfile, type ProfileState } from "@/app/profile/actions";
 import { ProfileFields } from "@/components/ProfileFields";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/Icon";
-import { Spinner } from "@/components/ui/Spinner";
 import type { Profile } from "@/lib/types";
 
 export function SettingsForm({ profile }: { profile: Profile }) {
@@ -16,20 +17,23 @@ export function SettingsForm({ profile }: { profile: Profile }) {
     <form action={action} className="grid gap-[18px]">
       <ProfileFields profile={profile} fieldErrors={state.fieldErrors} />
       <div className="flex flex-wrap items-center gap-4">
-        <button type="submit" className="btn btn-primary" disabled={pending} aria-busy={pending || undefined}>
-          {pending ? <Spinner /> : <Icon name="save" />}
+        <Button type="submit" variant="primary" icon="save" busy={pending}>
           {pending ? t("saving") : t("save")}
-        </button>
-        <p role="status" className="text-sm">
-          {state.error ? (
-            <span className="text-danger">{tp(`errors.${state.error}` as "errors.saveFailed")}</span>
-          ) : state.saved ? (
-            <span className="inline-flex items-center gap-1.5 text-ok">
-              <Icon name="check" size={16} />
-              {t("saved")}
-            </span>
-          ) : null}
-        </p>
+        </Button>
+        {state.error ? (
+          <Alert inline variant="destructive">
+            {tp(`errors.${state.error}` as "errors.saveFailed")}
+          </Alert>
+        ) : (
+          <Alert inline variant="success">
+            {state.saved && (
+              <>
+                <Icon name="check" size={16} />
+                {t("saved")}
+              </>
+            )}
+          </Alert>
+        )}
       </div>
     </form>
   );

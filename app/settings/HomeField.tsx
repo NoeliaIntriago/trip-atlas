@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { removeHome, saveHome } from "@/app/profile/actions";
 import { PlaceSearch } from "@/components/PlaceSearch";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { FieldDescription } from "@/components/ui/field";
 import { Icon } from "@/components/ui/Icon";
 import { Spinner } from "@/components/ui/Spinner";
 import type { Home, Place } from "@/lib/types";
@@ -40,20 +43,12 @@ export function HomeField({ home }: { home: Home | null }) {
             {home.name}
           </span>
           <div className="flex gap-2">
-            <button type="button" className="btn btn-sm" onClick={() => setChanging(true)} disabled={pending}>
-              <Icon name="edit" />
+            <Button size="sm" icon="edit" onClick={() => setChanging(true)} disabled={pending}>
               {t("homeChange")}
-            </button>
-            <button
-              type="button"
-              className="btn btn-sm"
-              onClick={() => run(removeHome)}
-              disabled={pending}
-              aria-busy={pending || undefined}
-            >
-              {pending ? <Spinner /> : <Icon name="x" />}
+            </Button>
+            <Button size="sm" icon="x" onClick={() => run(removeHome)} busy={pending}>
               {t("homeRemove")}
-            </button>
+            </Button>
           </div>
         </div>
       ) : (
@@ -67,19 +62,18 @@ export function HomeField({ home }: { home: Home | null }) {
           )}
           {home && (
             <div>
-              <button type="button" className="btn btn-sm" onClick={() => setChanging(false)}>
-                <Icon name="x" />
+              <Button size="sm" icon="x" onClick={() => setChanging(false)}>
                 {t("homeKeep")}
-              </button>
+              </Button>
             </div>
           )}
         </div>
       )}
-      <p className="hint">{t("homeHint")}</p>
+      <FieldDescription>{t("homeHint")}</FieldDescription>
       {failed && (
-        <p role="alert" className="text-sm text-danger">
+        <Alert inline variant="destructive">
           {t("homeFailed")}
-        </p>
+        </Alert>
       )}
     </div>
   );
