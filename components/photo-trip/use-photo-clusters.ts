@@ -54,6 +54,7 @@ export function usePhotoClusters() {
   // Suggested excursions turned back into plain stops ("Separar en paradas").
   const [separated, setSeparated] = useState<Set<string>>(new Set());
   const [title, setTitle] = useState("");
+  const [fromHome, setFromHome] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [tripId, setTripId] = useState<string | null>(null);
   const [creating, startCreate] = useTransition();
@@ -267,6 +268,7 @@ export function usePhotoClusters() {
       ]);
     const payload = {
       title: name,
+      from_home: fromHome,
       start_date: span.from ?? "",
       end_date: span.to ?? "",
       excursions: excursions.map(({ key: _key, ...e }) => e), // eslint-disable-line @typescript-eslint/no-unused-vars
@@ -331,6 +333,8 @@ export function usePhotoClusters() {
     setSeparated,
     title,
     setTitle,
+    fromHome,
+    setFromHome,
     error,
     tripId,
     creating,
