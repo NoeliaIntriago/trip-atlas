@@ -1,2 +1,5 @@
 # Also skips everything in .gitignore.
 package-lock.json
+
+# Written from release notes by .github/workflows/changelog.yml.
+CHANGELOG.md
