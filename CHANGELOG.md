@@ -2,6 +2,10 @@
 
 What changed in each release of Trip Atlas, newest first.
 
+## [v0.3.1](https://github.com/NoeliaIntriago/trip-atlas/releases/tag/v0.3.1) (2026-12-20)
+
+- README: live address, deploy steps and releases (#10)
+
 ## [v0.3.0](https://github.com/NoeliaIntriago/trip-atlas/releases/tag/v0.3.0) (2026-12-20)
 
 ### New
