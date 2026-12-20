@@ -2,6 +2,12 @@
 
 What changed in each release of Trip Atlas, newest first.
 
+## [v0.6.0](https://github.com/NoeliaIntriago/trip-atlas/releases/tag/v0.6.0) (2026-12-20)
+
+### New
+
+- Split the special components and add toasts, cards and checkboxes (#13)
+
 ## [v0.5.0](https://github.com/NoeliaIntriago/trip-atlas/releases/tag/v0.5.0) (2026-12-20)
 
 ### New
