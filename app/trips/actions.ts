@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { tripFolder } from "@/lib/photos";
 import { deletePrefix } from "@/lib/r2";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getAuth } from "@/lib/supabase/server";
 import { tripSchema } from "@/lib/validation";
 
 /** error and fieldErrors hold keys under "errors" in messages/*.json. */
@@ -119,9 +119,7 @@ export async function setFavorite(tripId: string, favorite: boolean): Promise<bo
 export async function deleteTrip(tripId: string) {
   const id = z.uuid().safeParse(tripId);
   if (!id.success) redirect("/atlas");
-  const supabase = await createClient();
-  const { data: claims } = await supabase.auth.getClaims();
-  const userId = claims?.claims?.sub as string | undefined;
+  const { supabase, userId } = await getAuth();
   if (!userId) {
     console.error("delete trip: no session");
     redirect(`/trips/${id.data}/edit?error=delete`);

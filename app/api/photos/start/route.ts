@@ -1,16 +1,14 @@
 import { NextResponse } from "next/server";
 import { photoKeys, QUOTA_BYTES, startSchema } from "@/lib/photos";
 import { signUpload } from "@/lib/r2";
-import { createClient } from "@/lib/supabase/server";
+import { getAuth } from "@/lib/supabase/server";
 
 /**
  * Step 1 of an upload: checks the trip is yours and you have room, then returns
  * links to upload the resized photo and its thumbnail straight to R2.
  */
 export async function POST(request: Request) {
-  const supabase = await createClient();
-  const { data: claims } = await supabase.auth.getClaims();
-  const userId = claims?.claims?.sub as string | undefined;
+  const { supabase, userId } = await getAuth();
   if (!userId) return NextResponse.json({ error: "auth" }, { status: 401 });
 
   const body = startSchema.safeParse(await request.json().catch(() => null));

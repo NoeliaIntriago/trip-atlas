@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { signView } from "@/lib/r2";
-import { createClient } from "@/lib/supabase/server";
+import { getAuth } from "@/lib/supabase/server";
 
 /**
  * One of your photos, served from the app's own address. The collage draws photos on a canvas,
@@ -10,9 +10,8 @@ import { createClient } from "@/lib/supabase/server";
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const id = z.uuid().safeParse((await params).id);
   if (!id.success) return new Response(null, { status: 404 });
-  const supabase = await createClient();
-  const { data: claims } = await supabase.auth.getClaims();
-  if (!claims?.claims?.sub) return new Response(null, { status: 401 });
+  const { supabase, userId } = await getAuth();
+  if (!userId) return new Response(null, { status: 401 });
   const { data } = await supabase.from("photos").select("storage_key").eq("id", id.data).maybeSingle();
   if (!data) return new Response(null, { status: 404 });
 

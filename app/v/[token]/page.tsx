@@ -7,7 +7,7 @@ import { Logo } from "@/components/AppHeader";
 import { TripView } from "@/components/TripView";
 import { formatRange, sortTrips } from "@/lib/geo";
 import { routeLabel } from "@/lib/route";
-import { createClient } from "@/lib/supabase/server";
+import { getAuth } from "@/lib/supabase/server";
 import { signPhotos, type PhotoRow } from "@/lib/trip-photos";
 import type { Excursion, Stop, Trip, Units } from "@/lib/types";
 
@@ -24,14 +24,12 @@ type Shared = {
 /** A private trip opened with its secret link ("Compartir con enlace"), signed in or not. */
 const loadShared = cache(async (token: string) => {
   if (!/^[A-Za-z0-9_-]{16,64}$/.test(token)) notFound();
-  const supabase = await createClient();
+  const { supabase, userId: viewer } = await getAuth();
   const { data, error } = await supabase.rpc("get_shared_trip", { p_token: token });
   if (error) console.error(`shared trip failed: ${error.code} ${error.message}`);
   const shared = data as Shared | null;
   if (!shared?.trip) notFound();
   const [trip] = sortTrips([{ ...shared.trip, stops: shared.stops, excursions: shared.excursions }]);
-  const { data: claims } = await supabase.auth.getClaims();
-  const viewer = claims?.claims?.sub as string | undefined;
   return {
     trip,
     photos: shared.photos,

@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { cache } from "react";
-import { createClient } from "@/lib/supabase/server";
+import { getAuth } from "@/lib/supabase/server";
 import { PROFILE_SELECT, type Home, type Profile } from "@/lib/types";
 
 /**
@@ -8,11 +8,8 @@ import { PROFILE_SELECT, type Home, type Profile } from "@/lib/types";
  * Sends signed-out visitors to the sign-in page.
  */
 export const requireProfile = cache(async (next = "/atlas") => {
-  const supabase = await createClient();
-  const { data: claims } = await supabase.auth.getClaims();
-  const userId = claims?.claims?.sub as string | undefined;
+  const { supabase, userId, email } = await getAuth();
   if (!userId) redirect(`/login?next=${encodeURIComponent(next)}`);
-  const email = (claims?.claims?.email as string | undefined) ?? "";
 
   const [{ data, error }, homeRes] = await Promise.all([
     supabase.from("profiles").select(PROFILE_SELECT).eq("id", userId).maybeSingle(),

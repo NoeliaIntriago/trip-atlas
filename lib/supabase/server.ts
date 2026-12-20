@@ -23,9 +23,20 @@ export async function createClient() {
   });
 }
 
-/** The signed-in user's id, or null. Verifies the token's signature. */
-export async function getUserId() {
+/**
+ * A Supabase client plus who is signed in: their id and email, or null and "" when signed out.
+ * Verifies the token's signature locally (it doesn't ask Supabase), so a token from a session that
+ * was signed out elsewhere keeps working until it expires, within the hour.
+ */
+export async function getAuth() {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
-  return (data?.claims?.sub as string | undefined) ?? null;
+  const userId = (data?.claims?.sub as string | undefined) ?? null;
+  const email = (data?.claims?.email as string | undefined) ?? "";
+  return { supabase, userId, email };
+}
+
+/** The signed-in user's id, or null. */
+export async function getUserId() {
+  return (await getAuth()).userId;
 }

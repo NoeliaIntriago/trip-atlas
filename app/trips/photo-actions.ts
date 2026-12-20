@@ -3,16 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { deleteObject } from "@/lib/r2";
-import { createClient } from "@/lib/supabase/server";
+import { getAuth } from "@/lib/supabase/server";
 
 /** Result of a photo action; error is a key under "photos.errors". */
 export type PhotoActionResult = { ok: true } | { ok: false; error: string };
-
-async function signedIn() {
-  const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
-  return { supabase, userId: (data?.claims?.sub as string | undefined) ?? null };
-}
 
 function refresh(tripId: string) {
   revalidatePath(`/trips/${tripId}`);
@@ -22,7 +16,7 @@ function refresh(tripId: string) {
 
 export async function deletePhoto(photoId: string): Promise<PhotoActionResult> {
   if (!z.uuid().safeParse(photoId).success) return { ok: false, error: "server" };
-  const { supabase, userId } = await signedIn();
+  const { supabase, userId } = await getAuth();
   if (!userId) return { ok: false, error: "auth" };
   const { data, error } = await supabase
     .from("photos")
@@ -47,7 +41,7 @@ export async function setPhotoStop(photoId: string, stopId: string | null): Prom
   if (!z.uuid().safeParse(photoId).success || (stopId !== null && !z.uuid().safeParse(stopId).success)) {
     return { ok: false, error: "server" };
   }
-  const { supabase, userId } = await signedIn();
+  const { supabase, userId } = await getAuth();
   if (!userId) return { ok: false, error: "auth" };
   // The database refuses a stop from another trip.
   const { data, error } = await supabase
@@ -69,7 +63,7 @@ export async function setCover(tripId: string, photoId: string | null): Promise<
   if (!z.uuid().safeParse(tripId).success || (photoId !== null && !z.uuid().safeParse(photoId).success)) {
     return { ok: false, error: "server" };
   }
-  const { supabase, userId } = await signedIn();
+  const { supabase, userId } = await getAuth();
   if (!userId) return { ok: false, error: "auth" };
   // The database refuses a photo from another trip.
   // A new cover starts centred.
@@ -93,7 +87,7 @@ export async function setCoverFocus(tripId: string, x: number, y: number): Promi
   if (!z.uuid().safeParse(tripId).success || !pct.safeParse(x).success || !pct.safeParse(y).success) {
     return { ok: false, error: "server" };
   }
-  const { supabase, userId } = await signedIn();
+  const { supabase, userId } = await getAuth();
   if (!userId) return { ok: false, error: "auth" };
   const { data, error } = await supabase
     .from("trips")

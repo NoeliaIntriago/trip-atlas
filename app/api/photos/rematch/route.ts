@@ -2,7 +2,7 @@ import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { rematchStops } from "@/lib/photos";
-import { createClient } from "@/lib/supabase/server";
+import { getAuth } from "@/lib/supabase/server";
 
 const body = z.object({ tripId: z.uuid(), photoIds: z.array(z.uuid()).min(1).max(1000) });
 
@@ -11,9 +11,7 @@ const body = z.object({ tripId: z.uuid(), photoIds: z.array(z.uuid()).min(1).max
  * go between its neighbours in time. Photos moved by hand are never in a batch.
  */
 export async function POST(request: Request) {
-  const supabase = await createClient();
-  const { data: claims } = await supabase.auth.getClaims();
-  const userId = claims?.claims?.sub as string | undefined;
+  const { supabase, userId } = await getAuth();
   if (!userId) return NextResponse.json({ error: "auth" }, { status: 401 });
   const parsed = body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "invalid" }, { status: 400 });
