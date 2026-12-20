@@ -1,0 +1,38 @@
+name: Changelog
+
+# When a release is published, add its notes to the top of CHANGELOG.md on main.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+concurrency: changelog
+
+jobs:
+  changelog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Add the release notes
+        env:
+          RELEASE_NAME: ${{ github.event.release.name || github.event.release.tag_name }}
+          RELEASE_DATE: ${{ github.event.release.published_at }}
+          RELEASE_URL: ${{ github.event.release.html_url }}
+          RELEASE_BODY: ${{ github.event.release.body }}
+        run: node .github/scripts/add-release-to-changelog.mjs
+      - name: Commit
+        run: |
+          git diff --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Changelog for $RELEASE_NAME"
+          git push
+        env:
+          RELEASE_NAME: ${{ github.event.release.name || github.event.release.tag_name }}

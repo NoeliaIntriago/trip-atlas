@@ -1,0 +1,24 @@
+# Keeps a draft release on GitHub's Releases page up to date with every PR merged into main.
+# Publishing the draft copies its notes into CHANGELOG.md (see workflows/changelog.yml).
+name-template: "v$RESOLVED_VERSION"
+tag-template: "v$RESOLVED_VERSION"
+category-template: "### $TITLE"
+categories:
+  - title: "New"
+    labels: [enhancement]
+  - title: "Fixes"
+    labels: [bug]
+  - title: "Docs"
+    labels: [documentation]
+change-template: "- $TITLE (#$NUMBER)"
+change-title-escapes: '\<*_&#@`'
+no-changes-template: "- No changes"
+# The next version goes up by one patch number, unless a PR has one of these labels.
+version-resolver:
+  major:
+    labels: [major]
+  minor:
+    labels: [minor, enhancement]
+  default: patch
+template: |
+  $CHANGES
