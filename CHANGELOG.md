@@ -2,6 +2,12 @@
 
 What changed in each release of Trip Atlas, newest first.
 
+## [v0.3.0](https://github.com/NoeliaIntriago/trip-atlas/releases/tag/v0.3.0) (2026-12-20)
+
+### New
+
+- Add the core shadcn components and move Ajustes onto them (#9)
+
 ## [v0.2.0](https://github.com/NoeliaIntriago/trip-atlas/releases/tag/v0.2.0) (2026-12-20)
 
 ### New
