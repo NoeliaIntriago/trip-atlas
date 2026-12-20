@@ -7,6 +7,7 @@ import { AtlasMap, flashCard, type MapTrip, type MapWish } from "@/components/At
 import { Postcard } from "@/components/Postcard";
 import { Toggle } from "@/components/ui/toggle";
 import { single, ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { Empty, EmptyDescription } from "@/components/ui/empty";
 import { Icon } from "@/components/ui/Icon";
 import { filterTrips, formatRange, parseDay, presetRange, tripDays, tripYears, type MonthRange } from "@/lib/geo";
 import type { Home, Trip } from "@/lib/types";
@@ -204,8 +205,8 @@ export function AtlasView({
         <p className="mt-2 mb-5 text-meta text-soft">{t("filter.note")}</p>
 
         {shown.length === 0 ? (
-          <div className="grid justify-items-start gap-3 rounded-card border-2 border-dashed border-line p-8">
-            <p className="text-body">{favoritesOnly && !favoriteCount ? t("noFavorites") : t("filter.none")}</p>
+          <Empty>
+            <EmptyDescription>{favoritesOnly && !favoriteCount ? t("noFavorites") : t("filter.none")}</EmptyDescription>
             <Button
               onClick={() => {
                 setFavoritesOnly(false);
@@ -216,7 +217,7 @@ export function AtlasView({
             >
               {t("filter.clear")}
             </Button>
-          </div>
+          </Empty>
         ) : (
           <>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

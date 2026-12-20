@@ -1,6 +1,7 @@
 import { PageSkeleton } from "@/components/ui/PageSkeleton";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageContainer } from "@/components/ui/PageContainer";
+import { Card } from "@/components/ui/card";
 
 export default function Loading() {
   return (
@@ -25,7 +26,7 @@ export default function Loading() {
         <Skeleton className="mb-7 h-[60px] rounded-card" />
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="postcard">
+            <Card key={i}>
               <Skeleton className="h-[200px] rounded-none" />
               <div className="grid gap-2.5 px-[18px] pt-4 pb-[18px]">
                 <Skeleton className="h-3.5 w-2/5" />
@@ -33,7 +34,7 @@ export default function Loading() {
                 <Skeleton className="h-4 w-3/5" />
                 <Skeleton className="h-4 w-full" />
               </div>
-            </div>
+            </Card>
           ))}
         </div>
       </PageContainer>

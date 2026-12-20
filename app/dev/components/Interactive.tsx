@@ -27,6 +27,9 @@ import {
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Icon } from "@/components/ui/Icon";
 import { Toggle } from "@/components/ui/toggle";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Empty, EmptyDescription, EmptyTitle } from "@/components/ui/empty";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { toast } from "@/components/ui/toast";
 import { StopPhotos, TripPhotosProvider } from "@/components/TripPhotos";
 import type { TripPhoto } from "@/lib/trip-photos";
@@ -56,6 +59,8 @@ export function Interactive() {
   const [query, setQuery] = useState("");
   const [picked, setPicked] = useState("");
   const [answer, setAnswer] = useState("");
+  const [check, setCheck] = useState(false);
+  const [sent, setSent] = useState("");
   const [ask, confirmDialog] = useConfirm();
 
   return (
@@ -159,6 +164,40 @@ export function Interactive() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+      </Group>
+
+      <Group title="Checkbox, RadioGroup, Empty">
+        <form
+          className="grid gap-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            setSent(JSON.stringify(Object.fromEntries(new FormData(e.currentTarget))));
+          }}
+        >
+          <label className="flex min-h-10 items-center gap-2.5 text-ui">
+            <Checkbox checked={check} onCheckedChange={setCheck} />
+            Mostrar el mapa
+          </label>
+          <RadioGroup name="units" defaultValue="km" className="flex gap-2.5">
+            {["km", "mi"].map((u) => (
+              <label
+                key={u}
+                className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-line px-4 font-semibold has-data-checked:border-primary"
+              >
+                <RadioGroupItem value={u} />
+                {u === "km" ? "Kilómetros" : "Millas"}
+              </label>
+            ))}
+          </RadioGroup>
+          <Button type="submit" icon="send" size="sm">
+            Enviar
+          </Button>
+          {sent && <code className="text-sm">{sent}</code>}
+        </form>
+        <Empty>
+          <EmptyTitle>Aún no hay deseos</EmptyTitle>
+          <EmptyDescription>Guarda lugares que quieras visitar.</EmptyDescription>
+        </Empty>
       </Group>
 
       <Group title="Toast, fotos del viaje">

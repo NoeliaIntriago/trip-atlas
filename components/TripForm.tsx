@@ -11,6 +11,7 @@ import { PhotoUploader } from "@/components/PhotoUploader";
 import { PlaceSearch } from "@/components/PlaceSearch";
 import { DateField } from "@/components/ui/DateField";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Icon } from "@/components/ui/Icon";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { findReturn, nightsAway, saveOrder } from "@/lib/excursions";
@@ -32,6 +33,7 @@ import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Alert } from "@/components/ui/alert";
+import { WithTooltip } from "@/components/ui/tooltip";
 
 type DraftStop = {
   key: string;
@@ -436,13 +438,14 @@ export function TripForm({
           />
           {s.excursion_id && (
             // Back to the main route; × deletes it from the trip.
-            <Button
-              size="icon"
-              onClick={() => takeOut(s)}
-              aria-label={t(s.fromRoute ? "backToRoute" : "takeOut", { place: s.place_name })}
-              title={t(s.fromRoute ? "backToRoute" : "takeOut", { place: s.place_name })}
-              icon={<Icon name="undo" size={16} />}
-            />
+            <WithTooltip label={t(s.fromRoute ? "backToRoute" : "takeOut", { place: s.place_name })}>
+              <Button
+                size="icon"
+                onClick={() => takeOut(s)}
+                aria-label={t(s.fromRoute ? "backToRoute" : "takeOut", { place: s.place_name })}
+                icon={<Icon name="undo" size={16} />}
+              />
+            </WithTooltip>
           )}
           {!s.fromRoute && (
             <Button
@@ -937,12 +940,7 @@ export function TripForm({
               )}
               <p className="text-meta text-soft">{t("routeHint")}</p>
               <label className="flex min-h-11 items-start gap-3 border-t border-line pt-3">
-                <input
-                  type="checkbox"
-                  className="mt-0.5 size-5 shrink-0 accent-primary"
-                  checked={fromHome}
-                  onChange={(e) => setFromHome(e.target.checked)}
-                />
+                <Checkbox className="mt-0.5" checked={fromHome} onCheckedChange={setFromHome} />
                 <span className="grid gap-0.5">
                   <span className="font-semibold">{t("fromHome")}</span>
                   <span className="text-meta text-soft">

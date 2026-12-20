@@ -7,6 +7,7 @@ import { AtlasMap } from "@/components/AtlasMap";
 import { PhotoUploader } from "@/components/PhotoUploader";
 import { FileDrop, FileInput } from "@/components/ui/file-drop";
 import { cn } from "@/lib/utils";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Icon } from "@/components/ui/Icon";
 import { Spinner } from "@/components/ui/spinner";
 import { formatDay } from "@/lib/geo";
@@ -31,6 +32,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Alert } from "@/components/ui/alert";
+import { WithTooltip } from "@/components/ui/tooltip";
 
 type PlaceName = { name: string; region: string | null; country: string | null; country_code: string | null };
 type Phase = "pick" | "reading" | "review" | "uploading";
@@ -393,19 +395,18 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
           dropOver === c.id ? "border-primary bg-primary-soft ring-2 ring-primary" : "border-line"
         } ${isKept ? "" : "opacity-60"}`}
       >
-        <input
-          type="checkbox"
+        <Checkbox
           aria-label={t("keep", { place: nameOf(c.id) })}
           checked={isKept}
-          onChange={(e) =>
+          onCheckedChange={(on) =>
             setKept((s) => {
               const next = new Set(s);
-              if (e.target.checked) next.add(c.id);
+              if (on) next.add(c.id);
               else next.delete(c.id);
               return next;
             })
           }
-          className="mt-1 size-[22px] accent-primary"
+          className="mt-1 size-[22px]"
         />
         <div className="grid min-w-0 gap-2">
           <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
@@ -425,16 +426,17 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
               {keys.length ? `${range(current(c))} · ${tp("count", { count: keys.length })}` : t("emptyStop")}
             </span>
             {canSplit(c) && (
-              <Button
-                title={t("splitHint")}
-                aria-label={t("splitStop", { place: nameOf(c.id) })}
-                onClick={() => split(c)}
-                size="sm"
-                icon={<Icon name="pin" size={14} />}
-                className="min-h-8 px-3 text-meta"
-              >
-                {t("split")}
-              </Button>
+              <WithTooltip label={t("splitHint")}>
+                <Button
+                  aria-label={t("splitStop", { place: nameOf(c.id) })}
+                  onClick={() => split(c)}
+                  size="sm"
+                  icon={<Icon name="pin" size={14} />}
+                  className="min-h-8 px-3 text-meta"
+                >
+                  {t("split")}
+                </Button>
+              </WithTooltip>
             )}
           </div>
           {keys.length > 0 && tiles(keys, c.id, nameOf(c.id))}

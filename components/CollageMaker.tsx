@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { Empty, EmptyDescription } from "@/components/ui/empty";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Icon } from "@/components/ui/Icon";
 import { colors } from "@/lib/colors";
 import {
@@ -262,12 +264,12 @@ export function CollageMaker({ trip, photos }: { trip: CollageTrip; photos: Coll
       </div>
 
       {photos.length === 0 ? (
-        <div className="grid justify-items-start gap-3 rounded-card border-2 border-dashed border-line p-8">
-          <p className="text-body">{t("noPhotos")}</p>
+        <Empty>
+          <EmptyDescription>{t("noPhotos")}</EmptyDescription>
           <ButtonLink href={`/trips/${trip.id}/photos`} size="sm" icon={<Icon name="camera" size={16} />}>
             {t("addPhotos")}
           </ButtonLink>
-        </div>
+        </Empty>
       ) : (
         <div className="flex flex-wrap items-start gap-10">
           <section
@@ -420,12 +422,10 @@ export function CollageMaker({ trip, photos }: { trip: CollageTrip; photos: Coll
                 .filter(([key]) => layout !== "label" || key === "sign")
                 .map(([key, label, disabled]) => (
                   <label key={key} className="flex min-h-10 items-center gap-2.5 text-ui">
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       checked={show[key]}
                       disabled={disabled}
-                      onChange={(e) => setShow((s) => ({ ...s, [key]: e.target.checked }))}
-                      className="size-5 accent-primary"
+                      onCheckedChange={(on) => setShow((s) => ({ ...s, [key]: on }))}
                     />
                     {label}
                   </label>
