@@ -2,6 +2,10 @@
 
 What changed in each release of Trip Atlas, newest first.
 
+## [v0.6.1](https://github.com/NoeliaIntriago/trip-atlas/releases/tag/v0.6.1) (2026-12-20)
+
+- Split the big form and photo files (#14)
+
 ## [v0.6.0](https://github.com/NoeliaIntriago/trip-atlas/releases/tag/v0.6.0) (2026-12-20)
 
 ### New
