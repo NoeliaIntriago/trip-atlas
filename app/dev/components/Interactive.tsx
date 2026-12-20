@@ -96,7 +96,18 @@ export function Interactive() {
               </DropdownMenuSubContent>
             </DropdownMenuSub>
             <DropdownMenuSeparator />
-            <DropdownMenuItem variant="destructive">
+            <DropdownMenuItem
+              variant="destructive"
+              onClick={async () => {
+                const yes = await ask({
+                  title: "¿Eliminar la excursión?",
+                  confirm: "Eliminar",
+                  icon: "trash",
+                  danger: true,
+                });
+                setAnswer(yes ? "Sí" : "No");
+              }}
+            >
               <Icon name="trash" size={16} />
               Eliminar excursión
             </DropdownMenuItem>

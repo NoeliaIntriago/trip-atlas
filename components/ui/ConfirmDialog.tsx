@@ -23,6 +23,18 @@ export type ConfirmOptions = {
 };
 
 /**
+ * What should get the focus back after the box closes: what has it now, or, when that is a row
+ * of a menu that is about to close (Delete in "Más opciones"), the button that opened the menu.
+ */
+function focusTarget(): HTMLElement | null {
+  const active = document.activeElement;
+  if (!(active instanceof HTMLElement)) return null;
+  const menu = active.closest<HTMLElement>("[role=menu]");
+  const trigger = menu?.id ? document.querySelector<HTMLElement>(`[aria-controls="${CSS.escape(menu.id)}"]`) : null;
+  return trigger ?? active;
+}
+
+/**
  * "Are you sure?" in the app's own style, in place of the browser's box. `ask(...)` opens it and
  * resolves true or false; put `dialog` anywhere in the component. Escape cancels; a click outside
  * does nothing. The keyboard stays inside while it's open and goes back to where it was after.
@@ -42,7 +54,7 @@ export function useConfirm(): [(o: ConfirmOptions) => Promise<boolean>, ReactNod
       new Promise<boolean>((resolve) => {
         answer.current?.(false);
         answer.current = resolve;
-        returnTo.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        returnTo.current = focusTarget();
         setOpts(o);
         setOpen(true);
       }),
