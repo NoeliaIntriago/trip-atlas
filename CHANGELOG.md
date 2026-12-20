@@ -1,3 +1,12 @@
 # Changelog
 
 What changed in each release of Trip Atlas, newest first.
+
+## [v0.1.0](https://github.com/NoeliaIntriago/trip-atlas/releases/tag/v0.1.0) (2026-12-20)
+
+- Automatic release notes and CHANGELOG.md (#6)
+- Finish the smaller auth review items (#5)
+- Place label collage design (#4)
+- Email invites, and clearer sign-in link errors (#3)
+- Invite people from Settings (#2)
+- Fix auth findings before launch (#1)
