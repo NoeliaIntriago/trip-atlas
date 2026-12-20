@@ -24,7 +24,8 @@
     "loading": "Cargando…",
     "pickDate": "Elegir fecha",
     "clearDate": "Quitar fecha",
-    "backToTop": "Volver arriba"
+    "backToTop": "Volver arriba",
+    "close": "Cerrar"
   },
   "home": {
     "title": "Cada viaje que has hecho, en un solo mapa.",
@@ -392,7 +393,6 @@
     "isCover": "Es la portada",
     "delete": "Eliminar",
     "deleteConfirm": "¿Eliminar esta foto?",
-    "keep": "No, dejarla",
     "close": "Cerrar",
     "previous": "Foto anterior",
     "next": "Foto siguiente",

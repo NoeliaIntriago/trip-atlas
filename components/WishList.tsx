@@ -5,14 +5,17 @@ import { useState } from "react";
 import { addWish, deleteWish, setWishNote } from "@/app/wishes/actions";
 import { AtlasMap, type MapTrip } from "@/components/AtlasMap";
 import { PlaceSearch } from "@/components/PlaceSearch";
+import { Empty, EmptyDescription, EmptyTitle } from "@/components/ui/empty";
 import { Icon } from "@/components/ui/Icon";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
-import { Stamp, tripGradient } from "@/components/ui/Stamp";
+import { Stamp } from "@/components/ui/Stamp";
+import { tripGradient } from "@/lib/trip-gradient";
 import { haversineKm } from "@/lib/geo";
 import type { Place, Wish } from "@/lib/types";
 import { PageContainer } from "@/components/ui/PageContainer";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
+import { Card } from "@/components/ui/card";
 
 /** The "Por visitar" page: add places, see them on the map, write a note, and turn one into a trip once you've been ("Ya lo visité"). */
 export function WishList({ initial, trips, loadFailed }: { initial: Wish[]; trips: MapTrip[]; loadFailed: boolean }) {
@@ -95,10 +98,10 @@ export function WishList({ initial, trips, loadFailed }: { initial: Wish[]; trip
             {t("loadError")}
           </Alert>
         ) : wishes.length === 0 ? (
-          <div className="grid justify-items-start gap-2 rounded-card border-2 border-dashed border-line p-8">
-            <p className="text-lead font-semibold">{t("emptyTitle")}</p>
-            <p className="max-w-[56ch] text-body">{t("emptyBody")}</p>
-          </div>
+          <Empty className="gap-2">
+            <EmptyTitle>{t("emptyTitle")}</EmptyTitle>
+            <EmptyDescription>{t("emptyBody")}</EmptyDescription>
+          </Empty>
         ) : (
           <ul className="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-5">
             {wishes.map((w) => (
@@ -157,7 +160,7 @@ function WishCard({ wish, onChange, onRemoved }: { wish: Wish; onChange: (w: Wis
   }
 
   return (
-    <li id={`wish-${wish.id}`} className="postcard scroll-mt-5">
+    <Card as="li" id={`wish-${wish.id}`} className="scroll-mt-5">
       <div className="relative h-[140px]" style={{ background: tripGradient(wish.id) }}>
         <div className="absolute top-2.5 right-2.5 opacity-85">
           <Stamp code={wish.country_code ?? "?"} year={t("soon")} size={46} />
@@ -256,6 +259,6 @@ function WishCard({ wish, onChange, onRemoved }: { wish: Wish; onChange: (w: Wis
         )}
       </div>
       {dialog}
-    </li>
+    </Card>
   );
 }

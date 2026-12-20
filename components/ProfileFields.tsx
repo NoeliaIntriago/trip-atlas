@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { checkUsername } from "@/app/profile/actions";
 import { Field, FieldDescription, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/input";
 import type { Profile } from "@/lib/types";
@@ -103,23 +104,17 @@ export function ProfileFields({
 
       <FieldSet>
         <FieldLegend>{t("units")}</FieldLegend>
-        <div className="flex flex-wrap gap-2.5">
+        <RadioGroup name="units" defaultValue={profile.units} className="flex flex-wrap gap-2.5">
           {(["km", "mi"] as const).map((u) => (
             <label
               key={u}
-              className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-line px-4 font-semibold has-checked:border-primary"
+              className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-line px-4 font-semibold has-data-checked:border-primary"
             >
-              <input
-                type="radio"
-                name="units"
-                value={u}
-                defaultChecked={profile.units === u}
-                className="size-4 accent-primary"
-              />
+              <RadioGroupItem value={u} />
               {t(u)}
             </label>
           ))}
-        </div>
+        </RadioGroup>
       </FieldSet>
     </>
   );

@@ -1,14 +1,16 @@
 import Link from "next/link";
-import { FavoriteButton } from "@/components/FavoriteButton";
-import { Stamp, tripGradient } from "@/components/ui/Stamp";
+import { FavoriteRibbon } from "@/components/Favorite";
+import { Stamp } from "@/components/ui/Stamp";
+import { tripGradient } from "@/lib/trip-gradient";
 import { routeLabel } from "@/lib/route";
 import type { Trip } from "@/lib/types";
+import { Card } from "@/components/ui/card";
 
 /** A trip as a postcard: cover photo (or colour block) with a stamp, then dates, name, route and note. */
 export function Postcard({ trip, dates, year, cover }: { trip: Trip; dates: string; year?: string; cover?: string }) {
   const code = trip.stops.find((s) => s.country_code)?.country_code ?? "?";
   return (
-    <article id={`trip-${trip.id}`} className="group postcard relative scroll-mt-5 transition-shadow">
+    <Card as="article" id={`trip-${trip.id}`} className="group relative scroll-mt-5 transition-shadow">
       <div className="relative h-[200px] overflow-hidden" style={{ background: tripGradient(trip.id) }}>
         {cover && (
           // eslint-disable-next-line @next/next/no-img-element -- signed R2 link, already resized
@@ -16,7 +18,7 @@ export function Postcard({ trip, dates, year, cover }: { trip: Trip; dates: stri
         )}
         {/* Hangs from the top edge, in the left corner (the stamp has the right one). */}
         <div className="absolute top-0 left-3">
-          <FavoriteButton tripId={trip.id} title={trip.title} favorite={trip.is_favorite} variant="card" />
+          <FavoriteRibbon tripId={trip.id} title={trip.title} favorite={trip.is_favorite} />
         </div>
         <div className="absolute top-3 right-3">
           <Stamp code={code} year={year} />
@@ -36,6 +38,6 @@ export function Postcard({ trip, dates, year, cover }: { trip: Trip; dates: stri
         {trip.stops.length > 0 && <p className="text-ui font-semibold text-primary">{routeLabel(trip.stops)}</p>}
         {trip.description && <p className="mt-1 line-clamp-2 text-ui leading-normal text-body">{trip.description}</p>}
       </div>
-    </article>
+    </Card>
   );
 }
