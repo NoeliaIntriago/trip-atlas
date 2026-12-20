@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { parsePhotonReverse } from "@/lib/geocode";
 import { getUserId } from "@/lib/supabase/server";
 
-const GEOCODER = process.env.GEOCODER_URL ?? "https://photon.komoot.io/api/";
+const GEOCODER = process.env.GEOCODER_URL || "https://photon.komoot.io/api/";
 
 /** The town at a point, to name stops suggested from photos. Signed-in users only. */
 export async function GET(req: NextRequest) {
