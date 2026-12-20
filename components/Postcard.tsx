@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { FavoriteButton } from "@/components/FavoriteButton";
-import { Stamp, tripGradient } from "@/components/ui/Stamp";
+import { FavoriteRibbon } from "@/components/Favorite";
+import { Stamp } from "@/components/ui/Stamp";
+import { tripGradient } from "@/lib/trip-gradient";
 import { routeLabel } from "@/lib/route";
 import type { Trip } from "@/lib/types";
 
@@ -16,7 +17,7 @@ export function Postcard({ trip, dates, year, cover }: { trip: Trip; dates: stri
         )}
         {/* Hangs from the top edge, in the left corner (the stamp has the right one). */}
         <div className="absolute top-0 left-3">
-          <FavoriteButton tripId={trip.id} title={trip.title} favorite={trip.is_favorite} variant="card" />
+          <FavoriteRibbon tripId={trip.id} title={trip.title} favorite={trip.is_favorite} />
         </div>
         <div className="absolute top-3 right-3">
           <Stamp code={code} year={year} />

@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { Suspense } from "react";
 import { BackToTop } from "@/components/BackToTop";
 import { NavProgress } from "@/components/NavProgress";
+import { Toaster } from "@/components/ui/toast";
 import { cookies } from "next/headers";
 import { getLocale, getTranslations } from "next-intl/server";
 import { isTheme, THEME_COOKIE } from "@/lib/theme";
@@ -49,8 +50,10 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <NavProgress />
         </Suspense>
         <NextIntlClientProvider>
-          {children}
-          <BackToTop />
+          <Toaster>
+            {children}
+            <BackToTop />
+          </Toaster>
         </NextIntlClientProvider>
       </body>
     </html>

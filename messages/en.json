@@ -24,7 +24,8 @@
     "loading": "Loading…",
     "pickDate": "Pick a date",
     "clearDate": "Clear date",
-    "backToTop": "Back to top"
+    "backToTop": "Back to top",
+    "close": "Close"
   },
   "home": {
     "title": "Every trip you've taken, on one map.",
@@ -392,7 +393,6 @@
     "isCover": "Cover photo",
     "delete": "Delete",
     "deleteConfirm": "Delete this photo?",
-    "keep": "No, keep it",
     "close": "Close",
     "previous": "Previous photo",
     "next": "Next photo",

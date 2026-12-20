@@ -27,7 +27,22 @@ import {
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Icon } from "@/components/ui/Icon";
 import { Toggle } from "@/components/ui/toggle";
+import { toast } from "@/components/ui/toast";
+import { StopPhotos, TripPhotosProvider } from "@/components/TripPhotos";
+import type { TripPhoto } from "@/lib/trip-photos";
 import { single, ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+
+const swatch = (color: string) =>
+  `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="${color}"/></svg>`)}`;
+const SAMPLE_PHOTOS: TripPhoto[] = ["#2f7d5b", "#b8361f", "#1f5f8b"].map((c, i) => ({
+  id: `p${i}`,
+  stopId: "s1",
+  takenAt: `2026-03-1${i}T10:00:00`,
+  width: 400,
+  height: 300,
+  thumb: swatch(c),
+  src: swatch(c),
+}));
 
 const CITIES = ["Quito", "Cuenca", "Guayaquil", "Lima", "Bogotá", "Madrid"];
 
@@ -144,6 +159,24 @@ export function Interactive() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+      </Group>
+
+      <Group title="Toast, fotos del viaje">
+        <Button icon="star" onClick={() => toast.add({ title: "No se pudo guardar el favorito.", type: "error" })}>
+          Mostrar aviso
+        </Button>
+        <TripPhotosProvider
+          photos={SAMPLE_PHOTOS}
+          stops={[{ id: "s1", name: "Quito" }]}
+          tripId="sample"
+          tripTitle="Ecuador"
+          coverId={null}
+          canEdit
+        >
+          <div className="w-72">
+            <StopPhotos stopId="s1" name="Quito" />
+          </div>
+        </TripPhotosProvider>
       </Group>
 
       <Group title="Date Picker, Combobox">

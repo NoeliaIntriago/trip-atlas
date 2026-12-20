@@ -5,6 +5,8 @@ import { Fragment, useEffect, useMemo, useRef, useState, useTransition } from "r
 import { createTrip } from "@/app/trips/actions";
 import { AtlasMap } from "@/components/AtlasMap";
 import { PhotoUploader } from "@/components/PhotoUploader";
+import { FileDrop, FileInput } from "@/components/ui/file-drop";
+import { cn } from "@/lib/utils";
 import { Icon } from "@/components/ui/Icon";
 import { Spinner } from "@/components/ui/spinner";
 import { formatDay } from "@/lib/geo";
@@ -45,7 +47,6 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
   const tp = useTranslations("photos");
   const locale = useLocale();
   const [phase, setPhase] = useState<Phase>("pick");
-  const [dragging, setDragging] = useState(false);
   const [readCount, setReadCount] = useState(0);
   const [readTotal, setReadTotal] = useState(0);
   const [photos, setPhotos] = useState<ReadPhoto[]>([]);
@@ -480,34 +481,23 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
           </Alert>
         ) : (
           <div className="grid max-w-[640px] gap-4">
-            <label
-              onDragOver={(e) => {
-                e.preventDefault();
-                setDragging(true);
-              }}
-              onDragLeave={() => setDragging(false)}
-              onDrop={(e) => {
-                e.preventDefault();
-                setDragging(false);
-                read(e.dataTransfer.files);
-              }}
-              className={`relative flex cursor-pointer flex-col items-center gap-2.5 rounded-xl border-2 border-dashed border-primary px-6 py-10 text-center has-focus-visible:outline-3 has-focus-visible:outline-primary ${
-                dragging ? "bg-primary-soft" : "bg-mist"
-              }`}
+            <FileDrop
+              as="label"
+              onFiles={read}
+              className={(dragging) =>
+                cn(
+                  "relative flex cursor-pointer flex-col items-center gap-2.5 rounded-xl border-2 border-dashed border-primary px-6 py-10 text-center has-focus-visible:outline-3 has-focus-visible:outline-primary",
+                  dragging ? "bg-primary-soft" : "bg-mist",
+                )
+              }
             >
               <span className="text-primary">
                 <Icon name="upload" size={36} />
               </span>
               <strong className="text-xl">{tp("drop")}</strong>
               <span className="text-ui text-soft">{t("dropHint")}</span>
-              <input
-                type="file"
-                multiple
-                accept="image/*,.heic,.heif"
-                className="absolute size-px opacity-0"
-                onChange={(e) => e.target.files?.length && read(e.target.files)}
-              />
-            </label>
+              <FileInput onFiles={read} />
+            </FileDrop>
             <p className="text-sm text-soft">{t("privacy")}</p>
             <ButtonLink href="/trips/new" icon="left" className="justify-self-start">
               {t("manual")}

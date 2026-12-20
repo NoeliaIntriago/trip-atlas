@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { AllPhotos } from "@/components/TripPhotos";
+import { FileDrop, FileInput } from "@/components/ui/file-drop";
 import { Icon } from "@/components/ui/Icon";
 import { MAX_INPUT_BYTES } from "@/lib/photos";
 import { previewUrl } from "@/lib/prepare-photo";
@@ -28,7 +29,6 @@ export function PhotoPicker({
   photoCount: number;
 }) {
   const t = useTranslations("photos");
-  const [dragging, setDragging] = useState(false);
   const [refused, setRefused] = useState<{ notPhoto: number; tooLarge: number }>({ notPhoto: 0, tooLarge: 0 });
   const [previews, setPreviews] = useState(new Map<File, string | null>());
   const made = useRef(new Set<File>());
@@ -91,20 +91,14 @@ export function PhotoPicker({
   }
 
   return (
-    <div
-      onDragOver={(e) => {
-        e.preventDefault();
-        setDragging(true);
-      }}
-      onDragLeave={() => setDragging(false)}
-      onDrop={(e) => {
-        e.preventDefault();
-        setDragging(false);
-        if (e.dataTransfer.files.length) add(e.dataTransfer.files);
-      }}
-      className={`flex flex-col items-start gap-2.5 rounded-card border-2 border-dashed p-5 ${
-        dragging ? "border-primary bg-primary-soft" : "border-line"
-      }`}
+    <FileDrop
+      onFiles={add}
+      className={(dragging) =>
+        cn(
+          "flex flex-col items-start gap-2.5 rounded-card border-2 border-dashed p-5",
+          dragging ? "border-primary bg-primary-soft" : "border-line",
+        )
+      }
     >
       <div className="flex flex-wrap items-center gap-2.5">
         <span className="text-primary">
@@ -123,16 +117,7 @@ export function PhotoPicker({
       >
         <Icon name="upload" />
         {t("choose")}
-        <input
-          type="file"
-          multiple
-          accept="image/*,.heic,.heif"
-          className="absolute size-px opacity-0"
-          onChange={(e) => {
-            if (e.target.files?.length) add(e.target.files);
-            e.target.value = ""; // so choosing a removed photo again still works
-          }}
-        />
+        <FileInput onFiles={add} />
       </label>
       {(refused.notPhoto > 0 || refused.tooLarge > 0) && (
         <Alert as="p" bare className="text-sm text-danger">
@@ -178,6 +163,6 @@ export function PhotoPicker({
           </ul>
         </div>
       )}
-    </div>
+    </FileDrop>
   );
 }

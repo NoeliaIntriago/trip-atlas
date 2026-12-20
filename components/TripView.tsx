@@ -3,11 +3,12 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { setShareLink } from "@/app/trips/actions";
 import { AtlasMap } from "@/components/AtlasMap";
 import { CoverPhoto } from "@/components/CoverPhoto";
-import { FavoriteButton } from "@/components/FavoriteButton";
+import { FavoriteToggle } from "@/components/Favorite";
 import { ShareLink } from "@/components/ShareLink";
 import { DragHint, NoStopPhotos, PhotoDropZone, StopPhotos, TripPhotosProvider } from "@/components/TripPhotos";
 import { Icon } from "@/components/ui/Icon";
-import { Stamp, tripGradient } from "@/components/ui/Stamp";
+import { Stamp } from "@/components/ui/Stamp";
+import { tripGradient } from "@/lib/trip-gradient";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { countriesOf, departures, distance, formatDay, formatRange, parseDay, tripDays, tripKm } from "@/lib/geo";
 import { excursionsByBase, nightsAway } from "@/lib/excursions";
@@ -113,7 +114,7 @@ export async function TripView({
             </div>
             {owner && (
               <div className="flex flex-wrap items-start gap-2.5">
-                <FavoriteButton tripId={trip.id} title={trip.title} favorite={trip.is_favorite} variant="banner" />
+                <FavoriteToggle tripId={trip.id} title={trip.title} favorite={trip.is_favorite} />
                 <ButtonLink href={`/trips/${trip.id}/photos`} variant="outline" icon="camera">
                   {tp("add")}
                 </ButtonLink>

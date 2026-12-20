@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { FileDrop, FileInput } from "@/components/ui/file-drop";
+import { cn } from "@/lib/utils";
 import { Icon } from "@/components/ui/Icon";
 import { Spinner } from "@/components/ui/spinner";
 import { MAX_INPUT_BYTES } from "@/lib/photos";
@@ -59,7 +61,6 @@ export function PhotoUploader({
   const locale = useLocale();
   const router = useRouter();
   const [items, setItems] = useState<Item[]>([]);
-  const [dragging, setDragging] = useState(false);
   // Placing the new photos in their stops, after the last upload.
   const [placing, setPlacing] = useState(false);
   const files = useRef(new Map<string, File>());
@@ -265,25 +266,6 @@ export function PhotoUploader({
     quota: `${Math.round(quota / 1024 ** 3)} GB`,
   });
 
-  const pick = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files?.length) add(e.target.files);
-    e.target.value = ""; // so picking the same photo again still works
-  };
-  const drop = {
-    onDragOver: (e: React.DragEvent) => {
-      e.preventDefault();
-      setDragging(true);
-    },
-    onDragLeave: () => setDragging(false),
-    onDrop: (e: React.DragEvent) => {
-      e.preventDefault();
-      setDragging(false);
-      if (e.dataTransfer.files.length) add(e.dataTransfer.files);
-    },
-  };
-  const fileInput = (
-    <input type="file" multiple accept="image/*,.heic,.heif" className="absolute size-px opacity-0" onChange={pick} />
-  );
   const retryable = !busy && failed > 0 && items.some((it) => it.status === "error" && files.current.has(it.id));
 
   const list = (
@@ -352,19 +334,23 @@ export function PhotoUploader({
     <div className="flex flex-wrap gap-8">
       {!handoff && (
         <div className="flex min-w-0 flex-[1_1_460px] flex-col gap-4">
-          <label
-            {...drop}
-            className={`relative flex cursor-pointer flex-col items-center gap-2.5 rounded-xl border-2 border-dashed border-primary px-6 py-10 text-center has-focus-visible:outline-3 has-focus-visible:outline-primary ${
-              dragging ? "bg-primary-soft" : "bg-mist"
-            }`}
+          <FileDrop
+            as="label"
+            onFiles={add}
+            className={(dragging) =>
+              cn(
+                "relative flex cursor-pointer flex-col items-center gap-2.5 rounded-xl border-2 border-dashed border-primary px-6 py-10 text-center has-focus-visible:outline-3 has-focus-visible:outline-primary",
+                dragging ? "bg-primary-soft" : "bg-mist",
+              )
+            }
           >
             <span className="text-primary">
               <Icon name="upload" size={36} />
             </span>
             <strong className="text-xl">{t("drop")}</strong>
             <span className="text-ui text-soft">{t("dropHint")}</span>
-            {fileInput}
-          </label>
+            <FileInput onFiles={add} />
+          </FileDrop>
           <p className="text-sm text-soft">{t("explain")}</p>
           <p className="text-sm text-soft">{usedText}</p>
         </div>
