@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { AppHeader } from "@/components/AppHeader";
 import { PhotoTripBuilder } from "@/components/PhotoTripBuilder";
 import { requireProfile } from "@/lib/profile";
+import { PageContainer } from "@/components/ui/PageContainer";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("fromPhotos");
@@ -14,9 +15,9 @@ export default async function TripFromPhotosPage() {
   return (
     <>
       <AppHeader profile={profile} email={email} />
-      <main className="mx-auto max-w-page px-4 pt-7 pb-16 sm:px-8">
+      <PageContainer className="pt-7 pb-16">
         <PhotoTripBuilder home={home} />
-      </main>
+      </PageContainer>
     </>
   );
 }

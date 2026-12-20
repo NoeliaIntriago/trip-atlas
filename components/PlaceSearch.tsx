@@ -3,6 +3,8 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import type { Place } from "@/lib/types";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 
 /** Type a place, pick one from the list. Keyboard: arrows, Enter, Escape. */
 export function PlaceSearch({
@@ -65,9 +67,9 @@ export function PlaceSearch({
 
   return (
     <div className="relative">
-      <label className="field">
-        {label ?? t("label")}
-        <input
+      <Field>
+        <FieldLabel htmlFor={id}>{label ?? t("label")}</FieldLabel>
+        <Input
           ref={inputRef}
           id={id}
           role="combobox"
@@ -94,7 +96,7 @@ export function PlaceSearch({
             } else if (e.key === "Escape") setOpen(false);
           }}
         />
-      </label>
+      </Field>
       {open && results.length > 0 && (
         <ul
           id={listId}

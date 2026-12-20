@@ -4,8 +4,8 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useRef, useState, useTransition } from "react";
 import { setCoverFocus } from "@/app/trips/photo-actions";
-import { Icon } from "@/components/ui/Icon";
-import { Spinner } from "@/components/ui/Spinner";
+import { Button } from "@/components/ui/button";
+import { Alert } from "@/components/ui/alert";
 
 const clamp = (n: number) => Math.round(Math.min(100, Math.max(0, n)));
 
@@ -82,14 +82,15 @@ export function CoverPhoto({
         {img(shown, "size-full")}
       </div>
       {!canEdit ? null : !adjusting ? (
-        <button
-          type="button"
+        <Button
           onClick={() => setAdjusting(true)}
-          className="btn btn-sm btn-white absolute top-5 left-4 z-10 opacity-90 hover:opacity-100 sm:left-8"
+          variant="outline"
+          size="sm"
+          icon="image"
+          className="absolute top-5 left-4 z-10 opacity-90 hover:opacity-100 sm:left-8"
         >
-          <Icon name="image" />
           {t("adjustCover")}
-        </button>
+        </Button>
       ) : (
         <div className="absolute inset-0 z-20">
           {/* The drag surface: the whole header. Arrow keys move it too. */}
@@ -133,26 +134,24 @@ export function CoverPhoto({
           <div className="absolute top-4 left-4 grid max-w-[min(340px,calc(100%-2rem))] gap-2.5 rounded-xl bg-surface p-3.5 text-ink shadow-[0_18px_40px_-20px_var(--shadow)] sm:left-8">
             <p className="text-sm font-semibold">{t("adjustCoverHint")}</p>
             {error && (
-              <p role="alert" className="text-sm text-danger">
+              <Alert as="p" bare variant="destructive" className="text-sm text-danger">
                 {t("errors.server")}
-              </p>
+              </Alert>
             )}
             <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                className="btn btn-sm"
+              <Button
                 disabled={pending}
                 onClick={() => {
                   setPos({ x, y });
                   setAdjusting(false);
                 }}
+                size="sm"
               >
                 {t("cancelAdjust")}
-              </button>
-              <button type="button" className="btn btn-sm btn-primary" disabled={pending} onClick={save}>
-                {pending ? <Spinner /> : <Icon name="check" />}
+              </Button>
+              <Button onClick={save} variant="primary" size="sm" icon="check" busy={pending}>
                 {t("saveCover")}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

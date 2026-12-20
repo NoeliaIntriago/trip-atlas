@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { Logo } from "@/components/AppHeader";
+import { Logo } from "@/components/ui/Logo";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
-import { Avatar } from "@/components/ui/Avatar";
+import { ProfileAvatar } from "@/components/ui/ProfileAvatar";
 import { WorldMap } from "@/components/ui/WorldMap";
 import { requireProfile } from "@/lib/profile";
 import { safeNext } from "@/lib/safe-next";
@@ -40,7 +40,7 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
             <h1 className="text-[40px] leading-[1.05] font-extrabold tracking-[-0.03em]">{t("title")}</h1>
             <p className="text-base leading-relaxed text-body">{fromGoogle ? t("leadGoogle") : t("leadEmail")}</p>
             <div className="flex items-center gap-4">
-              <Avatar profile={profile} email={email} size={80} />
+              <ProfileAvatar profile={profile} email={email} size={80} />
               <span className="text-sm text-soft">{profile.avatar_url ? t("photoGoogle") : t("photoInitial")}</span>
             </div>
             <WelcomeForm

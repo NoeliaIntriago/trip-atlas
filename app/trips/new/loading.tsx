@@ -1,4 +1,4 @@
-import { EditorSkeleton, PageSkeleton } from "@/components/ui/Skeleton";
+import { EditorSkeleton, PageSkeleton } from "@/components/ui/PageSkeleton";
 
 export default function Loading() {
   return (

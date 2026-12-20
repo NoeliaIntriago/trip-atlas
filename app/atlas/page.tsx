@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AppHeader } from "@/components/AppHeader";
 import { AtlasView } from "@/components/AtlasView";
@@ -9,6 +8,10 @@ import { atlasStats, distance, sortTrips } from "@/lib/geo";
 import { requireProfile } from "@/lib/profile";
 import { coverThumbs } from "@/lib/trip-photos";
 import { TRIP_SELECT, WISH_SELECT, type Trip, type Wish } from "@/lib/types";
+import { Alert } from "@/components/ui/alert";
+import { ButtonLink } from "@/components/ui/button";
+import { PageContainer } from "@/components/ui/PageContainer";
+import { PageTitle } from "@/components/ui/PageTitle";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("meta");
@@ -45,9 +48,9 @@ export default async function AtlasPage() {
   return (
     <>
       <AppHeader profile={profile} email={email} />
-      <section className="mx-auto flex max-w-page flex-wrap items-end justify-between gap-x-8 gap-y-5 px-4 pt-7 pb-6 sm:px-8">
+      <PageContainer as="section" className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5 pt-7 pb-6">
         <div>
-          <h1 className="text-[clamp(36px,5vw,48px)] leading-none font-extrabold tracking-[-0.03em]">{t("title")}</h1>
+          <PageTitle>{t("title")}</PageTitle>
           <p className="mt-2 text-lead text-soft">{trips.length ? t("subtitle") : t("empty.ready")}</p>
         </div>
         {trips.length > 0 && (
@@ -60,14 +63,14 @@ export default async function AtlasPage() {
             ))}
           </ul>
         )}
-      </section>
+      </PageContainer>
 
       {error ? (
-        <main className="mx-auto max-w-page px-4 pb-16 sm:px-8">
-          <p role="alert" className="rounded-card bg-danger-tint p-5 text-danger">
+        <PageContainer className="pb-16">
+          <Alert variant="destructive" className="rounded-card p-5 text-base">
             {t("loadError")}
-          </p>
-        </main>
+          </Alert>
+        </PageContainer>
       ) : trips.length === 0 ? (
         <EmptyAtlas t={t} addLabel={tn("addTrip")} />
       ) : (
@@ -80,15 +83,14 @@ export default async function AtlasPage() {
 function EmptyAtlas({ t, addLabel }: { t: Awaited<ReturnType<typeof getTranslations<"atlas">>>; addLabel: string }) {
   const steps = [t("empty.step1"), t("empty.step2"), t("empty.step3")];
   return (
-    <main className="mx-auto flex max-w-page flex-wrap items-center gap-12 px-4 pt-3 pb-12 sm:px-8">
+    <PageContainer className="flex flex-wrap items-center gap-12 pt-3 pb-12">
       <div className="grid min-w-0 flex-[1_1_440px] gap-3.5">
         <h2 className="text-[32px] leading-[1.1] font-extrabold">{t("empty.title")}</h2>
         <p className="max-w-[52ch] text-lead leading-normal text-body">{t("empty.body")}</p>
         <div>
-          <Link href="/trips/new" className="btn btn-primary">
-            <Icon name="plus" />
+          <ButtonLink href="/trips/new" variant="primary" icon="plus">
             {addLabel}
-          </Link>
+          </ButtonLink>
         </div>
         <ol className="mt-2.5 grid gap-2.5">
           {steps.map((s, i) => (
@@ -117,6 +119,6 @@ function EmptyAtlas({ t, addLabel }: { t: Awaited<ReturnType<typeof getTranslati
           </div>
         </div>
       </div>
-    </main>
+    </PageContainer>
   );
 }

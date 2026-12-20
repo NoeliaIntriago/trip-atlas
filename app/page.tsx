@@ -1,11 +1,14 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { Logo } from "@/components/AppHeader";
+import { Logo } from "@/components/ui/Logo";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { WorldMap } from "@/components/ui/WorldMap";
 import { getUserId } from "@/lib/supabase/server";
+import { ButtonLink } from "@/components/ui/button";
+import { HeaderFrame } from "@/components/ui/HeaderFrame";
+import { PageTitle } from "@/components/ui/PageTitle";
+import { PageContainer } from "@/components/ui/PageContainer";
 
 const SAMPLE_PINS = [
   { lat: 38.7, lng: -9.1 },
@@ -23,38 +26,37 @@ export default async function Home() {
   ];
   return (
     <>
-      <header className="border-b border-line">
-        <div className="mx-auto flex max-w-page items-center justify-between gap-3 px-4 py-3.5 sm:px-8">
-          <Logo />
-          <div className="flex items-center gap-3">
-            <LanguageSwitch />
-            <Link href="/login" className="btn btn-primary max-sm:hidden">
-              <Icon name="right" />
-              {t("cta")}
-            </Link>
-          </div>
+      <HeaderFrame>
+        <Logo />
+        <div className="flex items-center gap-3">
+          <LanguageSwitch />
+          <ButtonLink href="/login" variant="primary" icon="right" className="max-sm:hidden">
+            {t("cta")}
+          </ButtonLink>
         </div>
-      </header>
+      </HeaderFrame>
       <main>
         <section className="bg-mist">
-          <div className="mx-auto grid max-w-page items-center gap-10 px-4 py-14 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+          <PageContainer
+            as="div"
+            className="grid items-center gap-10 py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]"
+          >
             <div className="grid gap-5">
-              <h1 className="text-[clamp(40px,6vw,64px)] leading-[1.02] font-extrabold tracking-[-0.035em]">
+              <PageTitle size="lg" className="leading-[1.02] tracking-[-0.035em]">
                 {t("title")}
-              </h1>
+              </PageTitle>
               <p className="max-w-[52ch] text-lg leading-relaxed text-body">{t("pitch")}</p>
               <div className="flex flex-wrap items-center gap-3">
-                <Link href="/login" className="btn btn-primary">
-                  <Icon name="right" />
+                <ButtonLink href="/login" variant="primary" icon="right">
                   {t("cta")}
-                </Link>
+                </ButtonLink>
                 <span className="text-sm text-soft">{t("inviteOnly")}</span>
               </div>
             </div>
             <WorldMap pins={SAMPLE_PINS} label={t("mapLabel")} />
-          </div>
+          </PageContainer>
         </section>
-        <section className="mx-auto grid max-w-page gap-8 px-4 py-14 sm:grid-cols-3 sm:px-8">
+        <PageContainer as="section" className="grid gap-8 py-14 sm:grid-cols-3">
           {features.map(([icon, title, body]) => (
             <div key={title} className="grid content-start gap-2">
               <span className="text-primary">
@@ -64,7 +66,7 @@ export default async function Home() {
               <p className="leading-relaxed text-body">{body}</p>
             </div>
           ))}
-        </section>
+        </PageContainer>
       </main>
     </>
   );

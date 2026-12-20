@@ -4,7 +4,10 @@ import { useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
 import { GoogleLogo } from "@/components/ui/GoogleLogo";
 import { Icon } from "@/components/ui/Icon";
-import { Spinner } from "@/components/ui/Spinner";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { sendMagicLink, signInWithGoogle, type LoginState } from "./actions";
 
@@ -29,16 +32,14 @@ export function LoginForm({ next, error }: { next: string; error?: string }) {
           <input type="hidden" name="email" value={sent} />
           <input type="hidden" name="next" value={next} />
           <input type="hidden" name="resend" value="1" />
-          <button className="btn" type="submit" disabled={pending} aria-busy={pending || undefined}>
-            {pending ? <Spinner /> : <Icon name="refresh" />}
+          <Button type="submit" icon="refresh" busy={pending}>
             {pending ? t("sending") : t("resend")}
-          </button>
-          <button className="btn" type="button" onClick={() => setDismissed(state)}>
-            <Icon name="mail" />
+          </Button>
+          <Button icon="mail" onClick={() => setDismissed(state)}>
             {t("otherEmail")}
-          </button>
+          </Button>
         </form>
-        <p role="status" className="min-h-5 text-sm text-soft">
+        <Alert inline className="min-h-5 text-soft">
           {state.error ? (
             <span className="text-danger">{t(`errors.${state.error}`)}</span>
           ) : state.resent ? (
@@ -46,7 +47,7 @@ export function LoginForm({ next, error }: { next: string; error?: string }) {
           ) : (
             t("checkHint")
           )}
-        </p>
+        </Alert>
       </div>
     );
   }
@@ -78,25 +79,25 @@ export function LoginForm({ next, error }: { next: string; error?: string }) {
       </div>
       <form action={action} className="grid gap-3">
         <input type="hidden" name="next" value={next} />
-        <label className="field">
-          {t("email")}
-          <input
+        <Field>
+          <FieldLabel htmlFor="email">{t("email")}</FieldLabel>
+          <Input
             id="email"
             name="email"
             type="email"
             autoComplete="email"
             required
             placeholder={t("emailPlaceholder")}
+            aria-describedby="email-hint"
           />
-        </label>
-        <button className="btn btn-primary" type="submit" disabled={pending} aria-busy={pending || undefined}>
-          {pending ? <Spinner /> : <Icon name="send" />}
+        </Field>
+        <Button type="submit" variant="primary" icon="send" busy={pending}>
           {pending ? t("sending") : t("send")}
-        </button>
-        <p className="hint">{t("hint")}</p>
-        <p role="alert" className="min-h-5 text-sm text-danger">
+        </Button>
+        <FieldDescription id="email-hint">{t("hint")}</FieldDescription>
+        <Alert inline variant="destructive" className="min-h-5">
           {shownError ? t(`errors.${shownError}`) : ""}
-        </p>
+        </Alert>
       </form>
     </div>
   );

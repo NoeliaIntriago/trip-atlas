@@ -2,7 +2,8 @@
 
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { Icon, type IconName } from "@/components/ui/Icon";
+import { type IconName } from "@/components/ui/Icon";
+import { Button } from "@/components/ui/button";
 
 export type ConfirmOptions = {
   title: string;
@@ -75,19 +76,17 @@ export function useConfirm(): [(o: ConfirmOptions) => Promise<boolean>, ReactNod
             </p>
           )}
           <div className="mt-2 flex flex-wrap justify-end gap-2.5">
-            <button type="button" className="btn" autoFocus={opts.danger} onClick={() => close(false)}>
-              <Icon name="x" />
+            <Button autoFocus={opts.danger} onClick={() => close(false)} icon="x">
               {tc("cancel")}
-            </button>
-            <button
-              type="button"
-              className={`btn ${opts.danger ? "btn-danger" : "btn-primary"}`}
+            </Button>
+            <Button
+              variant={opts.danger ? "destructive" : "primary"}
               autoFocus={!opts.danger}
               onClick={() => close(true)}
+              icon={opts.icon}
             >
-              <Icon name={opts.icon} />
               {opts.confirm}
-            </button>
+            </Button>
           </div>
         </div>
       )}

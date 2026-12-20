@@ -8,6 +8,7 @@ import { PhotoUploader } from "@/components/PhotoUploader";
 import { Icon } from "@/components/ui/Icon";
 import { QUOTA_BYTES } from "@/lib/photos";
 import { requireProfile } from "@/lib/profile";
+import { PageContainer } from "@/components/ui/PageContainer";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -30,7 +31,7 @@ export default async function AddPhotosPage({ params }: Params) {
   return (
     <>
       <AppHeader profile={profile} email={email} />
-      <main className="mx-auto max-w-page px-4 pt-7 pb-16 sm:px-8">
+      <PageContainer className="pt-7 pb-16">
         <Link
           href={`/trips/${trip.id}`}
           className="mb-2 inline-flex items-center gap-1 text-ui text-soft no-underline hover:text-ink"
@@ -42,7 +43,7 @@ export default async function AddPhotosPage({ params }: Params) {
           {t("title")}
         </h1>
         <PhotoUploader tripId={trip.id} used={Number(used ?? 0)} quota={QUOTA_BYTES} />
-      </main>
+      </PageContainer>
     </>
   );
 }

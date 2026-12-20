@@ -1,13 +1,14 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
-import { Spinner } from "@/components/ui/Spinner";
+import { Spinner } from "@/components/ui/spinner";
 import { MAX_INPUT_BYTES } from "@/lib/photos";
 import { preparePhoto, putFile } from "@/lib/prepare-photo";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Alert } from "@/components/ui/alert";
 
 type Status = "waiting" | "preparing" | "uploading" | "saving" | "done" | "skipped" | "error" | "canceled";
 type Item = {
@@ -335,16 +336,14 @@ export function PhotoUploader({
   const fixButtons = (
     <>
       {(busy || placing) && (
-        <button type="button" className="btn" onClick={cancelRest} disabled={placing}>
-          <Icon name="x" />
+        <Button onClick={cancelRest} disabled={placing} icon="x">
           {t("cancelRest")}
-        </button>
+        </Button>
       )}
       {retryable && (
-        <button type="button" className="btn" onClick={retry}>
-          <Icon name="refresh" />
+        <Button onClick={retry} icon="refresh">
           {t("retry")}
-        </button>
+        </Button>
       )}
     </>
   );
@@ -388,23 +387,22 @@ export function PhotoUploader({
             </div>
             {list}
             {allIn && handoff && (
-              <p role="status" className="mt-4 text-ui text-body">
+              <Alert as="p" bare className="mt-4 text-ui text-body">
                 {t("finishedHint")}
-              </p>
+              </Alert>
             )}
             <div className="mt-4 flex flex-wrap gap-2.5">
               {fixButtons}
               {busy || placing ? (
                 // Listo waits for the uploads; leaving the page meanwhile still asks first.
-                <button type="button" className="btn btn-primary" disabled aria-busy="true">
+                <Button disabled aria-busy="true" variant="primary">
                   <Spinner />
                   {t("done")}
-                </button>
+                </Button>
               ) : (
-                <Link href={`/trips/${tripId}`} className="btn btn-primary" onClick={() => router.refresh()}>
-                  <Icon name="check" />
+                <ButtonLink href={`/trips/${tripId}`} onClick={() => router.refresh()} variant="primary" icon="check">
                   {t("done")}
-                </Link>
+                </ButtonLink>
               )}
             </div>
           </>

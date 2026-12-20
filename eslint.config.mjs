@@ -32,6 +32,30 @@ const eslintConfig = [
       ],
     },
   },
+  {
+    // Buttons, fields and messages come from components/ui (shadcn/ui), not hand-written classes.
+    files: ["app/**/*.tsx", "components/**/*.tsx"],
+    ignores: ["components/ui/**"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "JSXAttribute[name.name='role'] > Literal[value=/^(alert|status)$/]",
+          message: "Use <Alert> from @/components/ui/alert (pass `bare` to keep your own styling).",
+        },
+        {
+          selector:
+            "JSXAttribute[name.name='className'] Literal[value=/(^|\\s)(btn|btn-[a-z]+|icon-btn|field|hint)(\\s|$)/]",
+          message: "Use <Button>, <ButtonLink> or the Field components from @/components/ui.",
+        },
+        {
+          selector:
+            "JSXAttribute[name.name='className'] TemplateElement[value.raw=/(^|\\s)(btn|btn-[a-z]+|icon-btn|field|hint)(\\s|$)/]",
+          message: "Use <Button>, <ButtonLink> or the Field components from @/components/ui.",
+        },
+      ],
+    },
+  },
 ];
 
 export default eslintConfig;

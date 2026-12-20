@@ -57,7 +57,7 @@ export function InviteSection({ invites, loginUrl }: { invites: SentInvite[]; lo
         <p className="text-sm text-soft">{t("inviteNoneLeft", { count: INVITE_LIMIT })}</p>
       )}
 
-      <div role="status" aria-live="polite">
+      <Alert bare aria-live="polite">
         {state.error ? (
           <Alert inline variant="destructive" role="none">
             {t(`inviteErrors.${state.error}`)}
@@ -69,7 +69,7 @@ export function InviteSection({ invites, loginUrl }: { invites: SentInvite[]; lo
         ) : state.invited ? (
           <InviteLink email={state.invited} emailed={Boolean(state.emailed)} url={loginUrl} />
         ) : null}
-      </div>
+      </Alert>
 
       {invites.length > 0 && <InviteList invites={invites} />}
     </div>
@@ -117,14 +117,14 @@ function InviteLink({ email, emailed, url }: { email: string; emailed: boolean; 
         className="resize-none text-ui"
       />
       <div className="flex flex-wrap items-center gap-2">
-        <Button size="sm" variant="primary" icon={copied ? "check" : "link"} onClick={copy}>
+        <Button size="sm" variant="primary" icon={<Icon name={copied ? "check" : "link"} size={16} />} onClick={copy}>
           {copied ? t("inviteCopied") : t("inviteCopy")}
         </Button>
         {canShare && (
           <Button
             size="sm"
             variant="outline"
-            icon="send"
+            icon={<Icon name="send" size={16} />}
             onClick={() => navigator.share({ title: "Trip Atlas", text: message }).catch(() => null)}
           >
             {t("inviteShare")}

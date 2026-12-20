@@ -1,8 +1,9 @@
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
+import Link from "next/link";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Icon, type IconName } from "@/components/ui/Icon";
-import { Spinner } from "@/components/ui/Spinner";
+import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 
 /**
@@ -41,15 +42,15 @@ type ButtonProps = ButtonPrimitive.Props &
     busy?: boolean;
   };
 
+function leadingIcon(icon: ButtonProps["icon"], size: ButtonProps["size"], busy?: boolean) {
+  // 18px like a bare <Icon>; pass an <Icon size={…}> as `icon` for another size.
+  const px = size === "icon-sm" ? 16 : 18;
+  if (busy) return <Spinner size={px} />;
+  return typeof icon === "string" ? <Icon name={icon as IconName} size={px} /> : icon;
+}
+
 function Button({ className, variant, size, icon, busy, disabled, children, ...props }: ButtonProps) {
-  const small = size === "sm" || size === "icon-sm";
-  const shown = busy ? (
-    <Spinner size={small ? 16 : 18} />
-  ) : typeof icon === "string" ? (
-    <Icon name={icon as IconName} size={small ? 16 : 18} />
-  ) : (
-    icon
-  );
+  const shown = leadingIcon(icon, size, busy);
   return (
     <ButtonPrimitive
       data-slot="button"
@@ -64,4 +65,17 @@ function Button({ className, variant, size, icon, busy, disabled, children, ...p
   );
 }
 
-export { Button, buttonVariants, type ButtonProps };
+type ButtonLinkProps = ComponentProps<typeof Link> &
+  VariantProps<typeof buttonVariants> & { icon?: IconName | ReactNode };
+
+/** A link that looks like a Button (an anchor, so it keeps link semantics). */
+function ButtonLink({ className, variant, size, icon, children, ...props }: ButtonLinkProps) {
+  return (
+    <Link data-slot="button" className={cn(buttonVariants({ variant, size }), className)} {...props}>
+      {leadingIcon(icon, size)}
+      {children}
+    </Link>
+  );
+}
+
+export { Button, ButtonLink, buttonVariants, type ButtonProps };

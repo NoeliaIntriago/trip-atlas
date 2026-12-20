@@ -1,22 +1,12 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
-import { Avatar } from "@/components/ui/Avatar";
+import { ButtonLink } from "@/components/ui/button";
+import { HeaderFrame } from "@/components/ui/HeaderFrame";
+import { Logo } from "@/components/ui/Logo";
+import { ProfileAvatar } from "@/components/ui/ProfileAvatar";
 import { Icon } from "@/components/ui/Icon";
-import { LogoMark } from "@/components/ui/LogoMark";
 import type { Profile } from "@/lib/types";
-
-export function Logo({ href = "/" }: { href?: string }) {
-  return (
-    <Link
-      href={href}
-      className="inline-flex items-center gap-2 text-[22px] font-extrabold tracking-[-0.02em] text-ink no-underline hover:text-ink"
-    >
-      <LogoMark size={32} />
-      Trip Atlas
-    </Link>
-  );
-}
 
 /** Top bar for signed-in pages. Sections from later phases are added here as they're built. */
 export async function AppHeader({
@@ -30,52 +20,50 @@ export async function AppHeader({
 }) {
   const t = await getTranslations("nav");
   return (
-    <header className="border-b border-line">
-      <div className="mx-auto flex max-w-page flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-3.5 sm:px-8">
-        <div className="flex min-w-0 items-center gap-6 max-sm:contents">
-          <Logo href="/atlas" />
-          {/* On phones the sections go on a second row, under the logo. */}
-          <nav aria-label={t("main")} className="flex gap-1 max-sm:order-last max-sm:-ml-3 max-sm:w-full">
-            {(
-              [
-                ["atlas", "/atlas"],
-                ["wishes", "/wishes"],
-              ] as const
-            ).map(([key, href]) => (
-              <Link
-                key={key}
-                href={href}
-                aria-current={active === key ? "page" : undefined}
-                className={`rounded-lg px-3 py-2.5 text-ui font-semibold no-underline ${active === key ? "bg-mist text-ink" : "text-soft hover:text-ink"}`}
-              >
-                {t(key)}
-              </Link>
-            ))}
-          </nav>
-        </div>
-        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-          <Link href="/trips/new" className="btn btn-primary max-sm:hidden">
-            <Icon name="plus" />
-            {t("addTrip")}
-          </Link>
-          <Link
-            href="/trips/new"
-            aria-label={t("addTrip")}
-            className="icon-btn bg-primary text-primary-foreground hover:bg-primary-strong sm:hidden"
-          >
-            <Icon name="plus" size={20} />
-          </Link>
-          <LanguageSwitch />
-          <Link
-            href="/settings"
-            aria-label={t("settings")}
-            aria-current={active === "settings" ? "page" : undefined}
-            className="rounded-full"
-          >
-            <Avatar profile={profile} email={email} />
-          </Link>
-        </div>
+    <HeaderFrame className="flex-wrap gap-x-3 gap-y-1">
+      <div className="flex min-w-0 items-center gap-6 max-sm:contents">
+        <Logo href="/atlas" />
+        {/* On phones the sections go on a second row, under the logo. */}
+        <nav aria-label={t("main")} className="flex gap-1 max-sm:order-last max-sm:-ml-3 max-sm:w-full">
+          {(
+            [
+              ["atlas", "/atlas"],
+              ["wishes", "/wishes"],
+            ] as const
+          ).map(([key, href]) => (
+            <Link
+              key={key}
+              href={href}
+              aria-current={active === key ? "page" : undefined}
+              className={`rounded-lg px-3 py-2.5 text-ui font-semibold no-underline ${active === key ? "bg-mist text-ink" : "text-soft hover:text-ink"}`}
+            >
+              {t(key)}
+            </Link>
+          ))}
+        </nav>
       </div>
-    </header>
+      <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+        <ButtonLink href="/trips/new" variant="primary" icon="plus" className="max-sm:hidden">
+          {t("addTrip")}
+        </ButtonLink>
+        <ButtonLink
+          href="/trips/new"
+          aria-label={t("addTrip")}
+          variant="primary"
+          size="icon"
+          icon={<Icon name="plus" size={20} />}
+          className="sm:hidden"
+        />
+        <LanguageSwitch />
+        <Link
+          href="/settings"
+          aria-label={t("settings")}
+          aria-current={active === "settings" ? "page" : undefined}
+          className="rounded-full"
+        >
+          <ProfileAvatar profile={profile} email={email} />
+        </Link>
+      </div>
+    </HeaderFrame>
   );
 }

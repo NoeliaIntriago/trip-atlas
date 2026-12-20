@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { addWish, deleteWish, setWishNote } from "@/app/wishes/actions";
@@ -11,6 +10,9 @@ import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { Stamp, tripGradient } from "@/components/ui/Stamp";
 import { haversineKm } from "@/lib/geo";
 import type { Place, Wish } from "@/lib/types";
+import { PageContainer } from "@/components/ui/PageContainer";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Alert } from "@/components/ui/alert";
 
 /** The "Por visitar" page: add places, see them on the map, write a note, and turn one into a trip once you've been ("Ya lo visité"). */
 export function WishList({ initial, trips, loadFailed }: { initial: Wish[]; trips: MapTrip[]; loadFailed: boolean }) {
@@ -48,7 +50,7 @@ export function WishList({ initial, trips, loadFailed }: { initial: Wish[]; trip
 
   return (
     <>
-      <section className="mx-auto flex max-w-page flex-wrap items-end justify-between gap-4 px-4 pt-7 pb-5 sm:px-8">
+      <PageContainer as="section" className="flex flex-wrap items-end justify-between gap-4 pt-7 pb-5">
         <div>
           <h1 className="text-[clamp(36px,5vw,48px)] leading-none font-extrabold tracking-[-0.03em]">{t("title")}</h1>
           <p className="mt-2 text-lead text-soft">{t("subtitle", { count: wishes.length })}</p>
@@ -57,14 +59,15 @@ export function WishList({ initial, trips, loadFailed }: { initial: Wish[]; trip
           <fieldset disabled={adding} className="contents">
             <PlaceSearch id="wish-search" label={t("add")} onPick={add} />
           </fieldset>
-          <p
-            role="status"
+          <Alert
+            as="p"
+            bare
             className={`mt-1.5 min-h-5 text-sm ${status?.error ? "font-semibold text-danger" : "text-soft"}`}
           >
             {status?.text}
-          </p>
+          </Alert>
         </div>
-      </section>
+      </PageContainer>
 
       <section className="border-y border-line">
         <AtlasMap
@@ -75,7 +78,7 @@ export function WishList({ initial, trips, loadFailed }: { initial: Wish[]; trip
           className="h-[clamp(260px,36vw,400px)]"
         />
       </section>
-      <p className="mx-auto flex max-w-page flex-wrap gap-x-5 gap-y-1 px-4 pt-3 text-meta text-soft sm:px-8">
+      <PageContainer as="p" className="flex flex-wrap gap-x-5 gap-y-1 pt-3 text-meta text-soft">
         <span className="flex items-center gap-1.5">
           <span aria-hidden="true" className="size-3 rounded-full border-[3px] border-primary bg-white" />
           {t("legendWish")}
@@ -84,13 +87,13 @@ export function WishList({ initial, trips, loadFailed }: { initial: Wish[]; trip
           <span aria-hidden="true" className="size-3 rounded-full border-2 border-white bg-pin" />
           {t("legendBeen")}
         </span>
-      </p>
+      </PageContainer>
 
-      <main className="mx-auto max-w-page px-4 pt-6 pb-16 sm:px-8">
+      <PageContainer className="pt-6 pb-16">
         {loadFailed ? (
-          <p role="alert" className="rounded-card bg-danger-tint p-5 text-danger">
+          <Alert as="p" bare variant="destructive" className="rounded-card bg-danger-tint p-5 text-danger">
             {t("loadError")}
-          </p>
+          </Alert>
         ) : wishes.length === 0 ? (
           <div className="grid justify-items-start gap-2 rounded-card border-2 border-dashed border-line p-8">
             <p className="text-lead font-semibold">{t("emptyTitle")}</p>
@@ -111,7 +114,7 @@ export function WishList({ initial, trips, loadFailed }: { initial: Wish[]; trip
             ))}
           </ul>
         )}
-      </main>
+      </PageContainer>
     </>
   );
 }
@@ -188,20 +191,18 @@ function WishCard({ wish, onChange, onRemoved }: { wish: Wish; onChange: (w: Wis
                 className="rounded-lg border-[1.5px] border-line bg-surface px-3 py-2 text-ui leading-normal text-ink"
               />
               <div className="flex flex-wrap gap-2">
-                <button type="button" className="btn btn-sm btn-primary" onClick={saveNote}>
-                  <Icon name="save" size={16} />
+                <Button onClick={saveNote} variant="primary" size="sm" icon={<Icon name="save" size={16} />}>
                   {t("saveNote")}
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-sm"
+                </Button>
+                <Button
                   onClick={() => {
                     setDraft(wish.note ?? "");
                     setEditing(false);
                   }}
+                  size="sm"
                 >
                   {tc("cancel")}
-                </button>
+                </Button>
               </div>
             </div>
           ) : wish.note ? (
@@ -228,10 +229,14 @@ function WishCard({ wish, onChange, onRemoved }: { wish: Wish; onChange: (w: Wis
             </button>
           )}
           <div className="mt-1 flex flex-wrap items-center gap-0.5">
-            <Link href={`/trips/new?wish=${wish.id}`} className="btn btn-sm px-3.5">
-              <Icon name="check" size={16} />
+            <ButtonLink
+              href={`/trips/new?wish=${wish.id}`}
+              size="sm"
+              icon={<Icon name="check" size={16} />}
+              className="px-3.5"
+            >
               {t("plan")}
-            </Link>
+            </ButtonLink>
             {/* A quiet text button, so it fits on the row next to "Ya lo visité". */}
             <button
               type="button"
@@ -245,9 +250,9 @@ function WishCard({ wish, onChange, onRemoved }: { wish: Wish; onChange: (w: Wis
           </div>
         </fieldset>
         {failed && (
-          <p role="alert" className="text-sm font-semibold text-danger">
+          <Alert as="p" bare variant="destructive" className="text-sm font-semibold text-danger">
             {failed}
-          </p>
+          </Alert>
         )}
       </div>
       {dialog}

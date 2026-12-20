@@ -5,8 +5,9 @@ import { useLocale, useTranslations } from "next-intl";
 import { createContext, useContext, useEffect, useRef, useState, useTransition } from "react";
 import { deletePhoto, setCover, setPhotoStop } from "@/app/trips/photo-actions";
 import { Icon } from "@/components/ui/Icon";
-import { Spinner } from "@/components/ui/Spinner";
+import { Spinner } from "@/components/ui/spinner";
 import type { TripPhoto } from "@/lib/trip-photos";
+import { Alert } from "@/components/ui/alert";
 
 type StopRef = { id: string; name: string };
 type Ctx = {
@@ -90,9 +91,14 @@ export function TripPhotosProvider({
       {children}
       <div aria-live="polite" className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2">
         {notice === "failed" ? (
-          <p role="alert" className="rounded-lg bg-ink px-4 py-3 text-ui font-semibold text-surface shadow-lg">
+          <Alert
+            as="p"
+            bare
+            variant="destructive"
+            className="rounded-lg bg-ink px-4 py-3 text-ui font-semibold text-surface shadow-lg"
+          >
             {t("moveFailed")}
-          </p>
+          </Alert>
         ) : notice ? (
           <p className="flex items-center gap-3 rounded-lg bg-ink py-2 pr-2 pl-4 text-ui font-semibold whitespace-nowrap text-surface shadow-lg">
             {t("moved", { place: stopName(notice.to) })}
@@ -480,9 +486,9 @@ function PhotoViewer({
           </button>
         </div>
         {error && (
-          <p role="alert" className="w-full text-sm text-[#ff8f94]">
+          <Alert as="p" bare variant="destructive" className="w-full text-sm text-[#ff8f94]">
             {error}
-          </p>
+          </Alert>
         )}
       </div>
 
