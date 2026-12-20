@@ -10,7 +10,7 @@ export function PageContainer({
 }: ComponentProps<"main"> & { as?: ElementType; width?: "page" | "narrow" }) {
   return (
     <Tag
-      className={cn("mx-auto w-full px-4 sm:px-8", width === "narrow" ? "max-w-narrow" : "max-w-page", className)}
+      className={cn("mx-auto px-4 sm:px-8", width === "narrow" ? "max-w-narrow" : "max-w-page", className)}
       {...props}
     />
   );

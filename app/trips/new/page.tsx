@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
 import { AppHeader } from "@/components/AppHeader";
 import { TripForm } from "@/components/TripForm";
 import { Icon } from "@/components/ui/Icon";
 import { requireProfile } from "@/lib/profile";
 import { WISH_SELECT, type Wish } from "@/lib/types";
+import { Alert } from "@/components/ui/alert";
+import { ButtonLink } from "@/components/ui/button";
+import { PageContainer } from "@/components/ui/PageContainer";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("meta");
@@ -32,16 +34,16 @@ export default async function NewTripPage({ searchParams }: { searchParams: Prom
   return (
     <>
       <AppHeader profile={profile} email={email} />
-      <main className="mx-auto max-w-page px-4 pt-7 pb-16 sm:px-8">
+      <PageContainer className="pt-7 pb-16">
         {wish ? (
-          <div role="status" className="mb-6 flex items-start gap-3 rounded-card bg-mist px-4 py-3 text-ui">
+          <Alert className="mb-6 flex items-start gap-3 rounded-card px-4 py-3 text-ui text-ink">
             <span className="mt-0.5 text-pin">
               <Icon name="pin" />
             </span>
             <span>
               <strong>{tw("fromWish", { place: wish.place_name })}</strong> {tw("fromWishHint")}
             </span>
-          </div>
+          </Alert>
         ) : (
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-card bg-mist px-4 py-3">
             <span className="flex items-center gap-2.5 text-ui">
@@ -50,14 +52,13 @@ export default async function NewTripPage({ searchParams }: { searchParams: Prom
               </span>
               {tf("startHint")}
             </span>
-            <Link href="/trips/new/photos" className="btn btn-sm btn-white">
-              <Icon name="upload" />
+            <ButtonLink href="/trips/new/photos" size="sm" variant="outline" icon="upload">
               {tf("start")}
-            </Link>
+            </ButtonLink>
           </div>
         )}
         <TripForm title={t("newTrip")} units={profile.units} home={home} wish={wish ?? undefined} />
-      </main>
+      </PageContainer>
     </>
   );
 }

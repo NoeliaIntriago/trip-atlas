@@ -5,7 +5,7 @@ import { cookies } from "next/headers";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { isTheme, THEME_COOKIE } from "@/lib/theme";
-import { Avatar } from "@/components/ui/Avatar";
+import { ProfileAvatar } from "@/components/ui/ProfileAvatar";
 import { PageContainer } from "@/components/ui/PageContainer";
 import { PageTitle } from "@/components/ui/PageTitle";
 import { SubmitButton } from "@/components/ui/SubmitButton";
@@ -45,7 +45,7 @@ export default async function SettingsPage() {
             {t("profile")}
           </h2>
           <div className="flex items-center gap-4">
-            <Avatar profile={profile} email={email} size={72} />
+            <ProfileAvatar profile={profile} email={email} size={72} />
           </div>
           <SettingsForm profile={profile} />
         </section>

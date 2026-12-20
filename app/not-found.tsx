@@ -1,7 +1,6 @@
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Stamp } from "@/components/ui/Stamp";
-import { Icon } from "@/components/ui/Icon";
+import { ButtonLink } from "@/components/ui/button";
 
 export default async function NotFound() {
   const t = await getTranslations("notFound");
@@ -10,10 +9,9 @@ export default async function NotFound() {
       <Stamp code="?" year="404" size={64} />
       <h1 className="text-4xl font-extrabold tracking-[-0.03em]">{t("title")}</h1>
       <p className="text-body">{t("body")}</p>
-      <Link href="/atlas" className="btn btn-primary">
-        <Icon name="left" />
+      <ButtonLink href="/atlas" variant="primary" icon="left">
         {t("back")}
-      </Link>
+      </ButtonLink>
     </main>
   );
 }

@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { cache } from "react";
-import { Logo } from "@/components/AppHeader";
+import { Logo } from "@/components/ui/Logo";
 import { TripView } from "@/components/TripView";
 import { formatRange, sortTrips } from "@/lib/geo";
 import { routeLabel } from "@/lib/route";
@@ -11,6 +10,8 @@ import { getAuth } from "@/lib/supabase/server";
 import { signPhotos, type PhotoRow } from "@/lib/trip-photos";
 import type { Excursion, Stop, Trip, Units } from "@/lib/types";
 import { usernameSchema } from "@/lib/validation";
+import { ButtonLink } from "@/components/ui/button";
+import { HeaderFrame } from "@/components/ui/HeaderFrame";
 
 type Params = { params: Promise<{ username: string; slug: string }> };
 
@@ -71,22 +72,20 @@ export default async function PublicTripPage({ params }: Params) {
   const [photos, t] = await Promise.all([signPhotos(rows, trip), getTranslations("trip")]);
   return (
     <>
-      <header className="border-b border-line">
-        <div className="mx-auto flex max-w-page items-center justify-between gap-3 px-4 py-3.5 sm:px-8">
-          <Logo href={signedIn ? "/atlas" : "/"} />
-          {isOwner ? (
-            <Link href={`/trips/${trip.id}`} className="btn btn-sm">
-              {t("openOwn")}
-            </Link>
-          ) : (
-            !signedIn && (
-              <Link href="/login" className="btn btn-sm">
-                {t("signIn")}
-              </Link>
-            )
-          )}
-        </div>
-      </header>
+      <HeaderFrame>
+        <Logo href={signedIn ? "/atlas" : "/"} />
+        {isOwner ? (
+          <ButtonLink href={`/trips/${trip.id}`} size="sm" icon="edit">
+            {t("openOwn")}
+          </ButtonLink>
+        ) : (
+          !signedIn && (
+            <ButtonLink href="/login" size="sm" icon="right">
+              {t("signIn")}
+            </ButtonLink>
+          )
+        )}
+      </HeaderFrame>
       {/* No home and no editing on a public page (see TripView). */}
       <TripView trip={trip} photos={photos} units={owner.units} home={null} owner={false} byline={owner.name} />
     </>

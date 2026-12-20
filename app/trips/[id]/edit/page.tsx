@@ -9,6 +9,8 @@ import { loadTripPhotos } from "@/lib/trip-photos";
 import { sortTrips } from "@/lib/geo";
 import { requireProfile } from "@/lib/profile";
 import { TRIP_SELECT, type Trip } from "@/lib/types";
+import { Alert } from "@/components/ui/alert";
+import { PageContainer } from "@/components/ui/PageContainer";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("meta");
@@ -39,11 +41,11 @@ export default async function EditTripPage({
   return (
     <>
       <AppHeader profile={profile} email={email} />
-      <main className="mx-auto max-w-page px-4 pt-7 pb-16 sm:px-8">
+      <PageContainer className="pt-7 pb-16">
         {error === "delete" && (
-          <p role="alert" className="mb-4 rounded-card bg-danger-tint p-4 text-danger">
+          <Alert variant="destructive" className="mb-4 rounded-card p-4 text-base">
             {te("deleteFailed")}
-          </p>
+          </Alert>
         )}
         <TripPhotosProvider
           photos={photos}
@@ -55,7 +57,7 @@ export default async function EditTripPage({
         >
           <TripForm trip={trip} title={t("editTrip")} units={profile.units} home={home} photoCount={photos.length} />
         </TripPhotosProvider>
-      </main>
+      </PageContainer>
     </>
   );
 }

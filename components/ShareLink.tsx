@@ -6,6 +6,7 @@ import { setShareLink } from "@/app/trips/actions";
 import { useConfirm, type ConfirmOptions } from "@/components/ui/ConfirmDialog";
 import { Icon } from "@/components/ui/Icon";
 import { SubmitButton } from "@/components/ui/SubmitButton";
+import { Button, buttonVariants } from "@/components/ui/button";
 
 /**
  * A trip's secret link, with "Copiar enlace" (and the phone's share sheet where there is one),
@@ -55,21 +56,20 @@ export function ShareLink({ url, title, tripId }: { url: string; title: string; 
         className="min-h-10 w-full min-w-0 rounded-lg border-[1.5px] border-line bg-surface px-3 text-ui"
       />
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" className="btn btn-sm btn-primary" onClick={copy}>
-          <Icon name={copied ? "check" : "link"} size={16} />
+        <Button onClick={copy} variant="primary" size="sm" icon={<Icon name={copied ? "check" : "link"} size={16} />}>
           {copied ? t("copied") : t("copyLink")}
-        </button>
+        </Button>
         {canShare && (
-          <button
-            type="button"
-            className="btn btn-sm btn-white"
+          <Button
             onClick={() => navigator.share({ title, url }).catch(() => null)}
+            variant="outline"
+            size="sm"
+            icon={<Icon name="send" size={16} />}
           >
-            <Icon name="send" size={16} />
             {t("share")}
-          </button>
+          </Button>
         )}
-        <a href={url} target="_blank" rel="noopener" className="btn btn-sm btn-white">
+        <a href={url} target="_blank" rel="noopener" className={buttonVariants({ size: "sm", variant: "outline" })}>
           <Icon name="globe" size={16} />
           {t("openPublic")}
         </a>

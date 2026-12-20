@@ -14,6 +14,9 @@ import { excursionsByBase, nightsAway } from "@/lib/excursions";
 import { routeKm, splitRoute } from "@/lib/route";
 import type { TripPhoto } from "@/lib/trip-photos";
 import type { Home, Trip, Units } from "@/lib/types";
+import { PageContainer } from "@/components/ui/PageContainer";
+import { ButtonLink } from "@/components/ui/button";
+import { Alert } from "@/components/ui/alert";
 
 /**
  * A trip: banner, timeline with excursions and photos, map and totals. The owner's page can
@@ -90,7 +93,7 @@ export async function TripView({
           <Stamp code={code} year={year} size={64} />
         </div>
         <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-[rgba(17,20,24,0.75)] to-transparent pt-20 pb-7">
-          <div className="mx-auto flex max-w-page flex-wrap items-end justify-between gap-4 px-4 text-white sm:px-8">
+          <PageContainer as="div" className="flex flex-wrap items-end justify-between gap-4 text-white">
             <div>
               {owner ? (
                 <Link
@@ -111,23 +114,20 @@ export async function TripView({
             {owner && (
               <div className="flex flex-wrap items-start gap-2.5">
                 <FavoriteButton tripId={trip.id} title={trip.title} favorite={trip.is_favorite} variant="banner" />
-                <Link href={`/trips/${trip.id}/photos`} className="btn btn-white">
-                  <Icon name="camera" />
+                <ButtonLink href={`/trips/${trip.id}/photos`} variant="outline" icon="camera">
                   {tp("add")}
-                </Link>
+                </ButtonLink>
                 {photos.length > 0 && (
-                  <Link href={`/trips/${trip.id}/collage`} className="btn btn-white">
-                    <Icon name="collage" />
+                  <ButtonLink href={`/trips/${trip.id}/collage`} variant="outline" icon="collage">
                     {t("collage")}
-                  </Link>
+                  </ButtonLink>
                 )}
-                <Link href={`/trips/${trip.id}/edit`} className="btn btn-primary">
-                  <Icon name="edit" />
+                <ButtonLink href={`/trips/${trip.id}/edit`} variant="primary" icon="edit">
                   {t("edit")}
-                </Link>
+                </ButtonLink>
               </div>
             )}
-          </div>
+          </PageContainer>
         </div>
       </section>
 
@@ -139,7 +139,7 @@ export async function TripView({
         coverId={trip.cover_photo_id}
         canEdit={owner}
       >
-        <main className="mx-auto flex max-w-page flex-wrap gap-10 px-4 pt-7 pb-16 sm:px-8">
+        <PageContainer className="flex flex-wrap gap-10 pt-7 pb-16">
           <div className="grid min-w-0 flex-[3_1_560px] content-start gap-5">
             {trip.description && <p className="max-w-[70ch] text-lg leading-relaxed">{trip.description}</p>}
             <h2 className="sr-only">{t("route")}</h2>
@@ -315,14 +315,14 @@ export async function TripView({
                 </div>
                 {shareUrl && <ShareLink url={shareUrl} title={trip.title} tripId={trip.id} />}
                 {error === "share" && (
-                  <p role="alert" className="text-sm text-danger">
+                  <Alert as="p" bare variant="destructive" className="text-sm text-danger">
                     {t("shareFailed")}
-                  </p>
+                  </Alert>
                 )}
               </div>
             )}
           </aside>
-        </main>
+        </PageContainer>
       </TripPhotosProvider>
     </>
   );

@@ -4,8 +4,8 @@ import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 import { saveProfile, skipSetup, type ProfileState } from "@/app/profile/actions";
 import { ProfileFields } from "@/components/ProfileFields";
-import { Icon } from "@/components/ui/Icon";
-import { Spinner } from "@/components/ui/Spinner";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import type { Profile } from "@/lib/types";
 
@@ -19,14 +19,13 @@ export function WelcomeForm({ profile, next, nameHint }: { profile: Profile; nex
         <input type="hidden" name="setup" value="1" />
         <input type="hidden" name="next" value={next} />
         <ProfileFields profile={profile} nameHint={nameHint} fieldErrors={state.fieldErrors} />
-        <p role="alert" className="min-h-5 text-sm text-danger">
+        <Alert inline variant="destructive" className="min-h-5">
           {state.error ? tp(`errors.${state.error}` as "errors.saveFailed") : ""}
-        </p>
+        </Alert>
         <div className="flex flex-wrap items-center gap-4">
-          <button type="submit" className="btn btn-primary" disabled={pending} aria-busy={pending || undefined}>
-            {pending ? <Spinner /> : <Icon name="right" />}
+          <Button type="submit" variant="primary" icon="right" busy={pending}>
             {t("submit")}
-          </button>
+          </Button>
         </div>
       </form>
       <form action={skipSetup}>

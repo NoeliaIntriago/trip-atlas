@@ -6,6 +6,9 @@ import { AllPhotos } from "@/components/TripPhotos";
 import { Icon } from "@/components/ui/Icon";
 import { MAX_INPUT_BYTES } from "@/lib/photos";
 import { previewUrl } from "@/lib/prepare-photo";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { Alert } from "@/components/ui/alert";
 
 const isPhoto = (f: File) => f.type.startsWith("image/") || /\.(heic|heif)$/i.test(f.name);
 const sameFile = (a: File, b: File) => a.name === b.name && a.size === b.size && a.lastModified === b.lastModified;
@@ -112,7 +115,12 @@ export function PhotoPicker({
       </div>
       {photoCount > 0 && <AllPhotos />}
       <span className="text-sm text-soft">{t("editorHint")}</span>
-      <label className="btn btn-sm relative has-focus-visible:outline-3 has-focus-visible:outline-primary">
+      <label
+        className={cn(
+          buttonVariants({ size: "sm" }),
+          "relative has-focus-visible:outline-3 has-focus-visible:outline-primary",
+        )}
+      >
         <Icon name="upload" />
         {t("choose")}
         <input
@@ -127,14 +135,14 @@ export function PhotoPicker({
         />
       </label>
       {(refused.notPhoto > 0 || refused.tooLarge > 0) && (
-        <p role="status" className="text-sm text-danger">
+        <Alert as="p" bare className="text-sm text-danger">
           {[
             refused.notPhoto ? t("refusedNotPhoto", { count: refused.notPhoto }) : "",
             refused.tooLarge ? t("refusedTooLarge", { count: refused.tooLarge }) : "",
           ]
             .filter(Boolean)
             .join(" ")}
-        </p>
+        </Alert>
       )}
       {files.length > 0 && (
         <div className="grid w-full gap-2">

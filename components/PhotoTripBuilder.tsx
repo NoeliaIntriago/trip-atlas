@@ -1,13 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { Fragment, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { createTrip } from "@/app/trips/actions";
 import { AtlasMap } from "@/components/AtlasMap";
 import { PhotoUploader } from "@/components/PhotoUploader";
 import { Icon } from "@/components/ui/Icon";
-import { Spinner } from "@/components/ui/Spinner";
+import { Spinner } from "@/components/ui/spinner";
 import { formatDay } from "@/lib/geo";
 import {
   findExcursions,
@@ -26,6 +25,10 @@ import {
 import { previewUrl, readMeta } from "@/lib/prepare-photo";
 import { PlaceSearch } from "@/components/PlaceSearch";
 import type { Home, Place } from "@/lib/types";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Alert } from "@/components/ui/alert";
 
 type PlaceName = { name: string; region: string | null; country: string | null; country_code: string | null };
 type Phase = "pick" | "reading" | "review" | "uploading";
@@ -421,26 +424,25 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
               {keys.length ? `${range(current(c))} · ${tp("count", { count: keys.length })}` : t("emptyStop")}
             </span>
             {canSplit(c) && (
-              <button
-                type="button"
-                className="btn btn-sm min-h-8 px-3 text-meta"
+              <Button
                 title={t("splitHint")}
                 aria-label={t("splitStop", { place: nameOf(c.id) })}
                 onClick={() => split(c)}
+                size="sm"
+                icon={<Icon name="pin" size={14} />}
+                className="min-h-8 px-3 text-meta"
               >
-                <Icon name="pin" size={14} />
                 {t("split")}
-              </button>
+              </Button>
             )}
           </div>
           {keys.length > 0 && tiles(keys, c.id, nameOf(c.id))}
           {other && (
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="text-sm text-[light-dark(#8a5a00,#f2bd3a)]">{t("near", { place: nameOf(other) })}</span>
-              <button type="button" className="btn btn-sm" onClick={() => merge(c.id, other)}>
-                <Icon name="link" />
+              <Button onClick={() => merge(c.id, other)} size="sm" icon="link">
                 {t("merge", { place: nameOf(other) })}
-              </button>
+              </Button>
             </div>
           )}
         </div>
@@ -473,9 +475,9 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
         </h1>
         <p className="mb-6 max-w-[70ch] text-lead text-body">{t("intro")}</p>
         {phase === "reading" ? (
-          <p role="status" className="flex items-center gap-2.5 text-lg font-semibold">
+          <Alert as="p" bare className="flex items-center gap-2.5 text-lg font-semibold">
             <Spinner /> {t("reading", { n: readCount, total: readTotal })}
-          </p>
+          </Alert>
         ) : (
           <div className="grid max-w-[640px] gap-4">
             <label
@@ -507,10 +509,9 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
               />
             </label>
             <p className="text-sm text-soft">{t("privacy")}</p>
-            <Link href="/trips/new" className="btn justify-self-start">
-              <Icon name="left" />
+            <ButtonLink href="/trips/new" icon="left" className="justify-self-start">
               {t("manual")}
-            </Link>
+            </ButtonLink>
           </div>
         )}
       </>
@@ -523,10 +524,9 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
       <div className="grid max-w-[70ch] gap-4">
         <h1 className="text-[clamp(32px,5vw,44px)] leading-none font-extrabold tracking-[-0.03em]">{t("noneTitle")}</h1>
         <p className="text-lead text-body">{t("noneText", { count: photos.length })}</p>
-        <Link href="/trips/new" className="btn btn-primary justify-self-start">
-          <Icon name="edit" />
+        <ButtonLink href="/trips/new" variant="primary" icon="edit" className="justify-self-start">
           {t("manual")}
-        </Link>
+        </ButtonLink>
       </div>
     );
   }
@@ -570,14 +570,14 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
                               </span>
                             </div>
                           </div>
-                          <button
-                            type="button"
-                            className="btn btn-sm btn-white"
+                          <Button
                             onClick={() => setSeparated((s) => new Set(s).add(o.id))}
+                            variant="outline"
+                            size="sm"
+                            icon={<Icon name="pin" size={16} />}
                           >
-                            <Icon name="pin" size={16} />
                             {t("separate")}
-                          </button>
+                          </Button>
                         </div>
                         <p className="text-meta text-soft">{t("excursionWhy", { place: nameOf(o.base) })}</p>
                         <ul className="grid gap-2">
@@ -629,18 +629,17 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
                   <option value="none">{tp("noStop")}</option>
                 </select>
               </label>
-              <button
-                type="button"
-                className="btn btn-sm btn-primary"
+              <Button
                 onClick={() => moveKeys([...selected], target === "none" ? null : target)}
+                variant="primary"
+                size="sm"
+                icon="check"
               >
-                <Icon name="check" />
                 {t("move")}
-              </button>
-              <button type="button" className="btn btn-sm" onClick={() => setSelected(new Set())}>
-                <Icon name="x" />
+              </Button>
+              <Button onClick={() => setSelected(new Set())} size="sm" icon="x">
                 {t("clearSelection")}
-              </button>
+              </Button>
               {suggested && firstSelected && (
                 <span className="basis-full text-meta text-soft">
                   {t("suggestedBecause", { place: nameOf(suggested), day: dayLabel(takenOf(firstSelected)) })}
@@ -680,33 +679,32 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
               ]}
             />
           </div>
-          <label className="field">
-            {t("tripName")}
-            <input
+          <Field>
+            <FieldLabel htmlFor="trip-title">{t("tripName")}</FieldLabel>
+            <Input
+              id="trip-title"
               value={title}
               maxLength={120}
               placeholder={t("tripNamePlaceholder")}
               onChange={(e) => setTitle(e.target.value)}
             />
-          </label>
+          </Field>
           {suggestion && title !== suggestion && (
             <div className="-mt-1.5 flex flex-wrap items-center gap-2">
               <span className="text-meta text-soft">{t("suggestion")}</span>
-              <button type="button" className="btn btn-sm min-h-8 px-3 text-meta" onClick={() => setTitle(suggestion)}>
+              <Button onClick={() => setTitle(suggestion)} size="sm" className="min-h-8 px-3 text-meta">
                 {suggestion}
-              </button>
+              </Button>
               <span className="text-meta text-soft">{t("tapToUse")}</span>
             </div>
           )}
           {error && (
-            <p role="alert" className="text-sm text-danger">
+            <Alert as="p" bare variant="destructive" className="text-sm text-danger">
               {error}
-            </p>
+            </Alert>
           )}
           <div className="flex flex-wrap gap-2.5">
-            <button
-              type="button"
-              className="btn"
+            <Button
               disabled={creating}
               onClick={() => {
                 setPhase("pick");
@@ -720,19 +718,19 @@ export function PhotoTripBuilder({ home }: { home: Home | null }) {
                 setSelected(new Set());
                 files.current.clear();
               }}
+              icon="left"
             >
-              <Icon name="left" />
               {t("back")}
-            </button>
-            <button
-              type="button"
-              className="btn btn-primary"
+            </Button>
+            <Button
               disabled={creating || keptStops.length === 0}
               onClick={create}
+              variant="primary"
+              icon="plus"
+              busy={creating}
             >
-              {creating ? <Spinner /> : <Icon name="plus" />}
               {t("create", { count: keptStops.length })}
-            </button>
+            </Button>
           </div>
         </aside>
       </div>

@@ -4,6 +4,8 @@ import { useTranslations } from "next-intl";
 import { useOptimistic, useState, useTransition } from "react";
 import { setFavorite } from "@/app/trips/actions";
 import { Icon } from "@/components/ui/Icon";
+import { Button } from "@/components/ui/button";
+import { Alert } from "@/components/ui/alert";
 
 /**
  * The favourite star. It fills at once and saves in the background; if saving fails it goes
@@ -37,14 +39,14 @@ export function FavoriteButton({
   if (variant === "banner")
     return (
       <span className="grid justify-items-end gap-1">
-        <button type="button" className="btn btn-white" aria-pressed={on} onClick={toggle}>
+        <Button aria-pressed={on} onClick={toggle} variant="outline">
           <span className={on ? "text-gold" : ""}>{star}</span>
           {t("markFavorite")}
-        </button>
+        </Button>
         {failed && (
-          <span role="alert" className="text-sm font-semibold text-white">
+          <Alert as="span" bare variant="destructive" className="text-sm font-semibold text-white">
             {t("favoriteFailed")}
-          </span>
+          </Alert>
         )}
       </span>
     );
@@ -83,9 +85,9 @@ export function FavoriteButton({
         </svg>
       </button>
       {failed && (
-        <span role="alert" className="sr-only">
+        <Alert as="span" bare variant="destructive" className="sr-only">
           {t("favoriteFailed")}
-        </span>
+        </Alert>
       )}
     </>
   );

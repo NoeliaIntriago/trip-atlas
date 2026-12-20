@@ -6,6 +6,8 @@ import { DayPicker, type Matcher } from "react-day-picker";
 import { enUS, es } from "react-day-picker/locale";
 import "react-day-picker/style.css";
 import { Icon } from "@/components/ui/Icon";
+import { inputClass } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 
 const toDate = (iso?: string) => {
   const m = iso ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso) : null;
@@ -172,7 +174,7 @@ export function DateField({
         value={text}
         onChange={(e) => type(e.target.value, e.target.selectionStart)}
         onBlur={() => setText(format(value))} // an unfinished or impossible date goes back to the saved one
-        className={`pr-10! tabular-nums ${className}`}
+        className={cn(inputClass, "pr-10! tabular-nums", className)}
       />
       <button
         ref={button}

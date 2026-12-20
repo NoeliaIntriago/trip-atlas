@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { Icon } from "@/components/ui/Icon";
-import { Spinner } from "@/components/ui/Spinner";
 import { colors } from "@/lib/colors";
 import {
   coverCrop,
@@ -23,6 +22,11 @@ import {
   type Rect,
 } from "@/lib/collage";
 import { arcPath } from "@/lib/route";
+import { PageContainer } from "@/components/ui/PageContainer";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Alert } from "@/components/ui/alert";
 
 type Pt = { lat: number; lng: number };
 export type CollageTrip = {
@@ -229,7 +233,7 @@ export function CollageMaker({ trip, photos }: { trip: CollageTrip; photos: Coll
   const busy = saving || waiting;
 
   return (
-    <main className="mx-auto max-w-page px-4 pt-7 pb-16 sm:px-8">
+    <PageContainer className="pt-7 pb-16">
       <Link
         href={`/trips/${trip.id}`}
         className="mb-1.5 inline-flex items-center gap-1 text-ui font-semibold text-soft no-underline hover:text-ink"
@@ -241,20 +245,17 @@ export function CollageMaker({ trip, photos }: { trip: CollageTrip; photos: Coll
         <h1 className="text-[clamp(34px,4.5vw,44px)] leading-none font-extrabold tracking-[-0.03em]">{t("title")}</h1>
         {photos.length > 0 && (
           <div className="flex flex-wrap gap-2.5">
-            <Link href={`/trips/${trip.id}`} className="btn">
-              <Icon name="x" />
+            <ButtonLink href={`/trips/${trip.id}`} icon="x">
               {tc("cancel")}
-            </Link>
+            </ButtonLink>
             {canShare && (
-              <button type="button" className="btn" disabled={busy} onClick={share}>
-                <Icon name="send" />
+              <Button disabled={busy} onClick={share} icon="send">
                 {t("share")}
-              </button>
+              </Button>
             )}
-            <button type="button" className="btn btn-primary" disabled={busy} onClick={download}>
-              {busy ? <Spinner /> : <Icon name="download" />}
+            <Button onClick={download} variant="primary" icon="download" busy={busy}>
               {t("download")}
-            </button>
+            </Button>
           </div>
         )}
       </div>
@@ -262,10 +263,9 @@ export function CollageMaker({ trip, photos }: { trip: CollageTrip; photos: Coll
       {photos.length === 0 ? (
         <div className="grid justify-items-start gap-3 rounded-card border-2 border-dashed border-line p-8">
           <p className="text-body">{t("noPhotos")}</p>
-          <Link href={`/trips/${trip.id}/photos`} className="btn btn-sm">
-            <Icon name="camera" size={16} />
+          <ButtonLink href={`/trips/${trip.id}/photos`} size="sm" icon={<Icon name="camera" size={16} />}>
             {t("addPhotos")}
-          </Link>
+          </ButtonLink>
         </div>
       ) : (
         <div className="flex flex-wrap items-start gap-10">
@@ -285,9 +285,9 @@ export function CollageMaker({ trip, photos }: { trip: CollageTrip; photos: Coll
               onPointerCancel={endDrag}
               className="h-auto max-h-[min(70vh,640px)] w-auto max-w-full cursor-grab touch-none bg-white shadow-[0_24px_40px_-24px_rgba(17,20,24,0.55)] active:cursor-grabbing"
             />
-            <p role="status" className="min-h-5 text-center text-sm text-soft">
+            <Alert as="p" bare className="min-h-5 text-center text-sm text-soft">
               {waiting ? t("loading") : failed ? t("photoFailed") : status || t("dragHint")}
-            </p>
+            </Alert>
           </section>
 
           <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-7">
@@ -339,14 +339,13 @@ export function CollageMaker({ trip, photos }: { trip: CollageTrip; photos: Coll
                 </span>
               </legend>
               <div className="flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  className="btn btn-sm"
+                <Button
                   onClick={() => setChosen(pickForMe(photos, trip.stopOrder, trip.coverId, max))}
+                  size="sm"
+                  icon={<Icon name="wand" size={16} />}
                 >
-                  <Icon name="wand" size={16} />
                   {t("pickForMe")}
-                </button>
+                </Button>
                 <span className="text-meta text-soft">{t("pickHint")}</span>
               </div>
               <p className="text-meta text-soft">{chosen.length > max ? t("tooMany", { max: max }) : t("orderHint")}</p>
@@ -394,24 +393,26 @@ export function CollageMaker({ trip, photos }: { trip: CollageTrip; photos: Coll
               <legend className="mb-2.5 text-lg font-extrabold">{t("text")}</legend>
               {layout === "label" && (
                 <div className="mb-2 grid gap-3">
-                  <label className="field">
-                    {t("labelName")}
-                    <input
+                  <Field>
+                    <FieldLabel htmlFor="label-name">{t("labelName")}</FieldLabel>
+                    <Input
+                      id="label-name"
                       type="text"
                       value={label.name}
                       maxLength={60}
                       onChange={(e) => editLabel({ name: e.target.value })}
                     />
-                  </label>
-                  <label className="field">
-                    {t("labelCoords")}
-                    <input
+                  </Field>
+                  <Field>
+                    <FieldLabel htmlFor="label-coords">{t("labelCoords")}</FieldLabel>
+                    <Input
+                      id="label-coords"
                       type="text"
                       value={label.coords}
                       maxLength={60}
                       onChange={(e) => editLabel({ coords: e.target.value })}
                     />
-                  </label>
+                  </Field>
                   <span className="text-meta text-soft">{place ? t("labelHint") : t("labelNoStop")}</span>
                 </div>
               )}
@@ -444,7 +445,7 @@ export function CollageMaker({ trip, photos }: { trip: CollageTrip; photos: Coll
           </div>
         </div>
       )}
-    </main>
+    </PageContainer>
   );
 }
 

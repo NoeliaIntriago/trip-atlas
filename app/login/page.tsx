@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { Logo } from "@/components/AppHeader";
+import { Logo } from "@/components/ui/Logo";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { WorldMap } from "@/components/ui/WorldMap";
 import { safeNext } from "@/lib/safe-next";

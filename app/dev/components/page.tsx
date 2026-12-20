@@ -9,6 +9,9 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { PageContainer } from "@/components/ui/PageContainer";
 import { PageTitle } from "@/components/ui/PageTitle";
+import { ProfileAvatar } from "@/components/ui/ProfileAvatar";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 
 export const metadata: Metadata = { title: "Componentes", robots: { index: false } };
@@ -132,6 +135,20 @@ function Sheet({ scheme }: { scheme: "light" | "dark" }) {
         </Field>
       </Section>
 
+      <Section title="Spinner, Skeleton, Avatar">
+        <Row>
+          <Spinner label="Cargando" />
+          <Spinner size={28} />
+          <ProfileAvatar profile={SAMPLE_PROFILE} />
+          <ProfileAvatar profile={SAMPLE_PROFILE} size={56} />
+        </Row>
+        <div className="grid gap-2">
+          <Skeleton className="h-6 w-1/2" />
+          <Skeleton className="h-4 w-3/4" />
+          <Skeleton className="h-32 w-full rounded-card" />
+        </div>
+      </Section>
+
       <Section title="PageTitle">
         <PageTitle size="lg">Grande</PageTitle>
         <PageTitle>Mediano</PageTitle>
@@ -139,6 +156,15 @@ function Sheet({ scheme }: { scheme: "light" | "dark" }) {
     </div>
   );
 }
+
+const SAMPLE_PROFILE = {
+  id: "sample",
+  username: "noelia",
+  display_name: "Noelia",
+  avatar_url: null,
+  units: "km",
+  onboarded_at: null,
+} as const;
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (

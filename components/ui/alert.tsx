@@ -28,18 +28,20 @@ const alertVariants = cva("group/alert relative w-full text-left text-sm", {
   defaultVariants: { variant: "default", inline: false },
 });
 
-function Alert({
-  className,
-  variant,
-  inline,
-  role,
-  ...props
-}: ComponentProps<"div"> & VariantProps<typeof alertVariants>) {
+type AlertProps = ComponentProps<"div"> &
+  VariantProps<typeof alertVariants> & {
+    /** The element to render: a div by default; p or span for a message inside text. */
+    as?: "div" | "p" | "span";
+    /** Only the role: no box, layout or colour, for a message styled where it stands. */
+    bare?: boolean;
+  };
+
+function Alert({ className, variant, inline, role, as: Tag = "div", bare, ...props }: AlertProps) {
   return (
-    <div
+    <Tag
       data-slot="alert"
       role={role ?? (variant === "destructive" ? "alert" : "status")}
-      className={cn(alertVariants({ variant, inline }), className)}
+      className={bare ? className : cn(alertVariants({ variant, inline }), className)}
       {...props}
     />
   );

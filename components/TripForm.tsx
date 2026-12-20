@@ -12,12 +12,17 @@ import { PlaceSearch } from "@/components/PlaceSearch";
 import { DateField } from "@/components/ui/DateField";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { Icon } from "@/components/ui/Icon";
-import { Spinner } from "@/components/ui/Spinner";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { findReturn, nightsAway, saveOrder } from "@/lib/excursions";
 import { departures, distance, formatDay, haversineKm, tripKm } from "@/lib/geo";
 import type { Home, Place, Trip, Units, Wish } from "@/lib/types";
 import { dateProblems, excursionProblems, stopsSpan } from "@/lib/validation";
+import { Button, ButtonLink, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Alert } from "@/components/ui/alert";
 
 type DraftStop = {
   key: string;
@@ -406,45 +411,37 @@ export function TripForm({
           </div>
         </div>
         <div className="flex gap-1.5">
-          <button
-            type="button"
-            className="icon-btn"
+          <Button
+            size="icon"
             onClick={() => move(s.key, -1)}
             disabled={at === 0}
             aria-label={t("moveEarlier", { place: s.place_name })}
-          >
-            <Icon name="up" size={16} />
-          </button>
-          <button
-            type="button"
-            className="icon-btn"
+            icon={<Icon name="up" size={16} />}
+          />
+          <Button
+            size="icon"
             onClick={() => move(s.key, 1)}
             disabled={at === group.length - 1}
             aria-label={t("moveLater", { place: s.place_name })}
-          >
-            <Icon name="down" size={16} />
-          </button>
+            icon={<Icon name="down" size={16} />}
+          />
           {s.excursion_id && (
             // Back to the main route; × deletes it from the trip.
-            <button
-              type="button"
-              className="icon-btn"
+            <Button
+              size="icon"
               onClick={() => takeOut(s)}
               aria-label={t(s.fromRoute ? "backToRoute" : "takeOut", { place: s.place_name })}
               title={t(s.fromRoute ? "backToRoute" : "takeOut", { place: s.place_name })}
-            >
-              <Icon name="undo" size={16} />
-            </button>
+              icon={<Icon name="undo" size={16} />}
+            />
           )}
           {!s.fromRoute && (
-            <button
-              type="button"
-              className="icon-btn"
+            <Button
+              size="icon"
               onClick={() => remove(s.key)}
               aria-label={t(s.excursion_id ? "deleteStop" : "remove", { place: s.place_name })}
-            >
-              <Icon name="x" size={16} />
-            </button>
+              icon={<Icon name="x" size={16} />}
+            />
           )}
         </div>
       </div>
@@ -457,18 +454,24 @@ export function TripForm({
     return (
       <>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-[9.5rem_9.5rem_minmax(0,1fr)]">
-          <label className="field text-xs text-soft">
-            {t("arrived")}
+          <Field>
+            <FieldLabel htmlFor={`arrived-${s.key}`} className="text-xs text-soft">
+              {t("arrived")}
+            </FieldLabel>
             <DateField
+              id={`arrived-${s.key}`}
               span={span}
               label={t("arrivedAt", { place: s.place_name })}
               value={s.arrived_on}
               onChange={(v) => update(s.key, { arrived_on: v })}
             />
-          </label>
-          <label className="field text-xs text-soft">
-            {t("departed")}
+          </Field>
+          <Field>
+            <FieldLabel htmlFor={`departed-${s.key}`} className="text-xs text-soft">
+              {t("departed")}
+            </FieldLabel>
             <DateField
+              id={`departed-${s.key}`}
               span={span}
               align="end"
               label={t("departedFrom", { place: s.place_name })}
@@ -477,17 +480,19 @@ export function TripForm({
               onChange={(v) => update(s.key, { departed_on: v })}
               className={s.departed_on ? "" : "text-soft!"}
             />
-          </label>
-          <label className="field col-span-2 text-xs text-soft sm:col-span-1">
-            {t("note")}
-            <input
+          </Field>
+          <Field className="col-span-2 sm:col-span-1">
+            <FieldLabel htmlFor={`note-${s.key}`} className="text-xs text-soft">
+              {t("note")}
+            </FieldLabel>
+            <Input
               id={`note-${s.key}`}
               maxLength={2000}
               placeholder={t("optional")}
               value={s.notes}
               onChange={(e) => update(s.key, { notes: e.target.value })}
             />
-          </label>
+          </Field>
         </div>
         {stopError(i) ? (
           <p
@@ -543,7 +548,7 @@ export function TripForm({
             </div>
           </div>
           <details className="relative">
-            <summary className="icon-btn cursor-pointer list-none" aria-label={t("moreOptions")}>
+            <summary className={cn(buttonVariants({ size: "icon" }), "list-none")} aria-label={t("moreOptions")}>
               <Icon name="more" size={16} />
             </summary>
             <div className="absolute right-0 z-20 mt-1 grid w-60 gap-0.5 rounded-lg border border-line bg-surface p-1.5 shadow-lg">
@@ -613,9 +618,11 @@ export function TripForm({
           </details>
         </div>
         {(naming === e.id || e.name) && (
-          <label className="field text-xs text-soft">
-            {t("excursionName")}
-            <input
+          <Field>
+            <FieldLabel htmlFor={`name-${e.id}`} className="text-xs text-soft">
+              {t("excursionName")}
+            </FieldLabel>
+            <Input
               id={`name-${e.id}`}
               maxLength={120}
               placeholder={t("excursionNamePlaceholder")}
@@ -623,12 +630,15 @@ export function TripForm({
               onChange={(ev) => changeExcursion(e.id, { name: ev.target.value })}
               onBlur={() => setNaming("")}
             />
-          </label>
+          </Field>
         )}
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-[9.5rem_9.5rem]">
-          <label className="field text-xs text-soft">
-            {t("departed")}
+          <Field>
+            <FieldLabel htmlFor={`left-${e.id}`} className="text-xs text-soft">
+              {t("departed")}
+            </FieldLabel>
             <DateField
+              id={`left-${e.id}`}
               span={span}
               label={t("excursionLeft", { place: base.place_name })}
               value={when.left_on}
@@ -637,10 +647,13 @@ export function TripForm({
                 changeExcursion(e.id, { left_on: v, back_on: e.back_on && e.back_on >= v ? e.back_on : v })
               }
             />
-          </label>
-          <label className="field text-xs text-soft">
-            {t("excursionBack")}
+          </Field>
+          <Field>
+            <FieldLabel htmlFor={`back-${e.id}`} className="text-xs text-soft">
+              {t("excursionBack")}
+            </FieldLabel>
             <DateField
+              id={`back-${e.id}`}
               span={span}
               align="end"
               label={t("excursionBackTo", { place: base.place_name })}
@@ -649,10 +662,10 @@ export function TripForm({
               className={e.back_on ? "" : "text-soft!"}
               onChange={(v) => changeExcursion(e.id, { back_on: v })}
             />
-          </label>
+          </Field>
         </div>
         {sameDay ? (
-          <div data-date-error="" role="status" className="grid gap-2 rounded-lg bg-surface px-3 py-2.5">
+          <Alert bare data-date-error="" className="grid gap-2 rounded-lg bg-surface px-3 py-2.5">
             <p className="text-[14px]">
               {t("sameDayPrompt", {
                 places: placesOf(before.id)
@@ -660,15 +673,16 @@ export function TripForm({
                   .join(", "),
               })}
             </p>
-            <button
-              type="button"
-              className="btn btn-sm btn-primary justify-self-start"
+            <Button
               onClick={() => joinExcursions(before, e)}
+              variant="primary"
+              size="sm"
+              icon={<Icon name="loop" size={16} />}
+              className="justify-self-start"
             >
-              <Icon name="loop" size={16} />
               {t("joinYes")}
-            </button>
-          </div>
+            </Button>
+          </Alert>
         ) : message.error ? (
           <p data-date-error="" className="text-meta text-danger">
             {err(message.error)}
@@ -691,16 +705,17 @@ export function TripForm({
             <p className="text-meta font-semibold text-soft">{t("moveHere")}</p>
             <div className="flex flex-wrap gap-1.5">
               {later.map((m) => (
-                <button
+                <Button
                   key={m.key}
-                  type="button"
-                  className="btn btn-sm btn-white"
+
                   aria-label={t("moveHereStop", { place: m.place_name })}
                   onClick={() => update(m.key, { excursion_id: e.id, fromRoute: true })}
+                  variant="outline"
+                  size="sm"
+                  icon={<Icon name="plus" size={14} />}
                 >
-                  <Icon name="plus" size={14} />
                   {m.place_name}
-                </button>
+                </Button>
               ))}
             </div>
           </div>
@@ -759,37 +774,28 @@ export function TripForm({
           <h1 className="text-[clamp(34px,4.5vw,44px)] leading-none font-extrabold tracking-[-0.03em]">{title}</h1>
           <div className="flex flex-wrap gap-2.5">
             {busy ? (
-              <button type="button" className="btn" disabled>
-                <Icon name="x" />
+              <Button disabled icon="x">
                 {tc("cancel")}
-              </button>
+              </Button>
             ) : (
-              <Link href={trip ? `/trips/${trip.id}` : "/atlas"} className="btn">
-                <Icon name="x" />
+              <ButtonLink href={trip ? `/trips/${trip.id}` : "/atlas"} icon="x">
                 {tc("cancel")}
-              </Link>
+              </ButtonLink>
             )}
-            <button
-              ref={saveButton}
-              type="submit"
-              className="btn btn-primary"
-              disabled={pending}
-              aria-busy={pending || undefined}
-            >
-              {pending ? <Spinner /> : <Icon name="save" />}
+            <Button ref={saveButton} type="submit" variant="primary" icon="save" busy={pending}>
               {pending ? t("saving") : photos.length ? t("saveWithPhotos", { count: photos.length }) : t("save")}
-            </button>
+            </Button>
           </div>
         </div>
-        <p role="alert" className="mb-3 min-h-5 text-sm text-danger">
+        <Alert as="p" bare variant="destructive" className="mb-3 min-h-5 text-sm text-danger">
           {err(state.error)}
-        </p>
+        </Alert>
 
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)]">
           <div className="grid content-start gap-[18px]">
-            <label className="field">
-              {t("name")}
-              <input
+            <Field>
+              <FieldLabel htmlFor="title">{t("name")}</FieldLabel>
+              <Input
                 id="title"
                 required
                 maxLength={120}
@@ -798,10 +804,10 @@ export function TripForm({
                 onChange={(e) => setName(e.target.value)}
               />
               {fe.title && <span className="text-meta font-normal text-danger">{err(fe.title)}</span>}
-            </label>
+            </Field>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <label className="field">
-                {t("from")}
+              <Field>
+                <FieldLabel htmlFor="start">{t("from")}</FieldLabel>
                 <DateField
                   id="start"
                   value={start}
@@ -811,9 +817,9 @@ export function TripForm({
                     if (!end || end < iso) setEndOpen(true);
                   }}
                 />
-              </label>
-              <label className="field">
-                {t("to")}
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="end">{t("to")}</FieldLabel>
                 <DateField
                   id="end"
                   min={start || undefined}
@@ -829,39 +835,39 @@ export function TripForm({
                     {err(endError)}
                   </span>
                 )}
-              </label>
+              </Field>
             </div>
             {fit && (
-              <div
-                role="status"
+              <Alert
+                bare
                 className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card bg-danger-tint px-4 py-3 text-ui"
               >
                 <span className="text-danger">{t("datesOutside")}</span>
-                <button
-                  type="button"
-                  className="btn btn-sm btn-white"
+                <Button
                   onClick={() => {
                     setStart(fit.from);
                     setEnd(fit.to);
                   }}
+                  variant="outline"
+                  size="sm"
+                  icon="calendar"
                 >
-                  <Icon name="calendar" />
                   {fit.from === fit.to
                     ? t("fitTripDay", { day: formatDay(fit.from, locale) })
                     : t("fitTripDates", { from: formatDay(fit.from, locale), to: formatDay(fit.to, locale) })}
-                </button>
-              </div>
+                </Button>
+              </Alert>
             )}
-            <label className="field">
-              {t("description")}
-              <textarea
+            <Field>
+              <FieldLabel htmlFor="description">{t("description")}</FieldLabel>
+              <Textarea
                 id="description"
                 rows={3}
                 maxLength={2000}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
               />
-            </label>
+            </Field>
 
             <fieldset className="grid gap-3 rounded-card border border-line bg-mist/40 p-4">
               <legend className="px-1.5 text-lg font-extrabold">{t("route")}</legend>
@@ -875,17 +881,17 @@ export function TripForm({
                       {stopHead(s, n)}
                       {stopFields(s)}
                       {excursionsOf(s).map((e) => excursionBox(e, s))}
-                      <button
-                        type="button"
-                        className="btn btn-sm justify-self-start border-dashed"
+                      <Button
                         onClick={() => {
                           const id = newExcursion(s);
                           requestAnimationFrame(() => document.getElementById(`add-${id}`)?.focus());
                         }}
+                        size="sm"
+                        icon={<Icon name="loop" size={16} />}
+                        className="justify-self-start border-dashed"
                       >
-                        <Icon name="loop" size={16} />
                         {t("newExcursion", { place: s.place_name })}
-                      </button>
+                      </Button>
                       {answeredNo(s) && offer?.again.key !== s.key && (
                         <p className="flex flex-wrap items-center gap-x-2 text-meta text-soft">
                           {t("twoVisitsChosen")}
@@ -899,7 +905,7 @@ export function TripForm({
                         </p>
                       )}
                       {offer?.again.key === s.key && (
-                        <div role="status" className="grid gap-2.5 rounded-card bg-mist-strong/60 px-4 py-3">
+                        <Alert bare className="grid gap-2.5 rounded-card bg-mist-strong/60 px-4 py-3">
                           <p className="text-ui">
                             {t("returnPrompt", {
                               place: offer.base.place_name,
@@ -909,15 +915,19 @@ export function TripForm({
                             })}
                           </p>
                           <div className="flex flex-wrap gap-2">
-                            <button type="button" className="btn btn-sm btn-primary" onClick={makeExcursion}>
-                              <Icon name="loop" size={16} />
+                            <Button
+                              onClick={makeExcursion}
+                              variant="primary"
+                              size="sm"
+                              icon={<Icon name="loop" size={16} />}
+                            >
                               {t("returnYes")}
-                            </button>
-                            <button type="button" className="btn btn-sm btn-white" onClick={keepTwoVisits}>
+                            </Button>
+                            <Button onClick={keepTwoVisits} variant="outline" size="sm">
                               {t("returnNo")}
-                            </button>
+                            </Button>
                           </div>
-                        </div>
+                        </Alert>
                       )}
                     </li>
                   ))}
@@ -968,16 +978,14 @@ export function TripForm({
                     >
                       {t("deleteYes")}
                     </SubmitButton>
-                    <button type="button" className="btn btn-sm" onClick={() => setConfirmDelete(false)}>
-                      <Icon name="x" />
+                    <Button onClick={() => setConfirmDelete(false)} size="sm" icon="x">
                       {t("deleteNo")}
-                    </button>
+                    </Button>
                   </div>
                 ) : (
-                  <button type="button" className="btn btn-sm btn-danger" onClick={() => setConfirmDelete(true)}>
-                    <Icon name="trash" />
+                  <Button onClick={() => setConfirmDelete(true)} variant="destructive" size="sm" icon="trash">
                     {t("delete")}
-                  </button>
+                  </Button>
                 )}
               </div>
             )}
