@@ -601,6 +601,9 @@ export function TripForm({
               <DropdownMenuItem
                 variant="destructive"
                 onClick={async () => {
+                  // Let the menu close and hand focus back to its button first, so the
+                  // confirm box returns focus there and not to a row that is gone.
+                  if (places.length) await new Promise((r) => setTimeout(r));
                   const yes =
                     !places.length ||
                     (await ask({
