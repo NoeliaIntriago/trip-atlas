@@ -31,7 +31,7 @@ export default async function ConfirmPage({
       </div>
       <main className="flex flex-1 items-center justify-center py-8">
         <div className="grid w-full max-w-[400px] gap-5">
-          <span className="inline-grid size-14 place-items-center rounded-full bg-mist text-accent">
+          <span className="inline-grid size-14 place-items-center rounded-full bg-mist text-primary">
             <Icon name="mail" size={28} />
           </span>
           <h1 className="text-[40px] leading-[1.05] font-extrabold tracking-[-0.03em]">{t("title")}</h1>

@@ -52,7 +52,7 @@ export function ShareLink({ url, title, tripId }: { url: string; title: string; 
         readOnly
         value={url}
         onFocus={(e) => e.target.select()}
-        className="min-h-10 w-full min-w-0 rounded-lg border-[1.5px] border-line bg-surface px-3 text-[15px]"
+        className="min-h-10 w-full min-w-0 rounded-lg border-[1.5px] border-line bg-surface px-3 text-ui"
       />
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" className="btn btn-sm btn-primary" onClick={copy}>

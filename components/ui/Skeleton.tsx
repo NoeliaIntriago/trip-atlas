@@ -19,7 +19,7 @@ export async function PageSkeleton({ children, header = true }: { children: Reac
       <div aria-hidden="true">
         {header && (
           <div className="border-b border-line">
-            <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-3 px-4 py-3.5 sm:px-8">
+            <div className="mx-auto flex max-w-page items-center justify-between gap-3 px-4 py-3.5 sm:px-8">
               <div className="pointer-events-none">
                 <Logo href="/atlas" />
               </div>
@@ -40,7 +40,7 @@ export async function PageSkeleton({ children, header = true }: { children: Reac
 /** The trip editor's shape, for the new and edit pages. */
 export function EditorSkeleton() {
   return (
-    <main className="mx-auto max-w-[1240px] px-4 pt-7 pb-16 sm:px-8">
+    <main className="mx-auto max-w-page px-4 pt-7 pb-16 sm:px-8">
       <div className="mb-11 flex flex-wrap items-center justify-between gap-3">
         <Bone className="h-11 w-64" />
         <div className="flex gap-2.5">
@@ -57,9 +57,9 @@ export function EditorSkeleton() {
             </div>
           ))}
           <Bone className="h-24" />
-          <Bone className="h-72 rounded-[10px]" />
+          <Bone className="h-72 rounded-card" />
         </div>
-        <Bone className="h-[clamp(260px,36vw,420px)] rounded-[10px]" />
+        <Bone className="h-[clamp(260px,36vw,420px)] rounded-card" />
       </div>
     </main>
   );

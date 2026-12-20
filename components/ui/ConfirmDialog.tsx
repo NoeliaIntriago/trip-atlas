@@ -70,7 +70,7 @@ export function useConfirm(): [(o: ConfirmOptions) => Promise<boolean>, ReactNod
             {opts.title}
           </h2>
           {opts.body && (
-            <p id={bodyId} className="text-[15px] leading-normal text-body">
+            <p id={bodyId} className="text-ui leading-normal text-body">
               {opts.body}
             </p>
           )}

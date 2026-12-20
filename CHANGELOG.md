@@ -2,6 +2,12 @@
 
 What changed in each release of Trip Atlas, newest first.
 
+## [v0.2.0](https://github.com/NoeliaIntriago/trip-atlas/releases/tag/v0.2.0) (2026-12-20)
+
+### New
+
+- Set up shadcn/ui and map its theme to the app's colours (#8)
+
 ## [v0.1.1](https://github.com/NoeliaIntriago/trip-atlas/releases/tag/v0.1.1) (2026-12-20)
 
 - Publish a release on every merge (#7)

@@ -35,7 +35,7 @@ export default async function SettingsPage() {
   return (
     <>
       <AppHeader profile={profile} email={email} active="settings" />
-      <main className="mx-auto grid max-w-[720px] gap-8 px-4 pt-7 pb-16 sm:px-8">
+      <main className="mx-auto grid max-w-narrow gap-8 px-4 pt-7 pb-16 sm:px-8">
         <h1 className="text-[44px] leading-none font-extrabold tracking-[-0.03em]">{t("title")}</h1>
 
         <section aria-labelledby="profile-h" className="grid gap-5">

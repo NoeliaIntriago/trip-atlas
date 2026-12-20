@@ -33,7 +33,7 @@ export function BackToTop() {
           top.focus({ preventScroll: true });
         }
       }}
-      className="fixed right-4 bottom-5 z-40 grid size-12 cursor-pointer place-items-center rounded-full border border-line bg-surface text-ink shadow-lg hover:bg-mist focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent sm:right-6 print:hidden"
+      className="fixed right-4 bottom-5 z-40 grid size-12 cursor-pointer place-items-center rounded-full border border-line bg-surface text-ink shadow-lg hover:bg-mist focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary sm:right-6 print:hidden"
     >
       <Icon name="up" size={22} />
     </button>

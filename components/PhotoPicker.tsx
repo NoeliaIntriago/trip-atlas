@@ -99,12 +99,12 @@ export function PhotoPicker({
         setDragging(false);
         if (e.dataTransfer.files.length) add(e.dataTransfer.files);
       }}
-      className={`flex flex-col items-start gap-2.5 rounded-[10px] border-2 border-dashed p-5 ${
-        dragging ? "bg-accent-soft border-accent" : "border-line"
+      className={`flex flex-col items-start gap-2.5 rounded-card border-2 border-dashed p-5 ${
+        dragging ? "border-primary bg-primary-soft" : "border-line"
       }`}
     >
       <div className="flex flex-wrap items-center gap-2.5">
-        <span className="text-accent">
+        <span className="text-primary">
           <Icon name="camera" size={24} />
         </span>
         <strong>{t("editorTitle")}</strong>
@@ -112,7 +112,7 @@ export function PhotoPicker({
       </div>
       {photoCount > 0 && <AllPhotos />}
       <span className="text-sm text-soft">{t("editorHint")}</span>
-      <label className="btn btn-sm relative has-focus-visible:outline-3 has-focus-visible:outline-accent">
+      <label className="btn btn-sm relative has-focus-visible:outline-3 has-focus-visible:outline-primary">
         <Icon name="upload" />
         {t("choose")}
         <input

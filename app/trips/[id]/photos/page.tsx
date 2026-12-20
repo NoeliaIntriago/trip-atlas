@@ -30,10 +30,10 @@ export default async function AddPhotosPage({ params }: Params) {
   return (
     <>
       <AppHeader profile={profile} email={email} />
-      <main className="mx-auto max-w-[1240px] px-4 pt-7 pb-16 sm:px-8">
+      <main className="mx-auto max-w-page px-4 pt-7 pb-16 sm:px-8">
         <Link
           href={`/trips/${trip.id}`}
-          className="mb-2 inline-flex items-center gap-1 text-[15px] text-soft no-underline hover:text-ink"
+          className="mb-2 inline-flex items-center gap-1 text-ui text-soft no-underline hover:text-ink"
         >
           <Icon name="left" size={16} />
           {trip.title}

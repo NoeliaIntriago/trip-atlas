@@ -65,7 +65,7 @@ export default async function SharedTripPage({ params }: Params) {
   return (
     <>
       <header className="border-b border-line">
-        <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-3 px-4 py-3.5 sm:px-8">
+        <div className="mx-auto flex max-w-page items-center justify-between gap-3 px-4 py-3.5 sm:px-8">
           <Logo href={signedIn ? "/atlas" : "/"} />
           {isOwner ? (
             <Link href={`/trips/${trip.id}`} className="btn btn-sm">
