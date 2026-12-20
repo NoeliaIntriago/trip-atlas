@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { coverCrop, layoutCollage, MARGIN, maxPhotos, pickForMe, SIZE } from "@/lib/collage";
+import { coverCrop, formatCoords, layoutCollage, MARGIN, maxPhotos, pickForMe, SIZE } from "@/lib/collage";
 
 const inside = (r: { x: number; y: number; w: number; h: number }, w: number, h: number) =>
   r.x >= MARGIN - 0.01 && r.y >= MARGIN - 0.01 && r.x + r.w <= w - MARGIN + 0.01 && r.y + r.h <= h - MARGIN + 0.01;
@@ -33,6 +33,14 @@ describe("layoutCollage", () => {
     expect(postal.panel!.y).toBeGreaterThan(postal.photos[0].y + postal.photos[0].h);
     expect(layoutCollage("grid", "square", 4, false).panel).toBeNull();
   });
+  it("puts the place label's one photo edge to edge, with no panel", () => {
+    for (const format of ["square", "portrait", "story"] as const) {
+      const out = layoutCollage("label", format, 4, true);
+      expect(out.photos).toEqual([{ x: 0, y: 0, ...SIZE[format] }]);
+      expect(out.panel).toBeNull();
+    }
+    expect(layoutCollage("label", "story", 0, true).photos).toHaveLength(0);
+  });
   it("fills the last grid row", () => {
     const cells = layoutCollage("grid", "square", 5, false).photos;
     const last = cells.at(-1)!;
@@ -64,5 +72,13 @@ describe("pickForMe", () => {
     const got = pickForMe(photos, ["A", "B", "C"], null, 5);
     expect(got.slice(0, 3)).toEqual(["a1", "b1", "c1"]);
     expect(new Set(got).size).toBe(5);
+  });
+});
+
+describe("formatCoords", () => {
+  it("writes degrees with four decimals and the hemisphere", () => {
+    expect(formatCoords(41.38251, 2.18523)).toBe("41.3825° N, 2.1852° E");
+    expect(formatCoords(-12.0464, -77.0428)).toBe("12.0464° S, 77.0428° W");
+    expect(formatCoords(0, 0)).toBe("0.0000° N, 0.0000° E");
   });
 });

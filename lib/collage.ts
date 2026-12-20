@@ -1,10 +1,10 @@
 /** Collage layouts: where each photo and the trip's text/map panel go on the picture. Pure math, no drawing. */
 
-export type Layout = "grid" | "big" | "postal" | "strip";
+export type Layout = "grid" | "big" | "postal" | "strip" | "label";
 export type Format = "square" | "portrait" | "story";
 export type Rect = { x: number; y: number; w: number; h: number };
 
-export const LAYOUTS: Layout[] = ["grid", "big", "postal", "strip"];
+export const LAYOUTS: Layout[] = ["grid", "big", "postal", "strip", "label"];
 export const FORMATS: Format[] = ["square", "portrait", "story"];
 
 /** Full size of the picture, in pixels (Instagram sizes). */
@@ -15,7 +15,7 @@ export const SIZE: Record<Format, { w: number; h: number }> = {
 };
 
 /** How many photos each design shows; photos chosen past this stay out of the picture. */
-export const MAX_PHOTOS: Record<Layout, number> = { grid: 9, big: 5, postal: 4, strip: 4 };
+export const MAX_PHOTOS: Record<Layout, number> = { grid: 9, big: 5, postal: 4, strip: 4, label: 1 };
 
 /** The same, for a format: a strip keeps its bands from getting too thin on shorter pictures. */
 export function maxPhotos(layout: Layout, format: Format) {
@@ -77,6 +77,8 @@ function photoCells(layout: Layout, r: Rect, n: number): Rect[] {
       const row = { x: r.x, y: r.y + heroH + GAP, w: r.w, h: r.h - heroH - GAP };
       return [hero, ...split(row, n - 1, "cols")];
     }
+    case "label":
+      return [r];
     case "postal": {
       const leftW = (r.w - GAP) * (2 / 3);
       const left = { ...r, w: leftW };
@@ -86,12 +88,20 @@ function photoCells(layout: Layout, r: Rect, n: number): Rect[] {
   }
 }
 
+/** "41.3825° N, 2.1852° E": four decimals, about 11 m, as on a map label. */
+export function formatCoords(lat: number, lng: number) {
+  const part = (v: number, pos: string, neg: string) => `${Math.abs(v).toFixed(4)}° ${v < 0 ? neg : pos}`;
+  return `${part(lat, "N", "S")}, ${part(lng, "E", "W")}`;
+}
+
 /**
  * The whole picture: photo cells in order, and the panel for name, dates and map (null when
  * neither is shown). The postal design gives the panel more room, like the back of a postcard.
  */
 export function layoutCollage(layout: Layout, format: Format, n: number, panel: boolean) {
   const { w, h } = SIZE[format];
+  // The place label: one photo to the edges, with the name and coordinates drawn over it.
+  if (layout === "label") return { photos: n > 0 ? [{ x: 0, y: 0, w, h }] : [], panel: null };
   const content: Rect = { x: MARGIN, y: MARGIN, w: w - 2 * MARGIN, h: h - 2 * MARGIN };
   const count = Math.min(n, maxPhotos(layout, format));
   if (!panel || count === 0) {

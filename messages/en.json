@@ -513,7 +513,8 @@
       "grid": "Grid",
       "big": "One big",
       "postal": "Postcard",
-      "strip": "Strip"
+      "strip": "Strip",
+      "label": "Place"
     },
     "format": "Format",
     "formats": {
@@ -539,6 +540,10 @@
     "showTitle": "Trip name and dates",
     "showMap": "Route map",
     "showSign": "“Trip Atlas” signature",
+    "labelName": "Place name",
+    "labelCoords": "Coordinates",
+    "labelHint": "Taken from the photo's stop. You can change them before downloading.",
+    "labelNoStop": "This photo has no stop: type the place and its coordinates if you like.",
     "private": "The collage is made on your device. It isn’t saved or published.",
     "noPhotos": "This trip has no photos yet. Add some and come back to make a collage.",
     "addPhotos": "Add photos"

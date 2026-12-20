@@ -55,6 +55,8 @@ export default async function CollagePage({ params }: Params) {
           stopOrder: trip.stops.map((s) => s.id),
           // Only what the map needs: places of the route, and each excursion's loop.
           route: main.map((s) => ({ name: s.place_name, lat: s.lat, lng: s.lng })),
+          // Each stop's name and map point, for the place label (never the photo's own GPS).
+          places: Object.fromEntries(trip.stops.map((s) => [s.id, { name: s.place_name, lat: s.lat, lng: s.lng }])),
           loops: loops.map((l) =>
             [l.base, ...l.stops, l.base].map((s) => ({ name: s.place_name, lat: s.lat, lng: s.lng })),
           ),

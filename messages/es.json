@@ -513,7 +513,8 @@
       "grid": "Cuadrícula",
       "big": "Una grande",
       "postal": "Postal",
-      "strip": "Tira"
+      "strip": "Tira",
+      "label": "Lugar"
     },
     "format": "Formato",
     "formats": {
@@ -539,6 +540,10 @@
     "showTitle": "Nombre y fechas del viaje",
     "showMap": "Mapa de la ruta",
     "showSign": "Firma «Trip Atlas»",
+    "labelName": "Nombre del lugar",
+    "labelCoords": "Coordenadas",
+    "labelHint": "Salen de la parada de la foto. Puedes cambiarlas antes de descargar.",
+    "labelNoStop": "Esta foto no tiene parada: escribe el lugar y sus coordenadas si quieres.",
     "private": "El collage se arma en tu dispositivo. No se guarda ni se publica.",
     "noPhotos": "Este viaje aún no tiene fotos. Agrégalas y vuelve para armar el collage.",
     "addPhotos": "Agregar fotos"
