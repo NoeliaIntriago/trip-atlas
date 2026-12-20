@@ -17,8 +17,17 @@ import { findReturn, nightsAway, saveOrder } from "@/lib/excursions";
 import { departures, distance, formatDay, haversineKm, tripKm } from "@/lib/geo";
 import type { Home, Place, Trip, Units, Wish } from "@/lib/types";
 import { dateProblems, excursionProblems, stopsSpan } from "@/lib/validation";
-import { Button, ButtonLink, buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -547,57 +556,50 @@ export function TripForm({
               </p>
             </div>
           </div>
-          <details className="relative">
-            <summary className={cn(buttonVariants({ size: "icon" }), "list-none")} aria-label={t("moreOptions")}>
-              <Icon name="more" size={16} />
-            </summary>
-            <div className="absolute right-0 z-20 mt-1 grid w-60 gap-0.5 rounded-lg border border-line bg-surface p-1.5 shadow-lg">
-              <button
-                type="button"
-                className="menu-item"
-                onClick={(ev) => {
-                  ev.currentTarget.closest("details")?.removeAttribute("open");
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={<Button size="icon" icon={<Icon name="more" size={16} />} aria-label={t("moreOptions")} />}
+            />
+            <DropdownMenuContent align="end" className="w-60">
+              <DropdownMenuItem
+                onClick={() => {
                   setNaming(e.id);
-                  requestAnimationFrame(() => document.getElementById(`name-${e.id}`)?.focus());
+                  // After the menu has closed and handed focus back, so the field keeps it.
+                  setTimeout(() => document.getElementById(`name-${e.id}`)?.focus());
                 }}
               >
                 <Icon name="edit" size={16} />
                 {t("nameIt")}
-              </button>
+              </DropdownMenuItem>
               {otherBases.length > 0 && (
-                <label className="menu-item">
-                  <Icon name="right" size={16} />
-                  <span className="sr-only">{t("moveToBase")}</span>
-                  <select
-                    className="min-w-0 flex-1 bg-transparent"
-                    value=""
-                    onChange={(ev) => {
-                      if (ev.target.value) changeExcursion(e.id, { base_stop_id: ev.target.value });
-                      ev.currentTarget.closest("details")?.removeAttribute("open");
-                    }}
-                  >
-                    <option value="">{t("moveToBase")}</option>
+                <DropdownMenuSub>
+                  <DropdownMenuSubTrigger>
+                    <Icon name="right" size={16} />
+                    {t("moveToBase")}
+                  </DropdownMenuSubTrigger>
+                  <DropdownMenuSubContent className="w-56">
                     {otherBases.map((m) => (
-                      <option key={m.key} value={m.id}>
+                      <DropdownMenuItem key={m.key} onClick={() => changeExcursion(e.id, { base_stop_id: m.id })}>
+                        <Icon name="pin" size={16} className="text-danger" />
                         {m.place_name}
-                      </option>
+                      </DropdownMenuItem>
                     ))}
-                  </select>
-                </label>
+                  </DropdownMenuSubContent>
+                </DropdownMenuSub>
               )}
               {before && (
-                <button type="button" className="menu-item" onClick={() => joinExcursions(before, e)}>
+                <DropdownMenuItem onClick={() => joinExcursions(before, e)}>
                   <Icon name="up" size={16} />
                   {t("joinPrevious")}
-                </button>
+                </DropdownMenuItem>
               )}
-              <button type="button" className="menu-item" onClick={() => toNormalStops(e)}>
+              <DropdownMenuItem onClick={() => toNormalStops(e)}>
                 <Icon name="pin" size={16} />
                 {t("toNormalStops")}
-              </button>
-              <button
-                type="button"
-                className="menu-item text-danger"
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                variant="destructive"
                 onClick={async () => {
                   const yes =
                     !places.length ||
@@ -613,9 +615,9 @@ export function TripForm({
               >
                 <Icon name="trash" size={16} />
                 {t("deleteExcursion")}
-              </button>
-            </div>
-          </details>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
         {(naming === e.id || e.name) && (
           <Field>

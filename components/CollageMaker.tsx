@@ -26,6 +26,7 @@ import { PageContainer } from "@/components/ui/PageContainer";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { single, ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Alert } from "@/components/ui/alert";
 
 type Pt = { lat: number; lng: number };
@@ -293,41 +294,34 @@ export function CollageMaker({ trip, photos }: { trip: CollageTrip; photos: Coll
           <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-7">
             <fieldset className="grid gap-2.5">
               <legend className="mb-2.5 text-lg font-extrabold">{t("design")}</legend>
-              <div className="flex flex-wrap gap-2.5">
+              <ToggleGroup
+                aria-label={t("design")}
+                className="gap-2.5"
+                value={[layout]}
+                onValueChange={single<Layout>(setLayout)}
+              >
                 {LAYOUTS.map((l) => (
-                  <button
+                  <ToggleGroupItem
                     key={l}
-                    type="button"
-                    aria-pressed={layout === l}
-                    onClick={() => setLayout(l)}
-                    className={`flex cursor-pointer flex-col items-center gap-1.5 rounded-card border-2 bg-mist p-2 text-meta font-semibold text-ink ${
-                      layout === l ? "border-primary" : "border-transparent hover:bg-mist-strong"
-                    }`}
+                    value={l}
+                    className="h-auto flex-col rounded-card border-2 border-transparent p-2 text-meta data-pressed:border-primary data-pressed:bg-mist data-pressed:text-ink"
                   >
                     <LayoutIcon layout={l} on={layout === l} />
                     {t(`layout.${l}`)}
-                  </button>
+                  </ToggleGroupItem>
                 ))}
-              </div>
+              </ToggleGroup>
             </fieldset>
 
             <fieldset className="grid gap-2.5">
               <legend className="mb-2.5 text-lg font-extrabold">{t("format")}</legend>
-              <div className="flex flex-wrap gap-2">
+              <ToggleGroup aria-label={t("format")} value={[format]} onValueChange={single<Format>(setFormat)}>
                 {FORMATS.map((f) => (
-                  <button
-                    key={f}
-                    type="button"
-                    aria-pressed={format === f}
-                    onClick={() => setFormat(f)}
-                    className={`min-h-9 cursor-pointer rounded-full border-0 px-3.5 text-sm font-semibold ${
-                      format === f ? "bg-ink text-bg" : "bg-mist text-ink hover:bg-mist-strong"
-                    }`}
-                  >
+                  <ToggleGroupItem key={f} value={f}>
                     {t(`formats.${f}`)}
-                  </button>
+                  </ToggleGroupItem>
                 ))}
-              </div>
+              </ToggleGroup>
               <span className="text-meta text-soft">{t(`formatHint.${format}`)}</span>
             </fieldset>
 

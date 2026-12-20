@@ -5,6 +5,8 @@ import { useEffect, useMemo, useState } from "react";
 import { flushSync } from "react-dom";
 import { AtlasMap, flashCard, type MapTrip, type MapWish } from "@/components/AtlasMap";
 import { Postcard } from "@/components/Postcard";
+import { Toggle } from "@/components/ui/toggle";
+import { single, ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Icon } from "@/components/ui/Icon";
 import { filterTrips, formatRange, parseDay, presetRange, tripDays, tripYears, type MonthRange } from "@/lib/geo";
 import type { Home, Trip } from "@/lib/types";
@@ -135,18 +137,17 @@ export function AtlasView({
             <span className="text-ui text-soft">{t("shown", { shown: shown.length, total: trips.length })}</span>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button
-              size="sm"
-              aria-pressed={favoritesOnly}
-              className={favoritesOnly ? "bg-ink text-bg hover:bg-ink hover:text-bg" : ""}
-              onClick={() => {
-                setFavoritesOnly((v) => !v);
+            <Toggle
+              className="min-h-[38px] gap-2 px-4"
+              pressed={favoritesOnly}
+              onPressedChange={(on) => {
+                setFavoritesOnly(on);
                 setLimit(PAGE);
               }}
-              icon={<Icon name="star" className={favoritesOnly ? "fill-current text-gold" : "text-gold"} />}
             >
+              <Icon name="star" size={18} className={favoritesOnly ? "fill-current text-gold" : "text-gold"} />
               {t("favorites", { count: favoriteCount })}
-            </Button>
+            </Toggle>
             <Button
               onClick={() => {
                 setNewestFirst((v) => !v);
@@ -165,21 +166,20 @@ export function AtlasView({
           aria-label={t("filter.label")}
           className="flex flex-wrap items-center gap-x-3 gap-y-2.5 rounded-card bg-mist px-3.5 py-3"
         >
-          <div className="flex flex-wrap gap-1.5">
+          <ToggleGroup
+            variant="surface"
+            value={preset === "custom" ? [] : [String(preset)]}
+            onValueChange={single((v: string) => {
+              const chip = chips.find(([p]) => String(p) === v);
+              if (chip) choose(chip[0]);
+            })}
+          >
             {chips.map(([p, label]) => (
-              <button
-                key={label}
-                type="button"
-                aria-pressed={preset === p}
-                onClick={() => choose(p)}
-                className={`min-h-9 cursor-pointer rounded-full px-3.5 text-sm font-semibold ${
-                  preset === p ? "bg-ink text-bg" : "bg-surface text-ink hover:bg-mist-strong"
-                }`}
-              >
+              <ToggleGroupItem key={label} value={String(p)}>
                 {label}
-              </button>
+              </ToggleGroupItem>
             ))}
-          </div>
+          </ToggleGroup>
           <div className="ml-auto flex flex-wrap items-center gap-2">
             {(["from", "to"] as const).map((end, i) => (
               <span key={end} className="flex items-center gap-2">

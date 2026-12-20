@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
+import { Interactive } from "./Interactive";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
@@ -29,6 +30,7 @@ export default function ComponentsPage() {
         <Sheet scheme="light" />
         <Sheet scheme="dark" />
       </div>
+      <Interactive />
     </PageContainer>
   );
 }

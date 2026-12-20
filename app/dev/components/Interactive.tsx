@@ -1,0 +1,193 @@
+"use client";
+
+import { useState } from "react";
+import { DateField } from "@/components/ui/DateField";
+import { Button } from "@/components/ui/button";
+import { Combobox, ComboboxContent, ComboboxInput, ComboboxItem, ComboboxList } from "@/components/ui/combobox";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogTitle,
+  DialogTrigger,
+  DialogClose,
+} from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Icon } from "@/components/ui/Icon";
+import { Toggle } from "@/components/ui/toggle";
+import { single, ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+
+const CITIES = ["Quito", "Cuenca", "Guayaquil", "Lima", "Bogotá", "Madrid"];
+
+/** The pieces that open, press or pick. Popups open over the page in its own theme. */
+export function Interactive() {
+  const [theme, setTheme] = useState("light");
+  const [chip, setChip] = useState("all");
+  const [fav, setFav] = useState(false);
+  const [date, setDate] = useState("2026-03-12");
+  const [empty, setEmpty] = useState("");
+  const [query, setQuery] = useState("");
+  const [picked, setPicked] = useState("");
+  const [answer, setAnswer] = useState("");
+  const [ask, confirmDialog] = useConfirm();
+
+  return (
+    <div className="grid gap-8 rounded-card border border-line p-5">
+      <Group title="ToggleGroup, Toggle">
+        <ToggleGroup variant="segment" aria-label="Tema" value={[theme]} onValueChange={single(setTheme)}>
+          <ToggleGroupItem value="system">
+            <Icon name="monitor" size={16} />
+            Automático
+          </ToggleGroupItem>
+          <ToggleGroupItem value="light">
+            <Icon name="sun" size={16} />
+            Claro
+          </ToggleGroupItem>
+          <ToggleGroupItem value="dark">
+            <Icon name="moon" size={16} />
+            Oscuro
+          </ToggleGroupItem>
+        </ToggleGroup>
+        <ToggleGroup aria-label="Periodo" value={[chip]} onValueChange={single(setChip)}>
+          {["all", "2026", "2025"].map((v) => (
+            <ToggleGroupItem key={v} value={v}>
+              {v === "all" ? "Todos" : v}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+        <Toggle pressed={fav} onPressedChange={setFav}>
+          <Icon name="star" size={16} className={fav ? "fill-current text-gold" : "text-gold"} />
+          Favoritos
+        </Toggle>
+      </Group>
+
+      <Group title="DropdownMenu">
+        <DropdownMenu>
+          <DropdownMenuTrigger render={<Button size="icon" icon="more" aria-label="Más opciones" />} />
+          <DropdownMenuContent className="w-60">
+            <DropdownMenuItem>
+              <Icon name="edit" size={16} />
+              Ponerle nombre
+            </DropdownMenuItem>
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>
+                <Icon name="right" size={16} />
+                Mover a otra base
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent className="w-48">
+                {CITIES.slice(0, 3).map((c) => (
+                  <DropdownMenuItem key={c}>
+                    <Icon name="pin" size={16} className="text-danger" />
+                    {c}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              variant="destructive"
+              onClick={async () => {
+                const yes = await ask({
+                  title: "¿Eliminar la excursión?",
+                  confirm: "Eliminar",
+                  icon: "trash",
+                  danger: true,
+                });
+                setAnswer(yes ? "Sí" : "No");
+              }}
+            >
+              <Icon name="trash" size={16} />
+              Eliminar excursión
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </Group>
+
+      <Group title="AlertDialog (useConfirm), Dialog">
+        <Button
+          variant="destructive"
+          icon="trash"
+          onClick={async () => {
+            const yes = await ask({
+              title: "¿Eliminar este viaje?",
+              body: "Se borran sus paradas y fotos. No se puede deshacer.",
+              confirm: "Eliminar",
+              icon: "trash",
+              danger: true,
+            });
+            setAnswer(yes ? "Sí" : "No");
+          }}
+        >
+          Preguntar
+        </Button>
+        {answer && <span className="text-sm text-soft">Respuesta: {answer}</span>}
+        {confirmDialog}
+        <Dialog>
+          <DialogTrigger render={<Button icon="image">Abrir diálogo</Button>} />
+          <DialogContent>
+            <DialogTitle>Un diálogo</DialogTitle>
+            <DialogDescription>Escape o un clic fuera lo cierran.</DialogDescription>
+            <DialogFooter>
+              <DialogClose render={<Button icon="x">Cerrar</Button>} />
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </Group>
+
+      <Group title="Date Picker, Combobox">
+        <Field className="w-56">
+          <FieldLabel htmlFor="dev-date">Llegada</FieldLabel>
+          <DateField id="dev-date" value={date} onChange={setDate} span={{ from: "2026-03-10", to: "2026-03-18" }} />
+        </Field>
+        <Field className="w-56">
+          <FieldLabel htmlFor="dev-date-empty">Salida</FieldLabel>
+          <DateField id="dev-date-empty" value={empty} onChange={setEmpty} min={date} />
+        </Field>
+        <Combobox<string>
+          items={CITIES.filter((c) => c.toLowerCase().includes(query.toLowerCase()))}
+          filter={null}
+          value={null}
+          onValueChange={(c) => c && (setPicked(c), setQuery(""))}
+          inputValue={query}
+          onInputValueChange={(v, d) => d.reason !== "item-press" && setQuery(v)}
+          autoHighlight
+        >
+          <Field className="w-64">
+            <FieldLabel htmlFor="dev-city">Ciudad {picked && `(elegida: ${picked})`}</FieldLabel>
+            <ComboboxInput id="dev-city" placeholder="Escribe una ciudad" />
+          </Field>
+          <ComboboxContent>
+            <ComboboxList>
+              {(c: string) => (
+                <ComboboxItem key={c} value={c}>
+                  {c}
+                </ComboboxItem>
+              )}
+            </ComboboxList>
+          </ComboboxContent>
+        </Combobox>
+      </Group>
+    </div>
+  );
+}
+
+function Group({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="grid gap-3">
+      <h2 className="text-xl font-extrabold">{title}</h2>
+      <div className="flex flex-wrap items-end gap-3">{children}</div>
+    </section>
+  );
+}

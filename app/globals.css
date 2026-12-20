@@ -137,14 +137,6 @@ body {
 }
 
 @layer components {
-  /* A row of a small menu (an excursion's "Más opciones") */
-  .menu-item {
-    @apply flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-md border-0 bg-transparent px-2.5 text-left text-ui font-medium text-ink hover:bg-mist;
-  }
-  summary::-webkit-details-marker {
-    display: none;
-  }
-
   /* A trip postcard */
   .postcard {
     @apply overflow-hidden rounded-md border border-line bg-surface shadow-[0_8px_20px_-14px_var(--shadow)];
@@ -161,60 +153,6 @@ body {
     scroll-behavior: auto !important;
     transition: none !important;
   }
-}
-
-/* Calendar (react-day-picker) in the app's colours, light and dark.
-   Set on .rdp-root, where the library puts its own defaults. */
-.ta-cal .rdp-root {
-  --rdp-accent-color: var(--primary);
-  --rdp-accent-background-color: var(--primary-soft);
-  --rdp-today-color: var(--primary);
-  --rdp-selected-border: 0;
-  --rdp-day-height: 40px;
-  --rdp-day-width: 40px;
-  --rdp-day_button-height: 38px;
-  --rdp-day_button-width: 38px;
-  --rdp-nav-height: 40px;
-  font-size: 15px;
-}
-.ta-cal .rdp-caption_label {
-  font-weight: 800;
-  text-transform: capitalize;
-}
-.ta-cal .rdp-weekday {
-  color: var(--soft);
-  opacity: 1;
-  font-size: 13px;
-  text-transform: capitalize;
-}
-.ta-cal .rdp-chevron {
-  fill: var(--ink);
-}
-.ta-cal .rdp-today:not(.rdp-outside) {
-  font-weight: 800;
-}
-/* The trip's days: a soft band behind them. */
-.ta-cal .ta-trip {
-  background: var(--rdp-accent-background-color);
-}
-.ta-cal .rdp-day_button {
-  border-radius: 999px;
-}
-.ta-cal .rdp-day_button:hover:not([disabled]) {
-  background: var(--mist-strong);
-}
-.ta-cal .rdp-selected {
-  font-size: inherit;
-  font-weight: 800;
-}
-.ta-cal .rdp-selected .rdp-day_button,
-.ta-cal .rdp-selected .rdp-day_button:hover {
-  background: var(--primary);
-  color: var(--primary-foreground);
-}
-.ta-cal .rdp-day_button:focus-visible {
-  outline: 3px solid var(--primary);
-  outline-offset: 1px;
 }
 
 /* Page-change progress (components/NavProgress.tsx). */
