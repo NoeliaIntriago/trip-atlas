@@ -2,6 +2,12 @@
 
 What changed in each release of Trip Atlas, newest first.
 
+## [v0.5.0](https://github.com/NoeliaIntriago/trip-atlas/releases/tag/v0.5.0) (2026-12-20)
+
+### New
+
+- Use shadcn menus, dialogs, date picker and place search (#12)
+
 ## [v0.4.0](https://github.com/NoeliaIntriago/trip-atlas/releases/tag/v0.4.0) (2026-12-20)
 
 ### New
