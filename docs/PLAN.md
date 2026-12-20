@@ -14,7 +14,7 @@ Each phase ends with a commit that passes CI. Where a phase changes the database
 | 3     | Photos (Cloudflare R2)                            | Done                      |
 | 4     | Stops suggested from photos                       | Done                      |
 | 5     | Sharing, favourites, want-to-go, collages         | After 4                   |
-| 6     | Launch                                            | Last                      |
+| 6     | Launch                                            | Live, finishing           |
 
 ## 1. Foundations (done)
 
@@ -105,7 +105,7 @@ Bring the canvas design into the app before adding features, so every later scre
 
 ## 6. Launch
 
-- Deploy to Vercel, set the production site URL in Supabase and Google.
+- Deploy to Vercel, set the production site URL in Supabase and Google. Done 2026-12-20: live at https://trip-atlas-lac.vercel.app.
 - **Google sign-in screen**: it currently shows `kgltbynevyxzevjoqpsg.supabase.co`. Switch to Google's own button or One Tap (`signInWithIdToken`) so it shows the site's name. Free. The alternatives need a domain you own, or a paid Supabase custom domain.
 - Check speed, accessibility (keyboard, screen readers, contrast) and both languages on real phones.
 
