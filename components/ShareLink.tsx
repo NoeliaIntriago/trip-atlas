@@ -85,7 +85,7 @@ export function ShareLink({ url, title, tripId }: { url: string; title: string; 
             danger: true,
           })}
         >
-          <SubmitButton icon="refresh" className="btn btn-sm btn-white">
+          <SubmitButton icon="refresh" size="sm" variant="outline">
             {t("newLink")}
           </SubmitButton>
         </form>
@@ -99,7 +99,7 @@ export function ShareLink({ url, title, tripId }: { url: string; title: string; 
             danger: true,
           })}
         >
-          <SubmitButton icon="lock" className="btn btn-sm btn-white">
+          <SubmitButton icon="lock" size="sm" variant="outline">
             {t("stopSharing")}
           </SubmitButton>
         </form>

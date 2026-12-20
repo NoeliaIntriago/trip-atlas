@@ -307,7 +307,7 @@ export async function TripView({
                   </p>
                   {!shareUrl && (
                     <form action={setShareLink.bind(null, trip.id, true)}>
-                      <SubmitButton icon="link" className="btn btn-sm">
+                      <SubmitButton icon="link" size="sm">
                         {t("shareByLink")}
                       </SubmitButton>
                     </form>

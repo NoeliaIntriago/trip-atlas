@@ -3,7 +3,9 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { checkUsername } from "@/app/profile/actions";
+import { Field, FieldDescription, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
 import { Icon } from "@/components/ui/Icon";
+import { Input } from "@/components/ui/input";
 import type { Profile } from "@/lib/types";
 
 type Check = "idle" | "checking" | "available" | "taken" | "format";
@@ -45,9 +47,9 @@ export function ProfileFields({
 
   return (
     <>
-      <label className="field">
-        {t("name")}
-        <input
+      <Field>
+        <FieldLabel htmlFor="display_name">{t("name")}</FieldLabel>
+        <Input
           id="display_name"
           name="display_name"
           maxLength={80}
@@ -55,15 +57,16 @@ export function ProfileFields({
           defaultValue={profile.display_name ?? ""}
           placeholder={t("namePlaceholder")}
           aria-describedby="name-hint"
+          aria-invalid={Boolean(fieldErrors.display_name) || undefined}
         />
-        <span id="name-hint" className={fieldErrors.display_name ? "text-meta font-normal text-danger" : "hint"}>
+        <FieldDescription id="name-hint" className={fieldErrors.display_name ? "text-danger" : ""}>
           {err("display_name") || nameHint}
-        </span>
-      </label>
+        </FieldDescription>
+      </Field>
 
-      <label className="field">
-        {t("username")}
-        <span className="flex items-center overflow-hidden rounded-lg border-[1.5px] border-line bg-surface focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-primary">
+      <Field>
+        <FieldLabel htmlFor="username">{t("username")}</FieldLabel>
+        <span className="flex items-center overflow-hidden rounded-lg border-[1.5px] border-input bg-surface focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-ring">
           <span className="pr-0.5 pl-3 text-base font-normal text-soft">/u/</span>
           <input
             id="username"
@@ -96,10 +99,10 @@ export function ProfileFields({
             <span className="font-normal text-soft">{t("usernameHint", { username: shownUser })}</span>
           )}
         </span>
-      </label>
+      </Field>
 
-      <fieldset className="grid gap-2">
-        <legend className="mb-2 text-sm font-semibold">{t("units")}</legend>
+      <FieldSet>
+        <FieldLegend>{t("units")}</FieldLegend>
         <div className="flex flex-wrap gap-2.5">
           {(["km", "mi"] as const).map((u) => (
             <label
@@ -117,7 +120,7 @@ export function ProfileFields({
             </label>
           ))}
         </div>
-      </fieldset>
+      </FieldSet>
     </>
   );
 }

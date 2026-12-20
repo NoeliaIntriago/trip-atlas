@@ -963,7 +963,8 @@ export function TripForm({
                     <SubmitButton
                       icon="trash"
                       formAction={deleteTrip.bind(null, trip.id)}
-                      className="btn btn-sm btn-danger"
+                      size="sm"
+                      variant="destructive"
                     >
                       {t("deleteYes")}
                     </SubmitButton>

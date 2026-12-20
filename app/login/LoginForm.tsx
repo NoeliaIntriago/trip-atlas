@@ -67,7 +67,7 @@ export function LoginForm({ next, error }: { next: string; error?: string }) {
       </div>
       <form action={signInWithGoogle}>
         <input type="hidden" name="next" value={next} />
-        <SubmitButton icon={<GoogleLogo />} className="btn w-full">
+        <SubmitButton icon={<GoogleLogo />} className="w-full">
           {t("google")}
         </SubmitButton>
       </form>
